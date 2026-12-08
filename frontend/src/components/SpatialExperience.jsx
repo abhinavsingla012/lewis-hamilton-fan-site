@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { BackToCircuitButton } from "./BackToCircuitButton";
 import { HeroStage } from "./HeroStage";
-import { CircuitStage } from "./CircuitStage";
+// three.js lives in its own chunk; the LightsOut boot screen covers the load.
+const CircuitStage = lazy(() => import("./CircuitStage").then((m) => ({ default: m.CircuitStage })));
 import { ChapterView } from "./Chapters";
 import { ChapterMarker } from "./ChapterMarker";
 import { ChapterFlair } from "./ChapterFlair";
@@ -585,7 +586,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
       data-testid="circuit-spatial-viewport"
     >
       <motion.div className="circuit-map-layer" style={{ opacity: mapOpacity }} data-testid="circuit-map-layer">
-        <CircuitStage accent={TEAM_ACCENTS[teamTheme] || TEAM_ACCENTS.ferrari} activeKey={displayKey} onSelect={navigate} paused={circuitPaused} travelRef={travelRef} onReady={onCircuitReady} orbitable={orbitable} />
+        <Suspense fallback={null}><CircuitStage accent={TEAM_ACCENTS[teamTheme] || TEAM_ACCENTS.ferrari} activeKey={displayKey} onSelect={navigate} paused={circuitPaused} travelRef={travelRef} onReady={onCircuitReady} orbitable={orbitable} /></Suspense>
         <motion.div className="circuit-hub-copy" style={{ opacity: isCircuitOverview ? 1 : hubCopyOpacity }} data-testid="circuit-hub-copy">
           <span>THE HOME CIRCUIT / 52.0786° N</span>
           <h2>SILVERSTONE</h2>

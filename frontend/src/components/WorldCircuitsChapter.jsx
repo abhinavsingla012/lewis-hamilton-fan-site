@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { ArrowRight, Crosshair, Globe2, Minus, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { Button } from "./ui/button";
 import { CircuitSources } from "./world_circuits/CircuitSources";
 import { FlagSliderBar } from "./world_circuits/FlagSliderBar";
 import { CircuitPointerCard } from "./world_circuits/CircuitPointerCard";
-import { MonochromeGlobeCanvas } from "./world_circuits/MonochromeGlobeCanvas";
-import { loadAtlasImage } from "./world_circuits/atlasSurface";
+const MonochromeGlobeCanvas = lazy(() => import("./world_circuits/MonochromeGlobeCanvas").then((m) => ({ default: m.MonochromeGlobeCanvas })));
+import { loadAtlasImage } from "./world_circuits/loadAtlasImage";
 import "../WorldCircuits.css";
 
 let cachedData = null;
@@ -25,7 +25,7 @@ export const WorldCircuitsChapter = ({ isActive, teamTheme }) => {
     if (cachedData) { setData(cachedData); return undefined; }
     const controller = new AbortController();
     setError(false);
-    Promise.all([axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/circuits`, { signal: controller.signal }), axios.get("/world-circuits/countries-50m.geojson", { signal: controller.signal }), axios.get("/world-circuits/coastlines-50m.geojson", { signal: controller.signal }), loadAtlasImage()])
+    Promise.all([axios.get("/world-circuits/hamilton-circuits.json", { signal: controller.signal }), axios.get("/world-circuits/countries-50m.geojson", { signal: controller.signal }), axios.get("/world-circuits/coastlines-50m.geojson", { signal: controller.signal }), loadAtlasImage()])
       .then(([records, borders, coastlines, terrain]) => { if (controller.signal.aborted) return; cachedData = { ...records.data, countries: borders.data, coastlines: coastlines.data, terrain }; setData(cachedData); })
       .catch(e => { if (!axios.isCancel(e)) setError(true); });
     return () => controller.abort();
@@ -46,7 +46,7 @@ export const WorldCircuitsChapter = ({ isActive, teamTheme }) => {
       <div className="wc-stage" data-testid="world-circuits-stage">
         <div className="wc-orbit-decoration" aria-hidden="true" />
         <div className="wc-atlas-label" data-testid="globe-atlas-label"><span>WORLD ATLAS / 44</span><b>TERRAIN + BOUNDARIES</b></div>
-        <MonochromeGlobeCanvas countries={data.countries} coastlines={data.coastlines} terrain={data.terrain} circuits={circuits} selected={selected} flightKey={flightKey} autoRotate={autoRotate} isActive={isActive} teamTheme={teamTheme} onSelect={select} onManual={manual} cardRef={cardRef} connectorRef={connectorRef} pinRef={pinRef} apiRef={apiRef} />
+        <Suspense fallback={null}><MonochromeGlobeCanvas countries={data.countries} coastlines={data.coastlines} terrain={data.terrain} circuits={circuits} selected={selected} flightKey={flightKey} autoRotate={autoRotate} isActive={isActive} teamTheme={teamTheme} onSelect={select} onManual={manual} cardRef={cardRef} connectorRef={connectorRef} pinRef={pinRef} apiRef={apiRef} /></Suspense>
         <p className="wc-coordinates" data-testid="selected-circuit-coordinates"><span>LOCATED</span>{Math.abs(selected.lat).toFixed(3)}°{selected.lat >= 0 ? "N" : "S"}<i />{Math.abs(selected.lng).toFixed(3)}°{selected.lng >= 0 ? "E" : "W"}</p>
         <div className="wc-pin" ref={pinRef} aria-hidden="true" data-testid="selected-circuit-pointer"><i /><span>{selected.locality}</span></div>
         {showCard && <><svg className="wc-connector" aria-hidden="true"><defs><linearGradient id="wc-selection-leader"><stop offset="0%" stopColor="var(--wc-accent)" /><stop offset="100%" stopColor="var(--wc-soft)" stopOpacity=".35" /></linearGradient></defs><path ref={connectorRef} data-testid="circuit-pointer-connector" /></svg><CircuitPointerCard cardRef={cardRef} circuit={selected} teamTheme={teamTheme} onClose={() => setShowCard(false)} onLocate={locate} /></>}

@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import Marquee from "react-fast-marquee";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import { IMAGES, quotes, trackShapes } from "../data/content";
 import { ARCHIVE, CAREER, chapterNumber, circuitStats, spellNumber } from "../data/career";
-import { LegacyVault } from "./LegacyVault";
+const LegacyVault = lazy(() => import("./LegacyVault").then((m) => ({ default: m.LegacyVault })));
 import { VisualGallery } from "./VisualGallery";
 import { CareerCars } from "./CareerCars";
 import { RecordsMonument } from "./RecordsMonument";
@@ -157,7 +157,7 @@ const FooterChapter = () => <footer className="footer-world" data-testid="site-f
 
 export const ChapterView = ({ chapterKey, archive, isActive, direction, teamTheme }) => {
   switch (chapterKey) {
-    case "legacy": return <LegacyVault isActive={isActive} teamTheme={teamTheme} seasons={archive?.seasons} />;
+    case "legacy": return <Suspense fallback={null}><LegacyVault isActive={isActive} teamTheme={teamTheme} seasons={archive?.seasons} /></Suspense>;
     case "world-circuits": return <WorldCircuitsChapter isActive={isActive} teamTheme={teamTheme} />;
     case "cars": return <CareerCars seasons={archive?.seasons} isActive={isActive} />;
     case "gallery": return <VisualGallery isActive={isActive} direction={direction} />;
