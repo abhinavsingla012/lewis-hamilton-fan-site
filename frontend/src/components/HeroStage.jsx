@@ -189,11 +189,11 @@ export const HeroStage = ({ teamTheme = "ferrari", setTeamTheme, revealed = true
     </motion.div>
 
     <div className="hw-left" data-testid="hero-editorial-column">
-      <div className="hw-title" data-testid="hero-title">
+      <h1 className="hw-title" data-testid="hero-title"><span className="sr-only">Lewis Hamilton: </span>
         <motion.small initial={{ opacity: 0, y: 14 }} animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }} transition={{ delay: 0.2, duration: 0.6 }}>THE DEFINITIVE FAN ARCHIVE / {CAREER.span}</motion.small>
         <motion.span initial={{ x: -70, opacity: 0 }} animate={revealed ? { x: 0, opacity: 1 } : { x: -70, opacity: 0 }} transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}>STILL</motion.span>
         <motion.span initial={{ x: -70, opacity: 0 }} animate={revealed ? { x: 0, opacity: 1 } : { x: -70, opacity: 0 }} transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}><i>WE</i> RISE</motion.span>
-      </div>
+      </h1>
 
       <motion.button className="hw-cta" initial={{ opacity: 0, y: 20 }} animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }} transition={{ delay: 1, duration: 0.6 }} whileHover={{ y: -4 }} whileTap={{ scale: 0.96 }} onClick={() => window.__spatialGo?.("circuit")} data-testid="explore-legacy-button"><span><ArrowDownRight /></span><div><small>ENTER THE SPATIAL ARCHIVE</small><strong>EXPLORE THE LEGACY</strong></div></motion.button>
 

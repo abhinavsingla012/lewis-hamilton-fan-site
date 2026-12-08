@@ -73,7 +73,7 @@
 /* Era tag inside stats */
 .hw-stats>.hw-stats-era{display:block;grid-column:1/-1;grid-template-columns:none;padding:6px 12px 2px;line-height:1;border-right:0;color:rgba(255,255,255,.85);font:700 10px "Space Mono";letter-spacing:.3em;white-space:nowrap}
 
-.hw-title{position:absolute;z-index:8;left:3vw;top:13vh;display:flex;flex-direction:column;color:#140a08;font:900 clamp(46px,5.4vw,96px)/.86 Unbounded;letter-spacing:-.09em}
+.hw-title{margin:0;position:absolute;z-index:8;left:3vw;top:13vh;display:flex;flex-direction:column;color:#140a08;font:900 clamp(46px,5.4vw,96px)/.86 Unbounded;letter-spacing:-.09em}
 .hw-title small{margin-bottom:18px;font:700 10px "Space Mono";letter-spacing:.22em;color:rgba(255,255,255,.92)}
 .hw-title span:last-child{margin-left:1.6vw}
 .hw-title i{font-family:Georgia,serif;font-weight:400;color:transparent;-webkit-text-stroke:1px rgba(20,10,8,.6);letter-spacing:-.05em}
