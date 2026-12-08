@@ -28,18 +28,19 @@ const travelDuration = (fromStop, toStop) => {
   return clamp(0.6 + (Math.abs(toStop - fromStop) / CHAPTER_GAP) * 1.5, 0.6, 3.6);
 };
 
+/** Chapter label + test id for the global marker; the number is derived from route order. */
 const chapterMarkers = {
-  legacy: { number: "01", label: "THE LEGACY", testId: "legacy-section-label" },
-  "world-circuits": { number: "02", label: "WORLD CIRCUITS", testId: "world-circuits-section-label" },
-  cars: { number: "02", label: "CARS", testId: "cars-section-label" },
-  gallery: { number: "03", label: "GALLERY", testId: "gallery-section-label" },
-  records: { number: "04", label: "RECORDS", testId: "records-section-label" },
-  milestones: { number: "05", label: "MILESTONES", testId: "milestones-section-label" },
-  tracks: { number: "06", label: "TRACKS", testId: "tracks-section-label" },
-  moment: { number: "07", label: "SILVERSTONE 2024", testId: "moment-section-label" },
-  quotes: { number: "08", label: "VOICES", testId: "voices-section-label" },
-  victories: { number: "09", label: "VICTORIES", testId: "victories-section-label" },
-  footer: { number: "10", label: "STILL WE RISE", testId: "footer-section-label" },
+  legacy: { label: "THE LEGACY", testId: "legacy-section-label" },
+  "world-circuits": { label: "WORLD CIRCUITS", testId: "world-circuits-section-label" },
+  cars: { label: "CARS", testId: "cars-section-label" },
+  gallery: { label: "GALLERY", testId: "gallery-section-label" },
+  records: { label: "RECORDS", testId: "records-section-label" },
+  milestones: { label: "MILESTONES", testId: "milestones-section-label" },
+  tracks: { label: "TRACKS", testId: "tracks-section-label" },
+  moment: { label: "SILVERSTONE 2024", testId: "moment-section-label" },
+  quotes: { label: "VOICES", testId: "voices-section-label" },
+  victories: { label: "VICTORIES", testId: "victories-section-label" },
+  footer: { label: "STILL WE RISE", testId: "footer-section-label" },
 };
 
 const getPathProgress = (value) => {

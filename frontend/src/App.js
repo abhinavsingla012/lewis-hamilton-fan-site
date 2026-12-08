@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import "@/App.css";
 import "@/Upgrade.css";
-import "@/TimelineV2.css";
-import "@/HeroV3.css";
 import "@/HeroWhite.css";
 import "@/HeroDepth.css";
 import "@/HeroEnvironment.css";
