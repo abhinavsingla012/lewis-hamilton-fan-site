@@ -1,0 +1,992 @@
+{
+  "geography_resolution": "1:50m",
+  "country_features": 242,
+  "coastline_features": 1428,
+  "texture_dimensions": [
+    4096,
+    2048
+  ],
+  "projection": "Plate carree, WGS84; west=-180, north=90",
+  "channels": {
+    "R": "SRTM-derived elevation",
+    "G": "Natural Earth 50m land coverage",
+    "B": "Stable adjacency-aware country tone"
+  },
+  "texture_version": "country-tones-v1",
+  "country_tones": {
+    "ZWE": {
+      "name": "Zimbabwe",
+      "tone": 166
+    },
+    "ZMB": {
+      "name": "Zambia",
+      "tone": 102
+    },
+    "YEM": {
+      "name": "Yemen",
+      "tone": 102
+    },
+    "VNM": {
+      "name": "Vietnam",
+      "tone": 102
+    },
+    "VEN": {
+      "name": "Venezuela",
+      "tone": 102
+    },
+    "VAT": {
+      "name": "Vatican",
+      "tone": 38
+    },
+    "VUT": {
+      "name": "Vanuatu",
+      "tone": 38
+    },
+    "UZB": {
+      "name": "Uzbekistan",
+      "tone": 38
+    },
+    "URY": {
+      "name": "Uruguay",
+      "tone": 102
+    },
+    "FSM": {
+      "name": "Federated States of Micronesia",
+      "tone": 38
+    },
+    "MHL": {
+      "name": "Marshall Islands",
+      "tone": 38
+    },
+    "MNP": {
+      "name": "Northern Mariana Islands",
+      "tone": 38
+    },
+    "VIR": {
+      "name": "United States Virgin Islands",
+      "tone": 217
+    },
+    "GUM": {
+      "name": "Guam",
+      "tone": 38
+    },
+    "ASM": {
+      "name": "American Samoa",
+      "tone": 38
+    },
+    "PRI": {
+      "name": "Puerto Rico",
+      "tone": 38
+    },
+    "USA": {
+      "name": "United States of America",
+      "tone": 38
+    },
+    "SGS": {
+      "name": "South Georgia and the Islands",
+      "tone": 38
+    },
+    "IOT": {
+      "name": "British Indian Ocean Territory",
+      "tone": 38
+    },
+    "SHN": {
+      "name": "Saint Helena",
+      "tone": 38
+    },
+    "PCN": {
+      "name": "Pitcairn Islands",
+      "tone": 38
+    },
+    "AIA": {
+      "name": "Anguilla",
+      "tone": 38
+    },
+    "FLK": {
+      "name": "Falkland Islands",
+      "tone": 38
+    },
+    "CYM": {
+      "name": "Cayman Islands",
+      "tone": 38
+    },
+    "BMU": {
+      "name": "Bermuda",
+      "tone": 38
+    },
+    "VGB": {
+      "name": "British Virgin Islands",
+      "tone": 38
+    },
+    "TCA": {
+      "name": "Turks and Caicos Islands",
+      "tone": 38
+    },
+    "MSR": {
+      "name": "Montserrat",
+      "tone": 38
+    },
+    "JEY": {
+      "name": "Jersey",
+      "tone": 38
+    },
+    "GGY": {
+      "name": "Guernsey",
+      "tone": 38
+    },
+    "IMN": {
+      "name": "Isle of Man",
+      "tone": 38
+    },
+    "GBR": {
+      "name": "United Kingdom",
+      "tone": 38
+    },
+    "ARE": {
+      "name": "United Arab Emirates",
+      "tone": 102
+    },
+    "UKR": {
+      "name": "Ukraine",
+      "tone": 38
+    },
+    "UGA": {
+      "name": "Uganda",
+      "tone": 13
+    },
+    "TKM": {
+      "name": "Turkmenistan",
+      "tone": 166
+    },
+    "TUR": {
+      "name": "Turkey",
+      "tone": 217
+    },
+    "TUN": {
+      "name": "Tunisia",
+      "tone": 217
+    },
+    "TTO": {
+      "name": "Trinidad and Tobago",
+      "tone": 38
+    },
+    "TON": {
+      "name": "Tonga",
+      "tone": 38
+    },
+    "TGO": {
+      "name": "Togo",
+      "tone": 102
+    },
+    "TLS": {
+      "name": "East Timor",
+      "tone": 38
+    },
+    "THA": {
+      "name": "Thailand",
+      "tone": 166
+    },
+    "TZA": {
+      "name": "United Republic of Tanzania",
+      "tone": 217
+    },
+    "TJK": {
+      "name": "Tajikistan",
+      "tone": 102
+    },
+    "TWN": {
+      "name": "Taiwan",
+      "tone": 217
+    },
+    "SYR": {
+      "name": "Syria",
+      "tone": 38
+    },
+    "CHE": {
+      "name": "Switzerland",
+      "tone": 102
+    },
+    "SWE": {
+      "name": "Sweden",
+      "tone": 217
+    },
+    "SWZ": {
+      "name": "eSwatini",
+      "tone": 102
+    },
+    "SUR": {
+      "name": "Suriname",
+      "tone": 102
+    },
+    "SDS": {
+      "name": "South Sudan",
+      "tone": 166
+    },
+    "SDN": {
+      "name": "Sudan",
+      "tone": 217
+    },
+    "LKA": {
+      "name": "Sri Lanka",
+      "tone": 38
+    },
+    "ESP": {
+      "name": "Spain",
+      "tone": 38
+    },
+    "KOR": {
+      "name": "South Korea",
+      "tone": 38
+    },
+    "ZAF": {
+      "name": "South Africa",
+      "tone": 217
+    },
+    "SOM": {
+      "name": "Somalia",
+      "tone": 217
+    },
+    "SOL": {
+      "name": "Somaliland",
+      "tone": 102
+    },
+    "SLB": {
+      "name": "Solomon Islands",
+      "tone": 217
+    },
+    "SVK": {
+      "name": "Slovakia",
+      "tone": 166
+    },
+    "SVN": {
+      "name": "Slovenia",
+      "tone": 166
+    },
+    "SGP": {
+      "name": "Singapore",
+      "tone": 217
+    },
+    "SLE": {
+      "name": "Sierra Leone",
+      "tone": 102
+    },
+    "SYC": {
+      "name": "Seychelles",
+      "tone": 38
+    },
+    "SRB": {
+      "name": "Republic of Serbia",
+      "tone": 38
+    },
+    "SEN": {
+      "name": "Senegal",
+      "tone": 102
+    },
+    "SAU": {
+      "name": "Saudi Arabia",
+      "tone": 38
+    },
+    "STP": {
+      "name": "S\u00e3o Tom\u00e9 and Principe",
+      "tone": 38
+    },
+    "SMR": {
+      "name": "San Marino",
+      "tone": 38
+    },
+    "WSM": {
+      "name": "Samoa",
+      "tone": 38
+    },
+    "VCT": {
+      "name": "Saint Vincent and the Grenadines",
+      "tone": 38
+    },
+    "LCA": {
+      "name": "Saint Lucia",
+      "tone": 38
+    },
+    "KNA": {
+      "name": "Saint Kitts and Nevis",
+      "tone": 38
+    },
+    "RWA": {
+      "name": "Rwanda",
+      "tone": 102
+    },
+    "RUS": {
+      "name": "Russia",
+      "tone": 217
+    },
+    "ROU": {
+      "name": "Romania",
+      "tone": 217
+    },
+    "QAT": {
+      "name": "Qatar",
+      "tone": 217
+    },
+    "PRT": {
+      "name": "Portugal",
+      "tone": 217
+    },
+    "POL": {
+      "name": "Poland",
+      "tone": 102
+    },
+    "PHL": {
+      "name": "Philippines",
+      "tone": 38
+    },
+    "PER": {
+      "name": "Peru",
+      "tone": 166
+    },
+    "PRY": {
+      "name": "Paraguay",
+      "tone": 166
+    },
+    "PNG": {
+      "name": "Papua New Guinea",
+      "tone": 38
+    },
+    "PAN": {
+      "name": "Panama",
+      "tone": 102
+    },
+    "PLW": {
+      "name": "Palau",
+      "tone": 38
+    },
+    "PAK": {
+      "name": "Pakistan",
+      "tone": 102
+    },
+    "OMN": {
+      "name": "Oman",
+      "tone": 217
+    },
+    "NOR": {
+      "name": "Norway",
+      "tone": 102
+    },
+    "PRK": {
+      "name": "North Korea",
+      "tone": 102
+    },
+    "NGA": {
+      "name": "Nigeria",
+      "tone": 166
+    },
+    "NER": {
+      "name": "Niger",
+      "tone": 102
+    },
+    "NIC": {
+      "name": "Nicaragua",
+      "tone": 102
+    },
+    "NZL": {
+      "name": "New Zealand",
+      "tone": 38
+    },
+    "NIU": {
+      "name": "Niue",
+      "tone": 38
+    },
+    "COK": {
+      "name": "Cook Islands",
+      "tone": 38
+    },
+    "NLD": {
+      "name": "Netherlands",
+      "tone": 217
+    },
+    "ABW": {
+      "name": "Aruba",
+      "tone": 38
+    },
+    "CUW": {
+      "name": "Cura\u00e7ao",
+      "tone": 38
+    },
+    "NPL": {
+      "name": "Nepal",
+      "tone": 102
+    },
+    "NRU": {
+      "name": "Nauru",
+      "tone": 38
+    },
+    "NAM": {
+      "name": "Namibia",
+      "tone": 13
+    },
+    "MOZ": {
+      "name": "Mozambique",
+      "tone": 38
+    },
+    "MAR": {
+      "name": "Morocco",
+      "tone": 102
+    },
+    "SAH": {
+      "name": "Western Sahara",
+      "tone": 217
+    },
+    "MNE": {
+      "name": "Montenegro",
+      "tone": 102
+    },
+    "MNG": {
+      "name": "Mongolia",
+      "tone": 102
+    },
+    "MDA": {
+      "name": "Moldova",
+      "tone": 102
+    },
+    "MCO": {
+      "name": "Monaco",
+      "tone": 38
+    },
+    "MEX": {
+      "name": "Mexico",
+      "tone": 217
+    },
+    "MUS": {
+      "name": "Mauritius",
+      "tone": 38
+    },
+    "MRT": {
+      "name": "Mauritania",
+      "tone": 166
+    },
+    "MLT": {
+      "name": "Malta",
+      "tone": 38
+    },
+    "MLI": {
+      "name": "Mali",
+      "tone": 217
+    },
+    "MDV": {
+      "name": "Maldives",
+      "tone": 38
+    },
+    "MYS": {
+      "name": "Malaysia",
+      "tone": 38
+    },
+    "MWI": {
+      "name": "Malawi",
+      "tone": 166
+    },
+    "MDG": {
+      "name": "Madagascar",
+      "tone": 38
+    },
+    "MKD": {
+      "name": "North Macedonia",
+      "tone": 217
+    },
+    "LUX": {
+      "name": "Luxembourg",
+      "tone": 166
+    },
+    "LTU": {
+      "name": "Lithuania",
+      "tone": 38
+    },
+    "LIE": {
+      "name": "Liechtenstein",
+      "tone": 38
+    },
+    "LBY": {
+      "name": "Libya",
+      "tone": 166
+    },
+    "LBR": {
+      "name": "Liberia",
+      "tone": 217
+    },
+    "LSO": {
+      "name": "Lesotho",
+      "tone": 38
+    },
+    "LBN": {
+      "name": "Lebanon",
+      "tone": 217
+    },
+    "LVA": {
+      "name": "Latvia",
+      "tone": 102
+    },
+    "LAO": {
+      "name": "Laos",
+      "tone": 217
+    },
+    "KGZ": {
+      "name": "Kyrgyzstan",
+      "tone": 217
+    },
+    "KWT": {
+      "name": "Kuwait",
+      "tone": 217
+    },
+    "KOS": {
+      "name": "Kosovo",
+      "tone": 166
+    },
+    "KIR": {
+      "name": "Kiribati",
+      "tone": 38
+    },
+    "KEN": {
+      "name": "Kenya",
+      "tone": 102
+    },
+    "KAZ": {
+      "name": "Kazakhstan",
+      "tone": 102
+    },
+    "JOR": {
+      "name": "Jordan",
+      "tone": 217
+    },
+    "JPN": {
+      "name": "Japan",
+      "tone": 38
+    },
+    "JAM": {
+      "name": "Jamaica",
+      "tone": 38
+    },
+    "ITA": {
+      "name": "Italy",
+      "tone": 38
+    },
+    "ISR": {
+      "name": "Israel",
+      "tone": 102
+    },
+    "PSX": {
+      "name": "Palestine",
+      "tone": 166
+    },
+    "IRL": {
+      "name": "Ireland",
+      "tone": 217
+    },
+    "IRQ": {
+      "name": "Iraq",
+      "tone": 102
+    },
+    "IRN": {
+      "name": "Iran",
+      "tone": 38
+    },
+    "IDN": {
+      "name": "Indonesia",
+      "tone": 217
+    },
+    "IND": {
+      "name": "India",
+      "tone": 217
+    },
+    "ISL": {
+      "name": "Iceland",
+      "tone": 38
+    },
+    "HUN": {
+      "name": "Hungary",
+      "tone": 102
+    },
+    "HND": {
+      "name": "Honduras",
+      "tone": 217
+    },
+    "HTI": {
+      "name": "Haiti",
+      "tone": 217
+    },
+    "GUY": {
+      "name": "Guyana",
+      "tone": 217
+    },
+    "GNB": {
+      "name": "Guinea-Bissau",
+      "tone": 217
+    },
+    "GIN": {
+      "name": "Guinea",
+      "tone": 38
+    },
+    "GTM": {
+      "name": "Guatemala",
+      "tone": 38
+    },
+    "GRD": {
+      "name": "Grenada",
+      "tone": 38
+    },
+    "GRC": {
+      "name": "Greece",
+      "tone": 166
+    },
+    "GHA": {
+      "name": "Ghana",
+      "tone": 217
+    },
+    "DEU": {
+      "name": "Germany",
+      "tone": 38
+    },
+    "GEO": {
+      "name": "Georgia",
+      "tone": 38
+    },
+    "GMB": {
+      "name": "Gambia",
+      "tone": 38
+    },
+    "GAB": {
+      "name": "Gabon",
+      "tone": 102
+    },
+    "FRA": {
+      "name": "France",
+      "tone": 217
+    },
+    "SPM": {
+      "name": "Saint Pierre and Miquelon",
+      "tone": 38
+    },
+    "WLF": {
+      "name": "Wallis and Futuna",
+      "tone": 38
+    },
+    "MAF": {
+      "name": "Saint Martin",
+      "tone": 217
+    },
+    "BLM": {
+      "name": "Saint Barthelemy",
+      "tone": 38
+    },
+    "PYF": {
+      "name": "French Polynesia",
+      "tone": 38
+    },
+    "NCL": {
+      "name": "New Caledonia",
+      "tone": 38
+    },
+    "ATF": {
+      "name": "French Southern and Antarctic Lands",
+      "tone": 38
+    },
+    "ALD": {
+      "name": "Aland",
+      "tone": 38
+    },
+    "FIN": {
+      "name": "Finland",
+      "tone": 38
+    },
+    "FJI": {
+      "name": "Fiji",
+      "tone": 38
+    },
+    "ETH": {
+      "name": "Ethiopia",
+      "tone": 38
+    },
+    "EST": {
+      "name": "Estonia",
+      "tone": 38
+    },
+    "ERI": {
+      "name": "Eritrea",
+      "tone": 102
+    },
+    "GNQ": {
+      "name": "Equatorial Guinea",
+      "tone": 217
+    },
+    "SLV": {
+      "name": "El Salvador",
+      "tone": 102
+    },
+    "EGY": {
+      "name": "Egypt",
+      "tone": 38
+    },
+    "ECU": {
+      "name": "Ecuador",
+      "tone": 38
+    },
+    "DOM": {
+      "name": "Dominican Republic",
+      "tone": 38
+    },
+    "DMA": {
+      "name": "Dominica",
+      "tone": 38
+    },
+    "DJI": {
+      "name": "Djibouti",
+      "tone": 217
+    },
+    "GRL": {
+      "name": "Greenland",
+      "tone": 38
+    },
+    "FRO": {
+      "name": "Faroe Islands",
+      "tone": 38
+    },
+    "DNK": {
+      "name": "Denmark",
+      "tone": 102
+    },
+    "CZE": {
+      "name": "Czechia",
+      "tone": 13
+    },
+    "CYN": {
+      "name": "Northern Cyprus",
+      "tone": 38
+    },
+    "CYP": {
+      "name": "Cyprus",
+      "tone": 217
+    },
+    "CUB": {
+      "name": "Cuba",
+      "tone": 38
+    },
+    "HRV": {
+      "name": "Croatia",
+      "tone": 217
+    },
+    "CIV": {
+      "name": "Ivory Coast",
+      "tone": 102
+    },
+    "CRI": {
+      "name": "Costa Rica",
+      "tone": 38
+    },
+    "COD": {
+      "name": "Democratic Republic of the Congo",
+      "tone": 38
+    },
+    "COG": {
+      "name": "Republic of the Congo",
+      "tone": 217
+    },
+    "COM": {
+      "name": "Comoros",
+      "tone": 38
+    },
+    "COL": {
+      "name": "Colombia",
+      "tone": 217
+    },
+    "CHN": {
+      "name": "China",
+      "tone": 38
+    },
+    "MAC": {
+      "name": "Macao S.A.R",
+      "tone": 217
+    },
+    "HKG": {
+      "name": "Hong Kong S.A.R.",
+      "tone": 217
+    },
+    "CHL": {
+      "name": "Chile",
+      "tone": 38
+    },
+    "TCD": {
+      "name": "Chad",
+      "tone": 13
+    },
+    "CAF": {
+      "name": "Central African Republic",
+      "tone": 102
+    },
+    "CPV": {
+      "name": "Cabo Verde",
+      "tone": 38
+    },
+    "CAN": {
+      "name": "Canada",
+      "tone": 217
+    },
+    "CMR": {
+      "name": "Cameroon",
+      "tone": 38
+    },
+    "KHM": {
+      "name": "Cambodia",
+      "tone": 38
+    },
+    "MMR": {
+      "name": "Myanmar",
+      "tone": 102
+    },
+    "BDI": {
+      "name": "Burundi",
+      "tone": 166
+    },
+    "BFA": {
+      "name": "Burkina Faso",
+      "tone": 38
+    },
+    "BGR": {
+      "name": "Bulgaria",
+      "tone": 102
+    },
+    "BRN": {
+      "name": "Brunei",
+      "tone": 217
+    },
+    "BRA": {
+      "name": "Brazil",
+      "tone": 38
+    },
+    "BWA": {
+      "name": "Botswana",
+      "tone": 38
+    },
+    "BIH": {
+      "name": "Bosnia and Herzegovina",
+      "tone": 166
+    },
+    "BOL": {
+      "name": "Bolivia",
+      "tone": 102
+    },
+    "BTN": {
+      "name": "Bhutan",
+      "tone": 102
+    },
+    "BEN": {
+      "name": "Benin",
+      "tone": 217
+    },
+    "BLZ": {
+      "name": "Belize",
+      "tone": 102
+    },
+    "BEL": {
+      "name": "Belgium",
+      "tone": 102
+    },
+    "BLR": {
+      "name": "Belarus",
+      "tone": 166
+    },
+    "BRB": {
+      "name": "Barbados",
+      "tone": 38
+    },
+    "BGD": {
+      "name": "Bangladesh",
+      "tone": 38
+    },
+    "BHR": {
+      "name": "Bahrain",
+      "tone": 38
+    },
+    "BHS": {
+      "name": "The Bahamas",
+      "tone": 38
+    },
+    "AZE": {
+      "name": "Azerbaijan",
+      "tone": 166
+    },
+    "AUT": {
+      "name": "Austria",
+      "tone": 217
+    },
+    "AUS": {
+      "name": "Australia",
+      "tone": 38
+    },
+    "IOA": {
+      "name": "Indian Ocean Territories",
+      "tone": 38
+    },
+    "HMD": {
+      "name": "Heard Island and McDonald Islands",
+      "tone": 38
+    },
+    "NFK": {
+      "name": "Norfolk Island",
+      "tone": 38
+    },
+    "ATC": {
+      "name": "Ashmore and Cartier Islands",
+      "tone": 38
+    },
+    "ARM": {
+      "name": "Armenia",
+      "tone": 102
+    },
+    "ARG": {
+      "name": "Argentina",
+      "tone": 217
+    },
+    "ATG": {
+      "name": "Antigua and Barbuda",
+      "tone": 38
+    },
+    "AGO": {
+      "name": "Angola",
+      "tone": 166
+    },
+    "AND": {
+      "name": "Andorra",
+      "tone": 102
+    },
+    "DZA": {
+      "name": "Algeria",
+      "tone": 38
+    },
+    "ALB": {
+      "name": "Albania",
+      "tone": 38
+    },
+    "AFG": {
+      "name": "Afghanistan",
+      "tone": 217
+    },
+    "KAS": {
+      "name": "Siachen Glacier",
+      "tone": 166
+    },
+    "ATA": {
+      "name": "Antarctica",
+      "tone": 38
+    },
+    "SXM": {
+      "name": "Sint Maarten",
+      "tone": 102
+    },
+    "TUV": {
+      "name": "Tuvalu",
+      "tone": 38
+    }
+  },
+  "license": "Public domain",
+  "sources": {
+    "GEOJSON_DETAIL_SOURCE_URL": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+    "COASTLINE_DETAIL_SOURCE_URL": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_coastline.geojson",
+    "TERRAIN_SOURCE_URL": "https://raw.githubusercontent.com/turban/webgl-earth/master/images/elev_bump_4k.jpg"
+  }
+}
