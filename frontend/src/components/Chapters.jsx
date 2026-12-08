@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import Marquee from "react-fast-marquee";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import { IMAGES, quotes, trackShapes } from "../data/content";
-import { CAREER, chapterNumber, circuitStats, spellNumber } from "../data/career";
+import { ARCHIVE, CAREER, chapterNumber, circuitStats, spellNumber } from "../data/career";
 import { LegacyVault } from "./LegacyVault";
 import { VisualGallery } from "./VisualGallery";
 import { CareerCars } from "./CareerCars";
@@ -67,13 +67,14 @@ const SILVERSTONE_WINS = [
 
 const MomentChapter = () => { const home = circuitStats("Silverstone Circuit"); return <section className="moment-section moment-world" data-testid="silverstone-moment-section">
   <Marquee className="moment-marquee" speed={55} autoFill><span>HOME. HISTORY. HAMILTON.&nbsp;</span></Marquee>
-  <img src={IMAGES.silverstone} alt="Lewis Hamilton at Silverstone" data-testid="silverstone-moment-image" />
+  <img src={IMAGES.silverstone} alt="Lewis Hamilton's Mercedes W15 at Silverstone during his 2024 British Grand Prix win" data-testid="silverstone-moment-image" />
   <div className="moment-shade" aria-hidden="true" />
+  <a className="moment-photo-credit" href="https://commons.wikimedia.org/wiki/File:2024_British_Grand_Prix,_Hamilton_(4).jpg" target="_blank" rel="noreferrer">PHOTO / JEN ROSS · CC BY 2.0</a>
   <span className="moment-side-label" aria-hidden="true">SILVERSTONE / 52.0733° N — THE HOME FORTRESS</span>
   <div className="moment-copy">
     <span className="moment-kicker">CH. {chapterNumber("moment")} / THE HOME FORTRESS</span>
     <h2>“GET IN THERE, LEWIS.”</h2>
-    <p data-testid="silverstone-moment-description">Nine wins at one circuit. A record no Formula 1 driver had ever held before.</p>
+    <p data-testid="silverstone-moment-description">{spellNumber(home.wins)} wins at one circuit. A record no Formula 1 driver had ever held before.</p>
     <div className="moment-stats" data-testid="moment-stats">
       <div><strong>{home.wins}</strong><span>HOME WINS</span></div>
       <div><strong>{home.poles}</strong><span>HOME POLES</span></div>
@@ -88,6 +89,8 @@ const MomentChapter = () => { const home = circuitStats("Silverstone Circuit"); 
     </div>)}
   </aside>
 </section>; };
+
+const AUSTIN_2016 = ARCHIVE.victories.find((win) => win.year === 2016 && win.race === "United States");
 
 const QuotesChapter = () => {
   const [quote, setQuote] = useState(0);
@@ -113,8 +116,8 @@ const QuotesChapter = () => {
       </div>
     </div>
       <figure className="quotes-media" data-testid="quotes-media">
-        <img src={IMAGES.podium} alt="Lewis Hamilton acknowledging the crowd" loading="lazy" />
-        <figcaption><span>THE PADDOCK VIEW</span><strong>RESPECT EARNED ON TRACK</strong></figcaption>
+        <img src={IMAGES.podium} alt="Lewis Hamilton lifting the trophy on the podium after winning the 2016 United States Grand Prix" loading="lazy" />
+        <figcaption><span>AUSTIN 2016 / WIN {AUSTIN_2016.number}</span><strong>RESPECT EARNED ON TRACK</strong><a href="https://commons.wikimedia.org/wiki/File:Lewis_wins_the_2016_USA_Grand_Prix_(30802946225).jpg" target="_blank" rel="noreferrer">PHOTO / PEDRIK · CC BY 2.0</a></figcaption>
       </figure>
   </section>;
 };
