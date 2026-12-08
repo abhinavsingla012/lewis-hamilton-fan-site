@@ -594,7 +594,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
         <a className="circuit-attribution" href="https://github.com/julesr0y/f1-circuits-svg" target="_blank" rel="noreferrer" data-testid="circuit-map-attribution-link">Circuit geometry: Jules Roy / CC BY 4.0 · adapted</a>
       </motion.div>
 
-      <motion.div className="circuit-hero-shell" style={{ scale: heroScale, opacity: heroOpacity, "--ground": groundOpacity }}><HeroStage stats={archive?.stats} teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} /></motion.div>
+      <motion.div className="circuit-hero-shell" style={{ scale: heroScale, opacity: heroOpacity, "--ground": groundOpacity }}><HeroStage teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} /></motion.div>
 
       <motion.div className="circuit-ground-bridge" style={{ opacity: bridgeOpacity }} aria-hidden="true" data-testid="circuit-ground-bridge">
         <motion.div className="cgb-pos" style={{ "--t": bridgeT }}>

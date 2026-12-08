@@ -45,12 +45,6 @@ export const gallery = [
   { id:"helmet-singapore", image:"/images/gallery-v2/15-helmet-singapore.webp", alt:"Lewis Hamilton's purple and neon helmet for the Singapore Grand Prix", category:"HELMET ARCHIVE / 15", title:"NEON NIGHT ARMOUR", word:"NIGHT", year:"2023", location:"SINGAPORE", venue:"MARINA BAY STREET CIRCUIT", designer:"PURPLE / NEON EDITION", description:"Under the Marina Bay lights, ultraviolet tones and fluorescent details turned safety equipment into night-race iconography.", layout:"artifact", position:"50% 50%", mobilePosition:"50% 50%", palette:{bg:"#4b2075",ink:"#fff8ef",accent:"#25f1c7"} },
   { id:"silverstone", image:"/images/gallery-v2/16-silverstone-release.webp", alt:"Lewis Hamilton with the Union Jack after winning the 2024 British Grand Prix", category:"THE HUMAN / 16", title:"945 DAYS, RELEASED", word:"HOME", year:"2024", location:"SILVERSTONE, UNITED KINGDOM", venue:"SILVERSTONE CIRCUIT", designer:"UNION JACK / RACE SUIT", description:"The clothes, the helmets, the image—then the rawest picture of all: home victory and emotion after 945 days.", layout:"cover", position:"50% 24%", mobilePosition:"50% 18%", palette:{bg:"#dcebf5",ink:"#102038",accent:"#ff313d"} },
 ];
-export const eras = [
-  { year: "2008", title: "The first crown", team: "McLaren MP4-23", wins: "5 wins", copy: "A title decided by one point, in the final corners of the final lap.", image: IMAGES.mclaren },
-  { year: "2014", title: "A new force", team: "Mercedes W05", wins: "11 wins", copy: "The hybrid era begins. Hamilton turns a fresh start into total control.", image: IMAGES.china },
-  { year: "2020", title: "The benchmark", team: "Mercedes W11", wins: "11 wins", copy: "Eleven victories in seventeen races. A machine and driver operating as one.", image: IMAGES.w11 },
-  { year: "2025", title: "The red chapter", team: "Ferrari SF-25", wins: "New era", copy: "A historic move. The pursuit continues in the sport’s most iconic colour.", image: IMAGES.ferrari },
-];
 export const quotes = [
   { quote: "He may well be the best driver that has ever existed.", person: "Toto Wolff", role: "Mercedes Team Principal" },
   { quote: "Lewis has been a great champion, perhaps the greatest of all time.", person: "Fernando Alonso", role: "Two-time World Champion" },

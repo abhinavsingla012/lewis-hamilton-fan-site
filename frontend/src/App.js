@@ -19,7 +19,6 @@ import "@/ThemeSweep.css";
 import "@/Wayfinding.css";
 import "@/TelemetryCursor.css";
 import "@/LightsOut.css";
-import axios from "axios";
 import Lenis from "lenis";
 import { Nav } from "@/components/Nav";
 import { SpatialExperience } from "@/components/SpatialExperience";
@@ -27,9 +26,8 @@ import { TelemetryCursor } from "@/components/TelemetryCursor";
 import { LightsOut } from "@/components/LightsOut";
 import { createDeferred, decodeImages, fontsReady } from "@/lib/boot";
 import { switchThemeWithSweep } from "@/lib/themeTransition";
+import { ARCHIVE } from "@/data/career";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
 const teamThemes = new Set(["ferrari", "mercedes", "mclaren"]);
 
 const getInitialTeamTheme = () => {
@@ -46,8 +44,6 @@ const getInitialTeamTheme = () => {
 const HERO_IMAGES = ["/images/lewis-ferrari.webp", "/images/lewis-mercedes.webp", "/images/lewis-mclaren.webp"];
 
 function App() {
-  const [archive, setArchive] = useState(null);
-  const [archiveError, setArchiveError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [route, setRoute] = useState({ activeKey: "top", targetKey: "top", isTraveling: false, isCircuitOverview: false });
   const [teamTheme, setTeamTheme] = useState(getInitialTeamTheme);
@@ -55,12 +51,10 @@ function App() {
   const [booted, setBooted] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [boot] = useState(() => {
-    const archiveGate = createDeferred();
     const circuitGate = createDeferred();
     return {
-      archiveGate,
       circuitGate,
-      signals: { fonts: fontsReady(), imagery: decodeImages(HERO_IMAGES), archive: archiveGate.promise, circuit: circuitGate.promise },
+      signals: { fonts: fontsReady(), imagery: decodeImages(HERO_IMAGES), archive: Promise.resolve(), circuit: circuitGate.promise },
     };
   });
   const onReveal = useCallback(() => setRevealed(true), []);
@@ -89,13 +83,9 @@ function App() {
     let frame;
     const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
     frame = requestAnimationFrame(raf);
-    axios.get(`${API}/archive`)
-      .then(({ data }) => { setArchive(data); setArchiveError(false); })
-      .catch(() => setArchiveError(true))
-      .finally(() => boot.archiveGate.resolve());
     return () => { cancelAnimationFrame(frame); cancelAnimationFrame(routeFrame); lenis.destroy(); delete window.__hamiltonLenis; };
   }, [boot]);
-  return <main className="app-shell" data-testid="hamilton-fan-archive" data-booted={booted ? "true" : "false"}><Nav open={menuOpen} setOpen={setMenuOpen} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} route={route}/>{archiveError && <div className="archive-error" style={{ position: "fixed", zIndex: 110, top: 92, left: "50%", transform: "translateX(-50%)", padding: "11px 18px", borderRadius: 999, background: "rgba(12,12,12,.92)", color: "white", font: '10px "Space Mono"' }} role="alert" data-testid="archive-error-message">Live race data is temporarily unavailable. The curated career archive remains on screen.</div>}<SpatialExperience archive={archive} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} onRouteChange={setRoute} onCircuitReady={boot.circuitGate.resolve} revealed={revealed}/>{!booted && <LightsOut signals={boot.signals} onReveal={onReveal} onDone={onBootDone} />}<TelemetryCursor /></main>;
+  return <main className="app-shell" data-testid="hamilton-fan-archive" data-booted={booted ? "true" : "false"}><Nav open={menuOpen} setOpen={setMenuOpen} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} route={route}/><SpatialExperience archive={ARCHIVE} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} onRouteChange={setRoute} onCircuitReady={boot.circuitGate.resolve} revealed={revealed}/>{!booted && <LightsOut signals={boot.signals} onReveal={onReveal} onDone={onBootDone} />}<TelemetryCursor /></main>;
 }
 
 export default App;

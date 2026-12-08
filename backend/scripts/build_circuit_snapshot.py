@@ -92,6 +92,8 @@ def build():
             time.sleep(1)
         races = [r for r in races if 2007 <= int(r["season"]) <= 2025]
         raw_path.write_text(json.dumps(races, separators=(",", ":")))
+    # The raw file now spans every season (see build_archive_snapshot.py); this snapshot stays 2007–2025.
+    races = [r for r in races if 2007 <= int(r["season"]) <= 2025]
     groups = defaultdict(list)
     for race in races:
         groups[race["Circuit"]["circuitId"]].append(race)

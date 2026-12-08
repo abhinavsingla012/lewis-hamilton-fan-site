@@ -38,23 +38,23 @@ def test_archive_response_structure(archive_payload):
 
 def test_archive_hero_stat_values(archive_payload):
     stats = archive_payload["stats"]
-    assert stats["wins"] == 105
+    assert stats["wins"] == 106
     assert stats["titles"] == 7
-    assert stats["poles"] == 104
-    assert stats["podiums"] == 202
+    assert stats["poles"] == 105
+    assert stats["podiums"] == 209
 
 
 def test_archive_seasons_include_latest_finished_season(archive_payload):
     seasons = archive_payload["seasons"]
     assert isinstance(seasons, list)
-    assert any(item["year"] == 2025 for item in seasons)
+    assert any(item["year"] == 2026 for item in seasons)
 
 
-def test_archive_seasons_span_2007_to_2025_and_include_required_fields(archive_payload):
+def test_archive_seasons_span_2007_to_2026_and_include_required_fields(archive_payload):
     seasons = archive_payload["seasons"]
-    assert len(seasons) == 19
+    assert len(seasons) == 20
     years = [season["year"] for season in seasons]
-    assert years == list(range(2007, 2026))
+    assert years == list(range(2007, 2027))
 
     required = {"year", "wins", "podiums", "poles", "races", "points", "position", "team", "car", "champion", "achievements"}
     for season in seasons:

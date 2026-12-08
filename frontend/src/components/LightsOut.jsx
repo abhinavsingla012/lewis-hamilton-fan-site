@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { untilTime, withTimeout } from "../lib/boot";
+import { CAREER } from "../data/career";
 
 const SESSION_KEY = "hamilton-booted";
 const CADENCE_MS = 430;
@@ -113,7 +114,7 @@ export const LightsOut = ({ signals, onReveal, onDone }) => {
       <div className="lo-grain" aria-hidden="true" />
       {!micro && <>
         <div className="lo-corner lo-corner-tl"><span>STILL WE RISE</span><small>THE DEFINITIVE FAN ARCHIVE</small></div>
-        <div className="lo-corner lo-corner-tr"><span>LH44</span><small>2007 — 2025</small></div>
+        <div className="lo-corner lo-corner-tr"><span>LH44</span><small>{CAREER.firstSeason} — {CAREER.lastSeason}</small></div>
         <div className="lo-gantry" data-testid="lights-out-gantry">
           <div className="lo-bar" aria-hidden="true" />
           <div className="lo-housing">

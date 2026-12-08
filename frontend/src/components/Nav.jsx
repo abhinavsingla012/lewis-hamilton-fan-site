@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { TeamThemeSwitcher } from "./TeamThemeSwitcher";
 import { LapCounter } from "./LapCounter";
 import { CIRCUIT_CHAPTERS } from "../data/circuitRoute";
+import { CAREER } from "../data/career";
 
 /** Each chapter's colour world, shown as a swatch in the EXPLORE menu. */
 const WORLDS = {
@@ -37,7 +38,7 @@ export const Nav = ({ open, setOpen, teamTheme, setTeamTheme, route }) => {
       </div>
     </header>
     {open && <div className="menu-panel" data-testid="navigation-menu-panel">
-      <p className="eyebrow" data-testid="navigation-menu-label">THE ARCHIVE / 2007—2025 · {CIRCUIT_CHAPTERS.length} CHAPTERS</p>
+      <p className="eyebrow" data-testid="navigation-menu-label">THE ARCHIVE / {CAREER.span} · {CIRCUIT_CHAPTERS.length} CHAPTERS</p>
       <nav className="menu-grid" aria-label="Chapters">
         {CIRCUIT_CHAPTERS.map((chapter, i) => <a
           key={chapter.key}
