@@ -10,7 +10,7 @@
 .lc-tick.is-target i{height:14px;background:var(--acid);animation:lcBlink .55s ease-in-out infinite alternate}
 .lc-tick:hover i,.lc-tick:focus-visible i{height:14px;background:#fff}
 .lc-tick:focus-visible{outline:1px solid var(--acid);outline-offset:3px;border-radius:2px}
-.lc-tip{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);padding:5px 8px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#0d0d0e;color:#fff;font:9px "Space Mono";letter-spacing:.1em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.lc-tip{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);padding:5px 8px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#0d0d0e;color:#fff;font:10px "Space Mono";letter-spacing:.1em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .lc-tick:hover .lc-tip,.lc-tick:focus-visible .lc-tip{opacity:1;transform:translate(-50%,0)}
 .lc-label{min-width:96px;color:#fff;text-align:left}
 .lc-cue{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--acid);font:inherit;letter-spacing:inherit;cursor:pointer;animation:lcPulse 1.7s ease-in-out infinite}
@@ -30,7 +30,7 @@
 .menu-panel nav.menu-grid a span{grid-area:num;align-self:start;margin-top:.35em;font:700 10px "Space Mono";letter-spacing:.1em;opacity:.72}
 .menu-panel nav.menu-grid a.is-current span:after{content:" ●"}
 .menu-panel nav.menu-grid a strong{grid-area:title;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
-.menu-panel nav.menu-grid a small{grid-area:teaser;font:9px "Space Mono";letter-spacing:.14em;text-transform:uppercase;opacity:.68}
+.menu-panel nav.menu-grid a small{grid-area:teaser;font:10px "Space Mono";letter-spacing:.14em;text-transform:uppercase;opacity:.68}
 .menu-swatch{grid-area:swatch;align-self:center;width:10px;height:10px;border:1px solid color-mix(in srgb,var(--accent-ink) 35%,transparent);border-radius:50%;background:var(--world)}
 @keyframes menuIn{to{opacity:1;transform:none}}
 
@@ -41,7 +41,7 @@
   .lc-ticks{gap:4px;height:auto;align-items:stretch}
   .lc-tick{width:15px;height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding-top:2px}
   .lc-tick i,.lc-tick.is-past i,.lc-tick.is-current i,.lc-tick.is-target i,.lc-tick:hover i,.lc-tick:focus-visible i{width:100%;height:2px}
-  .lc-tick em{display:block;text-align:center;font:700 6.5px "Space Mono";font-style:normal;letter-spacing:.04em;color:rgba(255,255,255,.4);transition:color .3s}
+  .lc-tick em{display:block;text-align:center;font:700 10px "Space Mono";font-style:normal;letter-spacing:.04em;color:rgba(255,255,255,.4);transition:color .3s}
   .lc-tick.is-past em{color:rgba(255,255,255,.72)}
   .lc-tick.is-current em,.lc-tick:hover em,.lc-tick:focus-visible em,.lc-tick.is-target em{color:#fff}
   .lc-tip{top:calc(100% + 8px)}
@@ -58,6 +58,6 @@
   .menu-panel nav.menu-grid{grid-template-columns:1fr}
   .menu-panel nav.menu-grid a{grid-template-columns:28px minmax(0,1fr) 10px;font-size:7.6vw;padding:8px 0;row-gap:4px}
   .menu-panel nav.menu-grid a strong{white-space:normal;line-height:.95}
-  .menu-panel nav.menu-grid a small{font-size:8px}
+  .menu-panel nav.menu-grid a small{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.lc-tick.is-target i,.lc-cue,.lc-cue svg,.lap-counter.is-traveling .lc-ticks:after{animation:none}.menu-panel nav.menu-grid a{animation:none;opacity:1;transform:none}}

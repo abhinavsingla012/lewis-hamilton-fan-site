@@ -12,7 +12,7 @@ html[data-cursor-mode="custom"],html[data-cursor-mode="custom"] *{cursor:none!im
 .tcur[data-docked="true"] .tcur-dot{opacity:.9}
 .tcur[data-mode="drag"] .tcur-ring,.tcur[data-mode="prev"] .tcur-ring,.tcur[data-mode="next"] .tcur-ring,.tcur[data-mode="chip"] .tcur-ring{border-color:var(--acid);background:rgba(8,8,9,.74);backdrop-filter:blur(6px)}
 .tcur[data-mode="drag"] .tcur-dot,.tcur[data-mode="prev"] .tcur-dot,.tcur[data-mode="next"] .tcur-dot,.tcur[data-mode="chip"] .tcur-dot{opacity:0}
-.tcur-label{display:flex;align-items:center;gap:4px;color:#fff;font:700 8px "Space Mono";letter-spacing:.14em;white-space:nowrap;opacity:0;transform:scale(.7);transition:opacity .2s,transform .2s}
+.tcur-label{display:flex;align-items:center;gap:4px;color:#fff;font:700 10px "Space Mono";letter-spacing:.14em;white-space:nowrap;opacity:0;transform:scale(.7);transition:opacity .2s,transform .2s}
 .tcur[data-mode="drag"] .tcur-label,.tcur[data-mode="prev"] .tcur-label,.tcur[data-mode="next"] .tcur-label,.tcur[data-mode="chip"] .tcur-label{opacity:1;transform:none}
 .tcur[data-mode="drag"] .tcur-label:before{content:"‹";color:var(--acid);font-size:11px;line-height:1}
 .tcur[data-mode="drag"] .tcur-label:after{content:"›";color:var(--acid);font-size:11px;line-height:1}
