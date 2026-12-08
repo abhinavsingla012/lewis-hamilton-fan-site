@@ -1,0 +1,120 @@
+{
+  "project_name": "World Circuits Scoped UI & Record Card Redesign",
+  "scope": "Scoped UI & Visual Redesign of World Circuits 3D Experience",
+  "target_files": [
+    "/app/frontend/src/components/world_circuits/CircuitPointerCard.jsx",
+    "/app/frontend/src/WorldCircuits.css",
+    "/app/frontend/src/TeamThemes.css",
+    "/app/frontend/src/components/world_circuits/MonochromeGlobeCanvas.jsx"
+  ],
+  "layout_changes": {
+    "removed_elements": [
+      "wc-heading (Top-left headline: THE WORLD LEFT IN HIS WAKE / NO BORDERS. JUST RECORDS)",
+      "wc-archive-summary (Top-right aggregate summary: 38 CIRCUITS RACED / 29 COUNTRIES / 105 GP VICTORIES)"
+    ],
+    "globe_expansion": {
+      "desktop_stage_top": "100px",
+      "desktop_stage_bottom": "90px",
+      "stage_padding": "Freed vertical space allows the globe diameter to expand by ~15-20% without clipping the site header or bottom controls.",
+      "slider_rails": "Preserve 4 visible flags per side (19 total each side) with exact heights, touch interactions, and team accent indicator dot."
+    }
+  },
+  "team_theme_integration": {
+    "active_teams": {
+      "ferrari": {
+        "acid": "#e10600",
+        "rgb": "225, 6, 0",
+        "ink": "#ffffff",
+        "shadow": "rgba(225, 6, 0, 0.45)"
+      },
+      "mercedes": {
+        "acid": "#00d2be",
+        "rgb": "0, 210, 190",
+        "ink": "#061412",
+        "shadow": "rgba(0, 210, 190, 0.45)"
+      },
+      "mclaren": {
+        "acid": "#ff6200",
+        "rgb": "255, 98, 0",
+        "ink": "#180900",
+        "shadow": "rgba(255, 80, 0, 0.5)"
+      }
+    },
+    "webgl_reactive_strategy": "The MonochromeGlobeCanvas must update material colors (beacon, active pin, flight arc) dynamically when the team theme changes, WITHOUT recreating the WebGL context, disposing geometries, or resetting camera view position."
+  },
+  "card_redesign_blueprint": {
+    "container_style": {
+      "background": "linear-gradient(165deg, rgba(12, 19, 28, 0.94) 0%, rgba(6, 10, 16, 0.98) 100%)",
+      "border": "1px solid rgba(var(--accent-rgb), 0.25)",
+      "border_top": "2px solid var(--acid)",
+      "border_radius": "8px",
+      "backdrop_filter": "blur(20px)",
+      "box_shadow": "0 24px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(var(--accent-rgb), 0.12)"
+    },
+    "header_bar": {
+      "height": "38px",
+      "background": "rgba(15, 23, 33, 0.8)",
+      "border_bottom": "1px solid rgba(255, 255, 255, 0.08)",
+      "country_flag_size": "20px x 15px",
+      "text_style": "Space Mono 10px uppercase tracking-wider text-slate-200",
+      "close_button": "hover:bg-white/10 text-slate-400 hover:text-white rounded-full transition-all"
+    },
+    "circuit_blueprint_area": {
+      "height": "118px",
+      "background_pattern": "Grid line telemetry texture using rgba(var(--accent-rgb), 0.04) 16px grid",
+      "image_filter": "drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.6)) brightness(1.1) saturate(1.4)",
+      "labels": {
+        "top_left": "CIRCUIT TELEMETRY BLUEPRINT",
+        "bottom_right": "ACTIVE F1 CONFIGURATION"
+      }
+    },
+    "stat_grid_composition": {
+      "columns": 4,
+      "tile_background": "rgba(255, 255, 255, 0.02)",
+      "tile_border": "1px solid rgba(var(--accent-rgb), 0.12)",
+      "number_style": "Unbounded / Space Mono bold 22px text-white tracking-tight",
+      "label_style": "Space Mono 7px uppercase tracking-widest text-slate-400"
+    },
+    "highlight_quote": {
+      "border_left": "3px solid var(--acid)",
+      "background": "linear-gradient(90deg, rgba(var(--accent-rgb), 0.08) 0%, transparent 100%)",
+      "padding": "10px 12px",
+      "title": "THE HAMILTON CHAPTER",
+      "title_color": "var(--acid)",
+      "body_text": "text-xs text-slate-300 leading-relaxed font-sans"
+    },
+    "card_footer": {
+      "appearance_count": "pill badge bg-white/5 border border-white/10 text-slate-300 px-2 py-1 rounded text-2xs",
+      "locate_button": "flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/5 border border-slate-700 hover:border-acid hover:text-white text-slate-300 transition-all font-mono text-xs"
+    }
+  },
+  "required_data_testids": [
+    "circuit-pointer-card",
+    "selected-circuit-country",
+    "close-circuit-card",
+    "circuit-map-label",
+    "selected-circuit-image",
+    "circuit-layout-note",
+    "selected-circuit-locality",
+    "selected-circuit-name",
+    "circuit-stat-wins",
+    "circuit-stat-wins-label",
+    "circuit-stat-podiums",
+    "circuit-stat-podiums-label",
+    "circuit-stat-poles",
+    "circuit-stat-poles-label",
+    "circuit-stat-best-finish",
+    "circuit-stat-best-finish-label",
+    "circuit-highlight-label",
+    "circuit-highlight",
+    "circuit-race-count",
+    "locate-circuit-button"
+  ],
+  "accessibility_and_contrast": {
+    "wcag_level": "AA / APCA compliant",
+    "hover_states": "All buttons explicitly define hover text colors (e.g. hover:text-white hover:bg-slate-800)",
+    "motion": "Respects prefers-reduced-motion for flight transitions and pulse rings",
+    "keyboard_nav": "Full arrow key, +, -, and Home key handling on globe viewport"
+  },
+  "instructions_to_main_agent": "Implement the scoped redesign strictly in the 4 target files. Completely remove the wc-heading and wc-archive-summary JSX & CSS rules. Broaden the globe stage into the freed space. Enhance CircuitPointerCard.jsx with sleek telemetry aesthetics, team-tinted accents using CSS variables (--acid, --accent-rgb), and metallic statistics grid while retaining all exact data-testid attributes. Ensure MonochromeGlobeCanvas updates materials smoothly when the active team theme changes without re-initializing WebGL or resetting view parameters."
+}
