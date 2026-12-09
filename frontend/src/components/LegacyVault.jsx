@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useChapterStep } from "../lib/spatialInput";
 import { AscentStrip } from "./AscentStrip";
+import { CAREER } from "../data/career";
 
 const REDUCED = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const IS_MOBILE = typeof window !== "undefined" && window.innerWidth < 850;
@@ -534,10 +535,10 @@ const VaultScene = ({ focus, spinRef, onPick, palette }) => {
 /* ── The chapter ─────────────────────────────────────────────────────── */
 
 const MONUMENT_STATS = [
-  ["105", "WINS", "monument-stat-wins"],
-  ["202", "PODIUMS", "monument-stat-podiums"],
-  ["104", "POLES", "monument-stat-poles"],
-  ["368", "STARTS", "monument-stat-starts"],
+  [String(CAREER.wins), "WINS", "monument-stat-wins"],
+  [String(CAREER.podiums), "PODIUMS", "monument-stat-podiums"],
+  [String(CAREER.poles), "POLES", "monument-stat-poles"],
+  [String(CAREER.starts), "STARTS", "monument-stat-starts"],
 ];
 
 export const LegacyVault = ({ isActive, teamTheme = "ferrari", seasons }) => {

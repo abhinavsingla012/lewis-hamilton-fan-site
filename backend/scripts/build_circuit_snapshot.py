@@ -92,6 +92,8 @@ def build():
             time.sleep(1)
         races = [r for r in races if 2007 <= int(r["season"]) <= 2025]
         raw_path.write_text(json.dumps(races, separators=(",", ":")))
+    # The raw file now spans every season (see build_archive_snapshot.py); this snapshot stays 2007–2025.
+    races = [r for r in races if 2007 <= int(r["season"]) <= 2025]
     groups = defaultdict(list)
     for race in races:
         groups[race["Circuit"]["circuitId"]].append(race)
@@ -156,6 +158,8 @@ def build():
     assert sum(c["podiums"] for c in circuits) == 202
     assert sum(c["poles"] for c in circuits) == 104
     (DATA / "hamilton-circuits-2025.json").write_text(json.dumps(snapshot, indent=2) + "\n")
+    # The site loads this static copy directly, so the globe never waits on the API.
+    (ROOT.parent / "frontend/public/world-circuits/hamilton-circuits.json").write_text(json.dumps(snapshot, separators=(",", ":")) + "\n")
     print("BUILT", snapshot["total_circuits"], "circuits,", snapshot["total_countries"], "countries", flush=True)
 
 if __name__ == "__main__":

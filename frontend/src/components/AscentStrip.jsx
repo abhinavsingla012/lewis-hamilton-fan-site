@@ -1,19 +1,12 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 
-const FALLBACK = [
-  [2007, 4, "McLaren", 2], [2008, 5, "McLaren", 1], [2009, 2, "McLaren", 5], [2010, 3, "McLaren", 4], [2011, 3, "McLaren", 5],
-  [2012, 4, "McLaren", 4], [2013, 1, "Mercedes", 4], [2014, 11, "Mercedes", 1], [2015, 10, "Mercedes", 1], [2016, 10, "Mercedes", 2],
-  [2017, 9, "Mercedes", 1], [2018, 11, "Mercedes", 1], [2019, 11, "Mercedes", 1], [2020, 11, "Mercedes", 1], [2021, 8, "Mercedes", 2],
-  [2022, 0, "Mercedes", 6], [2023, 0, "Mercedes", 3], [2024, 2, "Mercedes", 7], [2025, 0, "Ferrari", 6],
-].map(([year, wins, team, position]) => ({ year, wins, team, position }));
-
 /**
  * Season-by-season wins strip inside the vault: every season is a column, the seven title
- * seasons are the peaks (click to focus that trophy), a cumulative line climbs to 105.
+ * seasons are the peaks (click to focus that trophy), a cumulative line climbs to the career win total.
  */
 export const AscentStrip = ({ seasons, focusYear, onPickTitle }) => {
-  const rows = useMemo(() => (seasons?.length ? seasons : FALLBACK).map((season) => ({
+  const rows = useMemo(() => (seasons || []).map((season) => ({
     year: season.year,
     wins: season.wins ?? 0,
     team: season.team || "",

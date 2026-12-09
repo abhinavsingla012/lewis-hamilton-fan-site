@@ -1,31 +1,7 @@
+/** Self-hosted, Commons-licensed photos; credits in public/images/moments/ATTRIBUTION.md. */
 export const IMAGES = {
-  hero: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/nqahomzi_2a26c34e4880cbf1edab6fd441b6ab2c.webp",
-  mclaren: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/yed6xonv_61f73b59a18a05ac7364bc4dfeb313ca.jpg",
-  w11: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/nqahomzi_2a26c34e4880cbf1edab6fd441b6ab2c.webp",
-  china: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/wcljrbt6_c8076616f9da9a9d38235eb36df729e9.jpg",
-  portrait: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/kipbg3qv_fe4ba72207ea649069d5d83e636a20f7.jpg",
-  silverstone: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/nqahomzi_2a26c34e4880cbf1edab6fd441b6ab2c.webp",
-  ferrari: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/nqahomzi_2a26c34e4880cbf1edab6fd441b6ab2c.webp",
-  helmet: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/yed6xonv_61f73b59a18a05ac7364bc4dfeb313ca.jpg",
-  podium: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/wcljrbt6_c8076616f9da9a9d38235eb36df729e9.jpg",
-  night: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/wcljrbt6_c8076616f9da9a9d38235eb36df729e9.jpg",
-  monaco: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/kipbg3qv_fe4ba72207ea649069d5d83e636a20f7.jpg",
-  fans: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/yed6xonv_61f73b59a18a05ac7364bc4dfeb313ca.jpg",
-  trophies: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/nqahomzi_2a26c34e4880cbf1edab6fd441b6ab2c.webp",
-  garage: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/whomjtdw_e67ba1613282310dcea74991fd72e3b2.jpg",
-  rain: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/whomjtdw_e67ba1613282310dcea74991fd72e3b2.jpg",
-  season2007: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/ox4t6oej_1c90194d8eb597d8d167671416a9fc5b.jpg",
-  season2008: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/d87px7ms_2df69c03cfb037c115b0161ccc4e8c61.jpg",
-  season2009: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/r65f0kdu_639d17e00a09bb7f3ecac192ad4ac67f.jpg",
-  season2010: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/af0jzucx_afc9607b5086701b755117b9ca071975.jpg",
-  season2011: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/10ik0nkb_b3d4edd270d9d2008a0a208065d3ebe0%20%281%29.jpg",
-  season2014: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/f480vr1r_gettyimages-459457572-612x612.jpg",
-  season2015: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/ietsytyp_lewis-hamilton-mercedes.jpg",
-  season2016: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/y25lvb32_f1-abu-dhabi-gp-2016-world-champion-nico-rosberg-mercedes-amg-f1-shakes-hands-with-team-ma.jpg",
-  season2017: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/3xzktj6t_a63254a388aeca74ba9597ee530e0f5b.jpg",
-  season2018: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/9zjt96ee_TELEMMGLPICT000179258478_trans_NvBQzQNjv4BqihVibxPbOwKDCDIL8LViR-Tc6I2BHiBRNjiHpw-yH5I.jpeg",
-  season2019: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/aawcrcj1_skysports-lewis-hamilton-f1_4859045.webp",
-  season2020: "https://customer-assets.emergentagent.com/job_lewis-victories/artifacts/pfeqcsqs_imago49236444-1536x1024.jpg",
+  silverstone: "/images/moments/2024-silverstone-w15.webp",
+  podium: "/images/moments/2016-austin-podium.webp",
 };
 export const gallery = [
   { id:"rookie", image:"/images/gallery-v2/01-rookie-style.webp", alt:"Lewis Hamilton in a dark grey suit at a Formula 1 charity party in 2007", category:"THE BEGINNING / 01", title:"BEFORE THE RUNWAY", word:"ROOKIE", year:"2007", location:"LONDON, UNITED KINGDOM", venue:"GREAT ORMOND STREET F1 PARTY", designer:"EARLY FORMAL ERA", description:"A slim grey suit, baby-blue accents, and the first hints of an identity still waiting to break free.", layout:"contact", position:"50% 20%", mobilePosition:"50% 14%", palette:{bg:"#f1eadb",ink:"#171713",accent:"#ff3b1f"} },
@@ -44,12 +20,6 @@ export const gallery = [
   { id:"helmet-origin", image:"/images/gallery-v2/14-helmet-2007.webp", alt:"Lewis Hamilton's yellow red and green 2007 Formula 1 helmet", category:"HELMET ARCHIVE / 14", title:"THE YELLOW ORIGIN", word:"ARMOUR", year:"2007", location:"McLAREN ROOKIE SEASON", venue:"HELMET ARCHIVE", designer:"PERSONAL COLOURS", description:"Yellow for visibility, red and green around it: the helmet language that made the rookie recognizable at racing speed.", layout:"artifact", position:"50% 50%", mobilePosition:"50% 50%", palette:{bg:"#e6ff00",ink:"#11110d",accent:"#ff5338"} },
   { id:"helmet-singapore", image:"/images/gallery-v2/15-helmet-singapore.webp", alt:"Lewis Hamilton's purple and neon helmet for the Singapore Grand Prix", category:"HELMET ARCHIVE / 15", title:"NEON NIGHT ARMOUR", word:"NIGHT", year:"2023", location:"SINGAPORE", venue:"MARINA BAY STREET CIRCUIT", designer:"PURPLE / NEON EDITION", description:"Under the Marina Bay lights, ultraviolet tones and fluorescent details turned safety equipment into night-race iconography.", layout:"artifact", position:"50% 50%", mobilePosition:"50% 50%", palette:{bg:"#4b2075",ink:"#fff8ef",accent:"#25f1c7"} },
   { id:"silverstone", image:"/images/gallery-v2/16-silverstone-release.webp", alt:"Lewis Hamilton with the Union Jack after winning the 2024 British Grand Prix", category:"THE HUMAN / 16", title:"945 DAYS, RELEASED", word:"HOME", year:"2024", location:"SILVERSTONE, UNITED KINGDOM", venue:"SILVERSTONE CIRCUIT", designer:"UNION JACK / RACE SUIT", description:"The clothes, the helmets, the image—then the rawest picture of all: home victory and emotion after 945 days.", layout:"cover", position:"50% 24%", mobilePosition:"50% 18%", palette:{bg:"#dcebf5",ink:"#102038",accent:"#ff313d"} },
-];
-export const eras = [
-  { year: "2008", title: "The first crown", team: "McLaren MP4-23", wins: "5 wins", copy: "A title decided by one point, in the final corners of the final lap.", image: IMAGES.mclaren },
-  { year: "2014", title: "A new force", team: "Mercedes W05", wins: "11 wins", copy: "The hybrid era begins. Hamilton turns a fresh start into total control.", image: IMAGES.china },
-  { year: "2020", title: "The benchmark", team: "Mercedes W11", wins: "11 wins", copy: "Eleven victories in seventeen races. A machine and driver operating as one.", image: IMAGES.w11 },
-  { year: "2025", title: "The red chapter", team: "Ferrari SF-25", wins: "New era", copy: "A historic move. The pursuit continues in the sport’s most iconic colour.", image: IMAGES.ferrari },
 ];
 export const quotes = [
   { quote: "He may well be the best driver that has ever existed.", person: "Toto Wolff", role: "Mercedes Team Principal" },

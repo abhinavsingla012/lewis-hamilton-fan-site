@@ -76,7 +76,7 @@
   gap: 8px;
   transform: translateX(-50%);
   color: #e8e8ec;
-  font: 9px "Space Mono";
+  font: 10px "Space Mono";
   letter-spacing: .18em;
   text-align: center;
   pointer-events: none;
@@ -92,14 +92,14 @@
   color: #fff;
   font-size: 10px;
 }
-.circuit-park-hint > span:last-child { font-size: 8px; color: rgba(232, 232, 236, .82); }
+.circuit-park-hint > span:last-child { font-size:10px; color: rgba(232, 232, 236, .82); }
 .circuit-park-hint svg { color: var(--acid); filter: drop-shadow(0 0 6px rgba(0, 0, 0, .8)); animation: parkChevron 1.6s ease-in-out infinite; }
 .circuit-park-hint.is-up svg { transform: rotate(180deg); animation-name: parkChevronUp; }
 @keyframes parkHintIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes parkChevron { 0%, 100% { transform: translateY(-3px); opacity: .6; } 50% { transform: translateY(3px); opacity: 1; } }
 @keyframes parkChevronUp { 0%, 100% { transform: rotate(180deg) translateY(-3px); opacity: .6; } 50% { transform: rotate(180deg) translateY(3px); opacity: 1; } }
 @media (max-width: 850px) {
-  .circuit-park-hint { bottom: 18vh; font-size: 8px; }
+  .circuit-park-hint { bottom: 18vh; font-size:10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .circuit-park-hint, .circuit-park-hint svg { animation: none; }
@@ -155,7 +155,7 @@
   background: rgba(7, 7, 9, .62);
   backdrop-filter: blur(12px);
   color: #c9c9cf;
-  font: 8px "Space Mono";
+  font: 10px "Space Mono";
   letter-spacing: .16em;
   white-space: nowrap;
   pointer-events: none;
@@ -168,7 +168,7 @@
 @keyframes orbitHintSway { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
 
 @media (max-width: 850px) {
-  .circuit-orbit-hint { bottom: 12vh; font-size: 7px; padding: 7px 12px; }
+  .circuit-orbit-hint { bottom: 12vh; font-size:10px; padding: 7px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .circuit-orbit-hint svg { animation: none; }
@@ -205,8 +205,8 @@
 
 .circuit-pin-body > b { color: var(--acid); font: 700 10px "Space Mono"; }
 .circuit-pin-body > span { display: grid; gap: 3px; min-width: 0; }
-.circuit-pin-body strong { color: #f4f3ee; font: 700 9.5px "Space Mono"; letter-spacing: .11em; white-space: nowrap; }
-.circuit-pin-body small { color: #8e8f95; font: 400 8px "Space Mono"; letter-spacing: .02em; white-space: nowrap; }
+.circuit-pin-body strong { color: #f4f3ee; font: 700 10px "Space Mono"; letter-spacing: .11em; white-space: nowrap; }
+.circuit-pin-body small { color: #8e8f95; font: 400 10px "Space Mono"; letter-spacing: .02em; white-space: nowrap; }
 
 .circuit-pin-stem {
   position: absolute;
@@ -243,6 +243,6 @@
 
 @media (max-width: 850px) {
   .circuit-pin-body { min-width: 118px; padding: 6px 9px 6px 7px; grid-template-columns: 16px 1fr; gap: 6px; }
-  .circuit-pin-body strong { font-size: 8px; }
+  .circuit-pin-body strong { font-size:10px; }
   .circuit-pin-body small { display: none; }
 }

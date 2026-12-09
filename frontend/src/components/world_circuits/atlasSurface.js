@@ -1,12 +1,5 @@
 import * as THREE from "three";
 
-export const loadAtlasImage = () => new Promise((resolve, reject) => {
-  const image = new Image();
-  image.onload = () => resolve(image);
-  image.onerror = () => reject(new Error("The terrain detail could not be loaded."));
-  image.src = `/world-circuits/earth-terrain-${window.innerWidth <= 850 ? "2k" : "4k"}.png?countries=1`;
-});
-
 /** Public-domain elevation and a matching 50m land mask, not fictional terrain noise. */
 export const createAtlasSurface = image => {
   const terrainTexture = new THREE.Texture(image);

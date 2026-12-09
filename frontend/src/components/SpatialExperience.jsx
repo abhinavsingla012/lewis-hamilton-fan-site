@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { BackToCircuitButton } from "./BackToCircuitButton";
 import { HeroStage } from "./HeroStage";
-import { CircuitStage } from "./CircuitStage";
+// three.js lives in its own chunk; the LightsOut boot screen covers the load.
+const CircuitStage = lazy(() => import("./CircuitStage").then((m) => ({ default: m.CircuitStage })));
 import { ChapterView } from "./Chapters";
 import { ChapterMarker } from "./ChapterMarker";
 import { ChapterFlair } from "./ChapterFlair";
@@ -28,18 +29,19 @@ const travelDuration = (fromStop, toStop) => {
   return clamp(0.6 + (Math.abs(toStop - fromStop) / CHAPTER_GAP) * 1.5, 0.6, 3.6);
 };
 
+/** Chapter label + test id for the global marker; the number is derived from route order. */
 const chapterMarkers = {
-  legacy: { number: "01", label: "THE LEGACY", testId: "legacy-section-label" },
-  "world-circuits": { number: "02", label: "WORLD CIRCUITS", testId: "world-circuits-section-label" },
-  cars: { number: "02", label: "CARS", testId: "cars-section-label" },
-  gallery: { number: "03", label: "GALLERY", testId: "gallery-section-label" },
-  records: { number: "04", label: "RECORDS", testId: "records-section-label" },
-  milestones: { number: "05", label: "MILESTONES", testId: "milestones-section-label" },
-  tracks: { number: "06", label: "TRACKS", testId: "tracks-section-label" },
-  moment: { number: "07", label: "SILVERSTONE 2024", testId: "moment-section-label" },
-  quotes: { number: "08", label: "VOICES", testId: "voices-section-label" },
-  victories: { number: "09", label: "VICTORIES", testId: "victories-section-label" },
-  footer: { number: "10", label: "STILL WE RISE", testId: "footer-section-label" },
+  legacy: { label: "THE LEGACY", testId: "legacy-section-label" },
+  "world-circuits": { label: "WORLD CIRCUITS", testId: "world-circuits-section-label" },
+  cars: { label: "CARS", testId: "cars-section-label" },
+  gallery: { label: "GALLERY", testId: "gallery-section-label" },
+  records: { label: "RECORDS", testId: "records-section-label" },
+  milestones: { label: "MILESTONES", testId: "milestones-section-label" },
+  tracks: { label: "TRACKS", testId: "tracks-section-label" },
+  moment: { label: "SILVERSTONE 2024", testId: "moment-section-label" },
+  quotes: { label: "VOICES", testId: "voices-section-label" },
+  victories: { label: "VICTORIES", testId: "victories-section-label" },
+  footer: { label: "STILL WE RISE", testId: "footer-section-label" },
 };
 
 const getPathProgress = (value) => {
@@ -584,7 +586,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
       data-testid="circuit-spatial-viewport"
     >
       <motion.div className="circuit-map-layer" style={{ opacity: mapOpacity }} data-testid="circuit-map-layer">
-        <CircuitStage accent={TEAM_ACCENTS[teamTheme] || TEAM_ACCENTS.ferrari} activeKey={displayKey} onSelect={navigate} paused={circuitPaused} travelRef={travelRef} onReady={onCircuitReady} orbitable={orbitable} />
+        <Suspense fallback={null}><CircuitStage accent={TEAM_ACCENTS[teamTheme] || TEAM_ACCENTS.ferrari} activeKey={displayKey} onSelect={navigate} paused={circuitPaused} travelRef={travelRef} onReady={onCircuitReady} orbitable={orbitable} /></Suspense>
         <motion.div className="circuit-hub-copy" style={{ opacity: isCircuitOverview ? 1 : hubCopyOpacity }} data-testid="circuit-hub-copy">
           <span>THE HOME CIRCUIT / 52.0786° N</span>
           <h2>SILVERSTONE</h2>
@@ -593,7 +595,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
         <a className="circuit-attribution" href="https://github.com/julesr0y/f1-circuits-svg" target="_blank" rel="noreferrer" data-testid="circuit-map-attribution-link">Circuit geometry: Jules Roy / CC BY 4.0 · adapted</a>
       </motion.div>
 
-      <motion.div className="circuit-hero-shell" style={{ scale: heroScale, opacity: heroOpacity, "--ground": groundOpacity }}><HeroStage stats={archive?.stats} teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} /></motion.div>
+      <motion.div className="circuit-hero-shell" style={{ scale: heroScale, opacity: heroOpacity, "--ground": groundOpacity }}><HeroStage teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} /></motion.div>
 
       <motion.div className="circuit-ground-bridge" style={{ opacity: bridgeOpacity }} aria-hidden="true" data-testid="circuit-ground-bridge">
         <motion.div className="cgb-pos" style={{ "--t": bridgeT }}>

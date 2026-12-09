@@ -85,9 +85,9 @@ def main():
     channels[:, :, 0] = np.array(elevation)
     channels[:, :, 1] = np.array(land)
     channels[:, :, 2], tone_metadata = country_tones(np.array(identities), countries["features"])
-    Image.fromarray(channels).save(OUTPUT / "earth-terrain-4k.png", optimize=True)
+    Image.fromarray(channels).save(OUTPUT / "earth-terrain-4k.webp", lossless=True, method=6)
     channels_small = Image.fromarray(channels).resize((2048, 1024), Image.Resampling.LANCZOS)
-    channels_small.save(OUTPUT / "earth-terrain-2k.png", optimize=True)
+    channels_small.save(OUTPUT / "earth-terrain-2k.webp", lossless=True, method=6)
     (OUTPUT / "countries-50m.geojson").write_text(json.dumps(countries, separators=(",", ":")))
     (OUTPUT / "coastlines-50m.geojson").write_text(json.dumps(coastlines, separators=(",", ":")))
     manifest = {"geography_resolution": "1:50m", "country_features": len(countries["features"]),

@@ -31,12 +31,12 @@ def _count_coordinates(geometry):
     return 0
 
 
-def _png_dimensions(content: bytes):
-    # PNG IHDR width/height are big-endian at byte offsets 16..24
-    if content[:8] != b"\x89PNG\r\n\x1a\n":
+def _webp_lossless_dimensions(content: bytes):
+    # Lossless WebP (VP8L): 14-bit width-1 and height-1 packed little-endian after the 0x2f signature byte.
+    if content[:4] != b"RIFF" or content[8:16] != b"WEBPVP8L" or content[20] != 0x2F:
         return None
-    width, height = struct.unpack(">II", content[16:24])
-    return width, height
+    bits = struct.unpack("<I", content[21:25])[0]
+    return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
 
 
 def test_detailed_geojson_feature_counts_and_density(api_base_url):
@@ -79,14 +79,14 @@ def test_detail_manifest_contract(api_base_url):
 
 
 def test_terrain_texture_files_dimensions(api_base_url):
-    terrain_4k = requests.get(f"{api_base_url}/world-circuits/earth-terrain-4k.png", timeout=30)
-    terrain_2k = requests.get(f"{api_base_url}/world-circuits/earth-terrain-2k.png", timeout=30)
+    terrain_4k = requests.get(f"{api_base_url}/world-circuits/earth-terrain-4k.webp", timeout=30)
+    terrain_2k = requests.get(f"{api_base_url}/world-circuits/earth-terrain-2k.webp", timeout=30)
 
     assert terrain_4k.status_code == 200
     assert terrain_2k.status_code == 200
 
-    dim_4k = _png_dimensions(terrain_4k.content)
-    dim_2k = _png_dimensions(terrain_2k.content)
+    dim_4k = _webp_lossless_dimensions(terrain_4k.content)
+    dim_2k = _webp_lossless_dimensions(terrain_2k.content)
     assert dim_4k == (4096, 2048)
     assert dim_2k == (2048, 1024)
 
@@ -96,5 +96,5 @@ def test_notice_mentions_50m_and_public_mirror(api_base_url):
     assert response.status_code == 200
     text = response.text
     assert "Natural Earth 1:50m" in text
-    assert "earth-terrain-4k.png" in text
+    assert "earth-terrain-4k.webp" in text
     assert "turban/webgl-earth" in text
