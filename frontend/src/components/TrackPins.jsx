@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { CIRCUIT_CHAPTERS, SILVERSTONE_PATH } from "../data/circuitRoute";
+import { setChapterUrl } from "../data/chapterUrl";
 
 const SHORT = { moment: "SILVERSTONE ’24", footer: "FINALE" };
 const pad = (value) => String(value).padStart(2, "0");
@@ -17,7 +18,7 @@ export const trackAnchors = () => {
 };
 
 const go = (key) => {
-  window.history.replaceState(null, "", `#route-${key}`);
+  setChapterUrl(key, { push: true });
   window.__spatialGo?.(key);
 };
 

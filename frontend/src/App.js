@@ -27,6 +27,7 @@ import { LightsOut } from "@/components/LightsOut";
 import { createDeferred, decodeImages, fontsReady } from "@/lib/boot";
 import { switchThemeWithSweep } from "@/lib/themeTransition";
 import { ARCHIVE } from "@/data/career";
+import { routeKeyFromLocation } from "@/data/chapterUrl";
 
 const teamThemes = new Set(["ferrari", "mercedes", "mclaren"]);
 
@@ -72,9 +73,9 @@ function App() {
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     window.__hamiltonLenis = lenis;
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-    const initialRoute = window.location.hash.replace("#route-", "");
+    const initialRoute = routeKeyFromLocation();
     let routeFrame;
-    if (window.location.hash.startsWith("#route-")) {
+    if (initialRoute && initialRoute !== "top") {
       routeFrame = requestAnimationFrame(() => {
         const activeRoute = document.querySelector("[data-testid='circuit-spatial-viewport']")?.dataset.active;
         if (activeRoute !== initialRoute) window.__spatialGo?.(initialRoute, { immediate: true });
@@ -85,7 +86,7 @@ function App() {
     frame = requestAnimationFrame(raf);
     return () => { cancelAnimationFrame(frame); cancelAnimationFrame(routeFrame); lenis.destroy(); delete window.__hamiltonLenis; };
   }, [boot]);
-  return <main className="app-shell" data-testid="hamilton-fan-archive" data-booted={booted ? "true" : "false"}><Nav open={menuOpen} setOpen={setMenuOpen} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} route={route}/><SpatialExperience archive={ARCHIVE} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} onRouteChange={setRoute} onCircuitReady={boot.circuitGate.resolve} revealed={revealed}/>{!booted && <LightsOut signals={boot.signals} onReveal={onReveal} onDone={onBootDone} />}<TelemetryCursor /></main>;
+  return <main className="app-shell" data-testid="hamilton-fan-archive" data-booted={booted ? "true" : "false"}><Nav open={menuOpen} setOpen={setMenuOpen} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} route={route}/><SpatialExperience archive={ARCHIVE} teamTheme={teamTheme} setTeamTheme={changeTeamTheme} onRouteChange={setRoute} onCircuitReady={boot.circuitGate.resolve} revealed={revealed} menuOpen={menuOpen}/>{!booted && <LightsOut signals={boot.signals} onReveal={onReveal} onDone={onBootDone} />}<TelemetryCursor /></main>;
 }
 
 export default App;

@@ -1,4 +1,4 @@
-.circuit-chapters>.gallery-section.gallery-v2{--gallery-accent:var(--acid);padding:0;background:#09090a;color:#f5f4ef;touch-action:none;overscroll-behavior:none}
+.circuit-chapters>:where(.chapter-slot)>.gallery-section.gallery-v2{--gallery-accent:var(--acid);padding:0;background:#09090a;color:#f5f4ef;touch-action:none;overscroll-behavior:none}
 .gallery-v2:before{content:"";position:absolute;z-index:8;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E");opacity:.2;mix-blend-mode:soft-light}
 .gallery-v2-grid{position:relative;display:grid;grid-template-columns:minmax(360px,41vw) 1fr;width:100%;height:100%;overflow:hidden}
 .gallery-v2-context{position:relative;z-index:14;display:flex;flex-direction:column;min-width:0;padding:184px 3.2vw 34px 3.2vw;border-right:1px solid rgba(255,255,255,.15);background:#09090a}
@@ -36,7 +36,7 @@
 .gallery-v2-controls button:hover,.gallery-v2-controls button:focus-visible{border-color:var(--gallery-accent);background:var(--gallery-accent);color:#080809;transform:translateY(-2px)}
 .gallery-v2-controls svg{width:14px;height:14px}
 @media(max-width:850px){
-  .circuit-chapters>.gallery-section.gallery-v2{padding:0}
+  .circuit-chapters>:where(.chapter-slot)>.gallery-section.gallery-v2{padding:0}
   .gallery-v2-grid{display:block}
   .gallery-v2-context{position:absolute;z-index:20;inset:0;display:block;padding:202px 16px 92px;border:0;background:linear-gradient(90deg,rgba(7,7,8,.93) 0,rgba(7,7,8,.52) 50%,transparent 82%),linear-gradient(0deg,rgba(7,7,8,.96) 0,transparent 58%);pointer-events:none}
   .gallery-v2-context:after{display:none}
@@ -72,7 +72,7 @@
 @media(prefers-reduced-motion:reduce){.gallery-v2-frame{transition:none}.gallery-v2-controls button,.gallery-v2-rail button{transition:none}}
 
 /* V3 — fashion-week issue */
-.circuit-chapters>.gallery-section.gallery-v3{padding:0;background:var(--issue-bg);color:var(--issue-ink);touch-action:none;overscroll-behavior:none;transition:background-color .45s,color .45s}
+.circuit-chapters>:where(.chapter-slot)>.gallery-section.gallery-v3{padding:0;background:var(--issue-bg);color:var(--issue-ink);touch-action:none;overscroll-behavior:none;transition:background-color .45s,color .45s}
 .gallery-v3-stage{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate}
 .gallery-v3-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .gallery-v3-live{position:absolute;inset:0}
@@ -93,7 +93,7 @@
 .issue-location span{font-size:10px;font-weight:700;letter-spacing:.08em}
 .issue-location b{font-size:10px;font-weight:400;letter-spacing:.08em;opacity:.72}
 .issue-credit{position:absolute;z-index:45;top:121px;right:292px;display:flex;align-items:baseline;gap:9px;font-family:"Space Mono"}
-.issue-credit span{font-size:10px}.issue-credit b{font-size:10px;letter-spacing:.1em}
+.issue-credit span{font-size:10px}.issue-credit a{font-size:10px;font-weight:700;letter-spacing:.1em;color:inherit;text-decoration:none}.issue-credit a:hover{text-decoration:underline}
 .issue-counter{position:absolute;z-index:46;left:26px;bottom:22px;display:flex;align-items:baseline;gap:6px;font-family:"Space Mono"}
 .issue-counter strong{font:800 30px/1 Unbounded}.issue-counter span{font-size:10px}
 .issue-edge-copy{position:absolute;z-index:44;left:50%;bottom:11px;font:10px "Space Mono";letter-spacing:.18em;transform:translateX(-50%);white-space:nowrap}

@@ -1,7 +1,7 @@
 /* Spatial V6 — one scroll owner, deterministic chapter staging.
    Loaded after CircuitExperience.css so it owns the transition system. */
 
-.circuit-chapters > :is(section, footer) {
+.circuit-chapters>:where(.chapter-slot)>:is(section, footer) {
   clip-path: none !important;
   transform: translate3d(0, 3.2vh, 0) scale(.972);
   opacity: 0;
@@ -32,9 +32,9 @@
   transition: opacity .5s ease, transform .9s cubic-bezier(.16, 1, .3, 1), visibility 0s linear 0s;
 }
 
-.circuit-viewport[data-traveling="true"] .circuit-chapters > :is(section, footer),
-.circuit-viewport[data-driving="moving"] .circuit-chapters > :is(section, footer),
-.circuit-viewport[data-driving="parked"] .circuit-chapters > :is(section, footer) {
+.circuit-viewport[data-traveling="true"] .circuit-chapters>:where(.chapter-slot)>:is(section, footer),
+.circuit-viewport[data-driving="moving"] .circuit-chapters>:where(.chapter-slot)>:is(section, footer),
+.circuit-viewport[data-driving="parked"] .circuit-chapters>:where(.chapter-slot)>:is(section, footer) {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -125,7 +125,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .circuit-chapters > :is(section, footer) { transition: none !important; }
+  .circuit-chapters>:where(.chapter-slot)>:is(section, footer) { transition: none !important; }
   .chapter-sweep { display: none; }
 }
 

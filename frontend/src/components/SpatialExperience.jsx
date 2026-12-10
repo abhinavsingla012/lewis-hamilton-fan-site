@@ -9,6 +9,7 @@ import { ChapterView } from "./Chapters";
 import { ChapterMarker } from "./ChapterMarker";
 import { ChapterFlair } from "./ChapterFlair";
 import { CIRCUIT_CHAPTERS, CIRCUIT_HUB, SILVERSTONE_PATH, SPATIAL_ROUTE } from "../data/circuitRoute";
+import { routeKeyFromLocation, setChapterUrl } from "../data/chapterUrl";
 import { canElementScroll, consumeChapterStep } from "../lib/spatialInput";
 import { noteWayfindingStep } from "../lib/wayfinding";
 
@@ -67,7 +68,7 @@ const neighbourGate = (key, dir) => {
   return next && next.key !== "top" ? next : null;
 };
 
-export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme, onRouteChange, onCircuitReady, revealed = true }) => {
+export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme, onRouteChange, onCircuitReady, revealed = true, menuOpen = false }) => {
   const runway = useRef(null);
   const travelRef = useRef({ progress: 0, follow: 0, coverage: 0, visible: false, dragging: false, overviewToken: 0 });
 
@@ -148,7 +149,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
     setParkedDir(dir);
     setDriveState(gate ? "parked" : "none");
     mountChapter(item.key);
-    window.history.replaceState(null, "", `#route-${item.key}`);
+    setChapterUrl(item.key);
     cooldownRef.current = performance.now() + 450;
     requestAnimationFrame(() => updateCamera(item.stop));
   }, [measureRunway, mountChapter, updateCamera]);
@@ -201,7 +202,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
       activeRef.current = key;
       setActiveKey(key);
       setDriveState("none");
-      if (window.location.hash !== `#route-${key}`) window.history.replaceState(null, "", `#route-${key}`);
+      setChapterUrl(key);
       cooldownRef.current = performance.now() + 240;
       requestAnimationFrame(() => updateCamera(item.stop));
     };
@@ -280,15 +281,19 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
   useLayoutEffect(() => {
     const frame = requestAnimationFrame(() => updateCamera(scrollYProgress.get()));
     window.__spatialGo = (key, options) => goTo(key, options);
-    const handleHash = () => {
-      const key = window.location.hash.replace("#route-", "");
-      if (SPATIAL_ROUTE.some((route) => route.key === key)) goTo(key, { immediate: true });
+    // Back/forward and old "#route-" links land on the chapter the URL names.
+    const handleLocation = () => {
+      const key = routeKeyFromLocation();
+      const current = travelingRef.current ? targetRef.current?.key : activeRef.current;
+      if (key && key !== current) goTo(key, { immediate: true });
     };
-    window.addEventListener("hashchange", handleHash);
-    handleHash();
+    window.addEventListener("popstate", handleLocation);
+    window.addEventListener("hashchange", handleLocation);
+    handleLocation();
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("hashchange", handleHash);
+      window.removeEventListener("popstate", handleLocation);
+      window.removeEventListener("hashchange", handleLocation);
       delete window.__spatialGo;
     };
   }, [goTo, scrollYProgress, updateCamera]);
@@ -380,12 +385,12 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
       if (key === "top") {
         if (dir < 0) return false;
         noteWayfindingStep();
-        window.history.replaceState(null, "", "#route-circuit");
+        setChapterUrl("circuit");
         goTo("circuit");
         return true;
       }
       if (key === "circuit" && dir < 0) {
-        window.history.replaceState(null, "", "#route-top");
+        setChapterUrl("top");
         goTo("top");
         return true;
       }
@@ -551,7 +556,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
 
   /** Pin click: the camera dives to the car and drives to that gate, then waits for one scroll. */
   const navigate = (key) => {
-    window.history.replaceState(null, "", `#route-${key}`);
+    setChapterUrl(key, { push: true });
     goTo(key, { park: 1 });
   };
   const openCircuitOverview = () => {
@@ -575,7 +580,9 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
   const targetLabel = SPATIAL_ROUTE.find(({ key }) => key === targetKey)?.label || currentLabel;
   const hudHint = displayKey === "circuit" ? `CURRENT POSITION · ${currentLabel}` : isParked ? `SCROLL ${parkedDir > 0 ? "DOWN" : "UP"} TO OPEN · ${currentLabel}` : driveState === "moving" ? `APPROACHING · ${targetLabel}` : "FOLLOW THE RACING LINE";
 
-  return <section ref={runway} className="circuit-runway" data-testid="unified-spatial-experience">
+  const chapterOpen = chapterKeys.has(activeKey) && pageOpen;
+  // Layers that are covered or faded out are made inert so keyboard and screen-reader users only reach what is on screen.
+  return <section ref={runway} className="circuit-runway" inert={menuOpen} data-testid="unified-spatial-experience">
     <div
       className="circuit-viewport"
       data-active={displayKey}
@@ -585,7 +592,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
       data-scene-idle={isSceneIdle ? "true" : "false"}
       data-testid="circuit-spatial-viewport"
     >
-      <motion.div className="circuit-map-layer" style={{ opacity: mapOpacity }} data-testid="circuit-map-layer">
+      <motion.div className="circuit-map-layer" style={{ opacity: mapOpacity }} inert={chapterOpen || activeKey === "top"} data-testid="circuit-map-layer">
         <Suspense fallback={null}><CircuitStage accent={TEAM_ACCENTS[teamTheme] || TEAM_ACCENTS.ferrari} activeKey={displayKey} onSelect={navigate} paused={circuitPaused} travelRef={travelRef} onReady={onCircuitReady} orbitable={orbitable} /></Suspense>
         <motion.div className="circuit-hub-copy" style={{ opacity: isCircuitOverview ? 1 : hubCopyOpacity }} data-testid="circuit-hub-copy">
           <span>THE HOME CIRCUIT / 52.0786° N</span>
@@ -595,7 +602,7 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
         <a className="circuit-attribution" href="https://github.com/julesr0y/f1-circuits-svg" target="_blank" rel="noreferrer" data-testid="circuit-map-attribution-link">Circuit geometry: Jules Roy / CC BY 4.0 · adapted</a>
       </motion.div>
 
-      <motion.div className="circuit-hero-shell" style={{ scale: heroScale, opacity: heroOpacity, "--ground": groundOpacity }}><HeroStage teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} /></motion.div>
+      <motion.div className="circuit-hero-shell" style={{ scale: heroScale, opacity: heroOpacity, "--ground": groundOpacity }} inert={activeKey !== "top"}><HeroStage teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} /></motion.div>
 
       <motion.div className="circuit-ground-bridge" style={{ opacity: bridgeOpacity }} aria-hidden="true" data-testid="circuit-ground-bridge">
         <motion.div className="cgb-pos" style={{ "--t": bridgeT }}>
@@ -610,14 +617,15 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
       </motion.div>
 
       <div className="circuit-chapters">
-        {mounted.map((key) => <ChapterView
-          key={key}
-          chapterKey={key}
-          archive={archive}
-          direction={direction}
-          teamTheme={teamTheme}
-          isActive={key === activeKey && pageOpen}
-        />)}
+        {mounted.map((key) => <div className="chapter-slot" key={key} data-chapter={key} inert={!(key === activeKey && pageOpen)}>
+          <ChapterView
+            chapterKey={key}
+            archive={archive}
+            direction={direction}
+            teamTheme={teamTheme}
+            isActive={key === activeKey && pageOpen}
+          />
+        </div>)}
       </div>
 
       <ChapterFlair activeKey={displayKey} traveling={isTraveling || driveState !== "none"} />

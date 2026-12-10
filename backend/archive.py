@@ -132,6 +132,9 @@ def build_archive(races: list[dict], qualifying: list[dict] | None = None) -> di
             "points": sum(meta[1] for meta in SEASON_META.values()),
             "wins_from_pole": sum(1 for r in wins if is_pole(r)),
             "win_circuits": sum(1 for track in tracks if track["wins"]),
+            # Started from P1 or P2 on the race grid, after any penalties.
+            "front_row_starts": sum(1 for r in eligible if r["Results"][0]["grid"] in ("1", "2")),
+            "fastest_laps": sum(1 for r in eligible if r["Results"][0].get("FastestLap", {}).get("rank") == "1"),
         },
         "seasons": seasons, "tracks": tracks, "victories": victories,
     }

@@ -3,3 +3,5 @@
 /* Shell positioning (moved from the retired HeroV3/TimelineV2 sheets). */
 html,body,#root,.app-shell{position:relative}
 .app-shell{overflow-x:clip!important;overflow-y:visible!important}
+/* Chapter wrappers exist only to carry `inert`; they never create a box. */
+.chapter-slot{display:contents}

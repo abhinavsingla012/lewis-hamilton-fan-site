@@ -28,7 +28,7 @@ export const GalleryEditorialSlide = ({ item, index, count, direction, reduceMot
       data-testid={`gallery-photo-${item.id}`}
     >
       <div className="issue-flash" aria-hidden="true" />
-      <div className="issue-masthead" data-testid={`gallery-collection-label-${item.id}`}><b>44</b><span>THE STYLE ARCHIVE<br/>VOLUME ONE</span></div>
+      <div className="issue-masthead" data-testid={`gallery-collection-label-${item.id}`}><b>44</b><span>THE CAREER ARCHIVE<br/>FRAMES FROM THE JOURNEY</span></div>
 
       {item.layout === "cover" && <div className="issue-cover-visual"><EditorialImage item={item} /><span aria-hidden="true">{item.word}</span></div>}
       {item.layout === "diagonal" && <div className="issue-diagonal-visual"><div className="issue-diagonal-image"><EditorialImage item={item} /></div><span aria-hidden="true">{item.word}</span></div>}
@@ -51,8 +51,8 @@ export const GalleryEditorialSlide = ({ item, index, count, direction, reduceMot
         <p data-testid={`gallery-active-description-${item.id}`}>{item.description}</p>
       </header>
       <div className="issue-location" data-testid={`gallery-active-location-${item.id}`}><MapPin/><span>{item.location}</span><b>{item.venue}</b></div>
-      <div className="issue-credit" data-testid={`gallery-active-credit-${item.id}`}><span>{item.year}</span><b>{item.designer}</b></div>
+      <div className="issue-credit" data-testid={`gallery-active-credit-${item.id}`}><span>{item.year}</span><a href={item.source} target="_blank" rel="noreferrer">{item.credit}</a></div>
       <div className="issue-counter" data-testid={`gallery-sequence-label-${item.id}`}><strong>{String(index + 1).padStart(2, "0")}</strong><span>— {String(count).padStart(2, "0")}</span></div>
-      <div className="issue-edge-copy" aria-hidden="true">LEWIS HAMILTON / SELF EXPRESSION / LOCATION ARCHIVE / {item.year}</div>
+      <div className="issue-edge-copy" aria-hidden="true">LEWIS HAMILTON / FRAMES FROM THE JOURNEY / LOCATION ARCHIVE / {item.year}</div>
     </motion.article>;
 };
