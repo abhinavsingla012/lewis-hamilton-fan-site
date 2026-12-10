@@ -40,7 +40,7 @@ def _aggregate_from_source(results):
     grouped = defaultdict(lambda: {"wins": 0, "podiums": 0, "best_finish": None, "races": 0})
     for race in results:
         season = int(race["season"])
-        if season > 2025:
+        if season > 2026:
             continue
         circuit_id = race["Circuit"]["circuitId"]
         result = race["Results"][0]
@@ -64,14 +64,14 @@ def _aggregate_from_source(results):
 
 def test_circuits_archive_snapshot_totals_and_uniques(circuits_archive):
     circuits = circuits_archive["circuits"]
-    assert circuits_archive["cutoff_season"] == 2025
-    assert circuits_archive["total_circuits"] == 38
+    assert circuits_archive["cutoff_season"] == 2026
+    assert circuits_archive["total_circuits"] == 39
     assert circuits_archive["total_countries"] == 29
-    assert len(circuits) == 38
-    assert len({c["id"] for c in circuits}) == 38
-    assert sum(c["wins"] for c in circuits) == 105
-    assert sum(c["podiums"] for c in circuits) == 202
-    assert sum(c["poles"] for c in circuits) == 104
+    assert len(circuits) == 39
+    assert len({c["id"] for c in circuits}) == 39
+    assert sum(c["wins"] for c in circuits) == 106
+    assert sum(c["podiums"] for c in circuits) == 209
+    assert sum(c["poles"] for c in circuits) == 105
 
 
 def test_circuits_archive_methodology_explicitly_excludes_sprints(circuits_archive):
@@ -85,12 +85,12 @@ def test_known_circuit_values_silverstone_montreal_hungaroring(circuits_archive)
 
     silverstone = by_id["silverstone"]
     assert silverstone["wins"] == 9
-    assert silverstone["podiums"] == 15
+    assert silverstone["podiums"] == 16
     assert silverstone["poles"] == 7
 
     villeneuve = by_id["villeneuve"]
     assert villeneuve["wins"] == 7
-    assert villeneuve["podiums"] == 10
+    assert villeneuve["podiums"] == 11
     assert villeneuve["poles"] == 6
 
     hungaroring = by_id["hungaroring"]

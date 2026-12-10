@@ -23,6 +23,7 @@ def test_career_totals_through_2026(archive):
     assert stats["wins_from_pole"] == 61
     assert stats["front_row_starts"] == 179
     assert stats["fastest_laps"] == 70
+    assert stats["circuits_raced"] == 39
 
 
 def test_team_era_totals_match_official_records(archive):

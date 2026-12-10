@@ -6,7 +6,7 @@ export const CIRCUIT_HUB = { key: "circuit", label: "SILVERSTONE", stop: 0.17 };
 
 export const CIRCUIT_CHAPTERS = [
   { key: "legacy", label: "LEGACY", teaser: `${ARCHIVE.stats.wins} wins · ${ARCHIVE.stats.titles} titles`, stop: 0.24, path: 0.02 },
-  { key: "world-circuits", label: "WORLD CIRCUITS", teaser: "38 circuits · One extraordinary career", stop: 0.275, path: 0.07 },
+  { key: "world-circuits", label: "WORLD CIRCUITS", teaser: `${ARCHIVE.stats.circuits_raced} circuits · One extraordinary career`, stop: 0.275, path: 0.07 },
   { key: "cars", label: "CARS", teaser: "Machines of dominance", stop: 0.31, path: 0.12 },
   { key: "gallery", label: "GALLERY", teaser: "Frames from the journey", stop: 0.38, path: 0.22 },
   { key: "records", label: "RECORDS", teaser: "The numbers rewritten", stop: 0.45, path: 0.33 },

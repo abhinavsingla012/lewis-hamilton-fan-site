@@ -13,7 +13,7 @@ const SITE_DESCRIPTION = "Still We Rise — an independent fan archive of Lewis 
 const ORIGIN = "https://lewis-hamilton-fan-site.vercel.app";
 
 /** Route keys whose URL reads better under a different name. */
-const SLUGS = { top: "", circuit: "silverstone", moment: "silverstone-2024", quotes: "voices", footer: "still-we-rise" };
+const SLUGS = { top: "", circuit: "silverstone", "world-circuits": "circuits", moment: "silverstone-2024", quotes: "voices", footer: "still-we-rise" };
 const KEYS = new Set(SPATIAL_ROUTE.map((route) => route.key));
 const BY_SLUG = Object.fromEntries(SPATIAL_ROUTE.map(({ key }) => [SLUGS[key] ?? key, key]));
 

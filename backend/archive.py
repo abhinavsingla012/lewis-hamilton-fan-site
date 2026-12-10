@@ -52,6 +52,15 @@ def achievement_entry(race: dict) -> dict:
     }
 
 
+def credited_pole_keys(qualifying: list[dict]) -> set[tuple[str, str]]:
+    """(season, raceName) of every officially credited Hamilton pole in the archive window."""
+    fastest = {
+        (q["season"], q["raceName"]) for q in qualifying
+        if FIRST_SEASON <= int(q["season"]) <= CUTOFF_SEASON and q["QualifyingResults"][0]["position"] == "1"
+    }
+    return (fastest - POLE_NOT_CREDITED) | POLE_CREDITED
+
+
 def build_archive(races: list[dict], qualifying: list[dict] | None = None) -> dict:
     """Build the archive from race results.
 
@@ -63,11 +72,7 @@ def build_archive(races: list[dict], qualifying: list[dict] | None = None) -> di
     podiums = [race for race in eligible if _finish(race) <= 3]
     wins = [race for race in eligible if _finish(race) == 1]
     if qualifying is not None:
-        fastest = {
-            (q["season"], q["raceName"]) for q in qualifying
-            if FIRST_SEASON <= int(q["season"]) <= CUTOFF_SEASON and q["QualifyingResults"][0]["position"] == "1"
-        }
-        pole_keys = (fastest - POLE_NOT_CREDITED) | POLE_CREDITED
+        pole_keys = credited_pole_keys(qualifying)
         is_pole = lambda race: (race["season"], race["raceName"]) in pole_keys  # noqa: E731
     else:
         pole_keys = None
@@ -132,6 +137,7 @@ def build_archive(races: list[dict], qualifying: list[dict] | None = None) -> di
             "points": sum(meta[1] for meta in SEASON_META.values()),
             "wins_from_pole": sum(1 for r in wins if is_pole(r)),
             "win_circuits": sum(1 for track in tracks if track["wins"]),
+            "circuits_raced": len({r["Circuit"]["circuitId"] for r in eligible}),
             # Started from P1 or P2 on the race grid, after any penalties.
             "front_row_starts": sum(1 for r in eligible if r["Results"][0]["grid"] in ("1", "2")),
             "fastest_laps": sum(1 for r in eligible if r["Results"][0].get("FastestLap", {}).get("rank") == "1"),
