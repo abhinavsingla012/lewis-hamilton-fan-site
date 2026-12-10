@@ -18,7 +18,7 @@ class CircuitRecord(BaseModel):
     wins: int
     podiums: int
     poles: int
-    best_finish: int
+    best_finish: int | None  # None when every visit ended without a classified finish
     races: int
     first_raced: int
     last_raced: int
@@ -29,6 +29,7 @@ class CircuitRecord(BaseModel):
     layout_seasons: str
 
 class CircuitArchive(BaseModel):
+    first_season: int
     cutoff_season: int
     updated_at: str
     source: str
@@ -41,7 +42,7 @@ class CircuitArchive(BaseModel):
 
 @lru_cache(maxsize=1)
 def read_snapshot() -> CircuitArchive:
-    path = Path(__file__).parent / "data/hamilton-circuits-2025.json"
+    path = Path(__file__).parent / "data/hamilton-circuits.json"
     return CircuitArchive.model_validate(json.loads(path.read_text()))
 
 @router.get("", response_model=CircuitArchive)
@@ -53,4 +54,4 @@ def get_circuit(circuit_id: str):
     for circuit in read_snapshot().circuits:
         if circuit.id == circuit_id:
             return circuit
-    raise HTTPException(status_code=404, detail="Circuit not found in Hamilton's 2007–2025 archive")
+    raise HTTPException(status_code=404, detail="Circuit not found in Hamilton's career archive")

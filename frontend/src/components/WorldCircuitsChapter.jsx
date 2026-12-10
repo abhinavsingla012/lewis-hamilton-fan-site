@@ -64,7 +64,7 @@ export const WorldCircuitsChapter = ({ isActive, teamTheme }) => {
       <div className="wc-footer"><CircuitSources data={data} />
         <button className="wc-next" onClick={() => window.__spatialGo?.("cars")} data-testid="world-circuits-next-chapter">NEXT / THE MACHINES <ArrowRight size={14} /></button>
       </div>
-      <p className="sr-only" aria-live="polite" data-testid="circuit-selection-announcement">{selected.name}, {selected.country}. {selected.wins} wins, {selected.podiums} podiums, {selected.poles} pole positions. Best finish P{selected.best_finish}.</p>
+      <p className="sr-only" aria-live="polite" data-testid="circuit-selection-announcement">{selected.name}, {selected.country}. {selected.wins} wins, {selected.podiums} podiums, {selected.poles} pole positions. {selected.best_finish ? `Best finish P${selected.best_finish}.` : "No classified finish yet."}</p>
     </>}
   </section>;
 };
