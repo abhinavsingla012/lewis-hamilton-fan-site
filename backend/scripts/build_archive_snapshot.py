@@ -4,6 +4,8 @@ Run after each season (and after extending SEASON_META in archive.py):
 
     backend/.venv/bin/python backend/scripts/build_archive_snapshot.py
 
+Add --offline to rebuild archive.json from the committed source files without fetching.
+
 Writes:
   backend/data/hamilton-race-results-source.json   raw Jolpica race results (all seasons)
   backend/data/hamilton-qualifying-source.json     raw Jolpica qualifying results
@@ -45,10 +47,16 @@ def fetch_all(kind: str) -> list[dict]:
 
 
 def main() -> None:
-    races = fetch_all("results")
-    qualifying = fetch_all("qualifying")
-    (DATA / "hamilton-race-results-source.json").write_text(json.dumps(races, separators=(",", ":")))
-    (DATA / "hamilton-qualifying-source.json").write_text(json.dumps(qualifying, separators=(",", ":")))
+    results_path = DATA / "hamilton-race-results-source.json"
+    qualifying_path = DATA / "hamilton-qualifying-source.json"
+    if "--offline" in sys.argv:
+        races = json.loads(results_path.read_text())
+        qualifying = json.loads(qualifying_path.read_text())
+    else:
+        races = fetch_all("results")
+        qualifying = fetch_all("qualifying")
+        results_path.write_text(json.dumps(races, separators=(",", ":")))
+        qualifying_path.write_text(json.dumps(qualifying, separators=(",", ":")))
     archive = build_archive(races, qualifying)
     FRONTEND_ARCHIVE.write_text(json.dumps(archive, separators=(",", ":")) + "\n")
     print(f"{archive['first_season']}-{archive['cutoff_season']}:", archive["stats"])
