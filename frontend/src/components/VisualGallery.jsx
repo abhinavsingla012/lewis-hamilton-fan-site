@@ -60,12 +60,12 @@ export const VisualGallery = ({ isActive, direction: enterDirection = 1 }) => {
   return <section className="gallery-section gallery-v3" style={{ "--issue-bg": activeItem.palette.bg, "--issue-ink": activeItem.palette.ink, "--issue-accent": activeItem.palette.accent }} data-active-mode={activeItem.id} data-gallery-active={isActive ? "true" : "false"} data-testid="visual-gallery-section">
     <div className="gallery-v3-stage" data-cursor="split" data-testid="gallery-scroll-container">
       <div className="gallery-v3-status" aria-live="polite">
-        <span data-testid="gallery-collection-label">44 — THE STYLE ARCHIVE</span>
+        <span data-testid="gallery-collection-label">44 — THE CAREER ARCHIVE</span>
         <span data-testid="gallery-active-category">{activeItem.category}</span>
         <span data-testid="gallery-active-title">{activeItem.title}</span>
         <span data-testid="gallery-active-description">{activeItem.description}</span>
         <span data-testid="gallery-active-location">{activeItem.location} — {activeItem.venue}</span>
-        <span data-testid="gallery-active-credit">{activeItem.year} — {activeItem.designer}</span>
+        <span data-testid="gallery-active-credit">{activeItem.year} — {activeItem.credit}</span>
         <span data-testid="gallery-sequence-label">{String(activeIndex + 1).padStart(2, "0")} — {String(gallery.length).padStart(2, "0")}</span>
       </div>
       <div className="gallery-v3-live" data-testid="gallery-photo-active"><GalleryEditorialSlide item={activeItem} index={activeIndex} count={gallery.length} direction={direction} reduceMotion={reduceMotion} gallery={gallery} /></div>

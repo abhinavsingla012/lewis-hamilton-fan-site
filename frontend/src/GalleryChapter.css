@@ -93,7 +93,7 @@
 .issue-location span{font-size:10px;font-weight:700;letter-spacing:.08em}
 .issue-location b{font-size:10px;font-weight:400;letter-spacing:.08em;opacity:.72}
 .issue-credit{position:absolute;z-index:45;top:121px;right:292px;display:flex;align-items:baseline;gap:9px;font-family:"Space Mono"}
-.issue-credit span{font-size:10px}.issue-credit b{font-size:10px;letter-spacing:.1em}
+.issue-credit span{font-size:10px}.issue-credit a{font-size:10px;font-weight:700;letter-spacing:.1em;color:inherit;text-decoration:none}.issue-credit a:hover{text-decoration:underline}
 .issue-counter{position:absolute;z-index:46;left:26px;bottom:22px;display:flex;align-items:baseline;gap:6px;font-family:"Space Mono"}
 .issue-counter strong{font:800 30px/1 Unbounded}.issue-counter span{font-size:10px}
 .issue-edge-copy{position:absolute;z-index:44;left:50%;bottom:11px;font:10px "Space Mono";letter-spacing:.18em;transform:translateX(-50%);white-space:nowrap}
