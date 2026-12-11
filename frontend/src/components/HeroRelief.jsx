@@ -11,7 +11,11 @@ export function HeroRelief({ era, src, lightX, lightY }) {
     const canvas = surface.current;
     let cancelled = false;
     let renderer, release, frame;
-    const restore = () => { image.style.opacity = ""; canvas.hidden = true; };
+    const restore = () => {
+      image.style.opacity = "";
+      canvas.hidden = true;
+    };
+    restore();
     canvas.addEventListener("webglcontextlost", restore);
     Promise.all([image.decode(), import("three")]).then(([, THREE]) => {
       if (cancelled || !canvas.getContext("webgl2", { alpha: true })) return;
@@ -36,6 +40,19 @@ export function HeroRelief({ era, src, lightX, lightY }) {
         else offset.set(lightX.get(), lightY.get());
         renderer.render(scene, camera);
       };
+      // Three.js can log a shader failure without throwing. Check the chest
+      // (opaque in all three poses) once before replacing the original image.
+      draw();
+      const gl = renderer.getContext();
+      const sample = new Uint8Array(4);
+      gl.readPixels(Math.floor(canvas.width * .43), Math.floor(canvas.height * .7),
+        1, 1, gl.RGBA, gl.UNSIGNED_BYTE, sample);
+      if (!sample[3] || gl.isContextLost()) {
+        geometry.dispose();
+        material.dispose();
+        texture.dispose();
+        return;
+      }
       const schedule = () => {
         if (frame === undefined && !reduced.matches) frame = requestAnimationFrame(draw);
       };
@@ -50,7 +67,6 @@ export function HeroRelief({ era, src, lightX, lightY }) {
         material.dispose();
         texture.dispose();
       };
-      draw();
       canvas.hidden = false;
       image.style.opacity = "0";
     }).catch(restore);

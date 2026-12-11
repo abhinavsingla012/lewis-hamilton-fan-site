@@ -88,7 +88,6 @@ export function portraitMaterial(THREE, era, texture) {
         vec2 local = (vec2(vUv.x, 1.-vUv.y) - bounds.xy) / bounds.zw;
         return 1. - smoothstep(.72, 1.06, length(local));
       }
-      float luminance(vec3 c) { return dot(c, vec3(.2126,.7152,.0722)); }
       void main() {
         vec4 tex = texture2D(photo, vUv);
         if (tex.a < .09) discard;
