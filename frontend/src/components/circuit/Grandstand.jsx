@@ -5,7 +5,7 @@ import * as THREE from "three";
 const ROWS = 12;
 const COLUMNS = 96;
 const BAYS = 9;
-const COUNT = ROWS * (COLUMNS + 1) + BAYS * 2;
+const COUNT = ROWS * (COLUMNS + 1) + BAYS * 6;
 
 // Local +Z faces the track. Batch the seating, terraces and steelwork in one draw.
 export function Grandstand({ accent }) {
@@ -35,6 +35,10 @@ export function Grandstand({ accent }) {
     for (let bay=-4; bay<=4; bay++) {
       block(bay*14,-.5,-15,.65,21,.65,"#98a4b1");
       block(bay*14,10.8,1,.58,.8,37,"#a7b4c4",-.12);
+      block(bay*14,12.06,1,.43,.22,38,"#9dabb8",-.12);
+      block(bay*14,-1,-15.6,13.2,15,1,"#232e40");
+      block(bay*14,3.45,-16.3,11.8,2.6,.5,bay%3 ? "#9e826b" : "#526c79");
+      block(bay*14,-3.1,-16.3,11.8,3.1,.5,"#101520");
     }
     tiers.current.instanceMatrix.needsUpdate = true;
     tiers.current.instanceColor.needsUpdate = true;
@@ -46,6 +50,7 @@ export function Grandstand({ accent }) {
     </instancedMesh>
     <mesh position={[0,-8,0]}><boxGeometry args={[118,3,32]} /><meshStandardMaterial color="#282f39" /></mesh>
     <mesh position={[0,11.6,1]} rotation={[-.12,0,0]}><boxGeometry args={[122,.75,38]} /><meshStandardMaterial color="#728195" metalness={.42} /></mesh>
+    <mesh position={[0,7,-16.45]}><boxGeometry args={[122,.74,.4]} /><meshBasicMaterial color={accent} /></mesh>
     <mesh position={[0,13.8,20]}><boxGeometry args={[122,.55,.35]} /><meshBasicMaterial color={accent} toneMapped={false} /></mesh>
     <mesh position={[0,13.24,19.8]}><boxGeometry args={[120,.22,.24]} /><meshBasicMaterial color="#e4f6ff" /></mesh>
   </group>;
