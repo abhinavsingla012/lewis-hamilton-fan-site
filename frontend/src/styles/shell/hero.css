@@ -1511,3 +1511,4 @@
     animation: none;
   }
 }
+.hw-body canvas.hw-lewis[hidden] { display: none; }

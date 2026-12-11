@@ -238,9 +238,17 @@ const buildTrophyParts = () => {
     [0.155, 0.55], [0.17, 0.72], [0.19, 0.90], [0.215, 1.08], [0.25, 1.24],
     [0.30, 1.38], [0.38, 1.52], [0.47, 1.66], [0.555, 1.77], [0.575, 1.805],
     [0.55, 1.815], [0.51, 1.77], [0.45, 1.68], [0.40, 1.60],
+    [0.325, 1.52], [0.255, 1.38], [0.197, 1.24], [0.15, 1.05], [0.001, 1.02],
   ].map(([x, y]) => new THREE.Vector2(x, y));
   return {
-    body: new THREE.LatheGeometry(profile, 72),
+    body: new THREE.LatheGeometry(profile, 112),
+    // Turned gold mouldings share a single mesh across the seven cups.
+    trim: new THREE.LatheGeometry([
+      [.4,.012],[.418,.018],[.418,.032],[.403,.041],[.39,.032],
+      [.184,.136],[.212,.137],[.212,.148],[.19,.156],[.14,.16],
+      [.1,.46],[.146,.46],[.158,.466],[.156,.479],[.135,.485],[.12,1.14],
+      [.26,1.38],[.355,1.54],[.417,1.56],[.421,1.57],[.398,1.58],
+    ].map(([x,y]) => new THREE.Vector2(x,y)), 96),
     spiral: new THREE.TubeGeometry(new TrophySpiral(), 420, 0.016, 8),
     band: new THREE.CylinderGeometry(0.155, 0.178, 0.13, 40),
     rim: new THREE.TorusGeometry(0.555, 0.013, 10, 64),
@@ -503,6 +511,7 @@ const VaultScene = ({ focus, spinRef, onPick, palette }) => {
           onClick={(event) => { event.stopPropagation(); onPick(index); }}
         >
           <mesh geometry={parts.body} material={silverMaterials[index]} />
+          <mesh geometry={parts.trim} material={goldMaterials[index]} />
           <mesh geometry={parts.spiral} material={goldMaterials[index]} />
           <mesh geometry={parts.band} material={bandMaterials[index]} position={[0, 0.4, 0]} />
           <mesh geometry={parts.rim} material={goldMaterials[index]} position={[0, 1.8, 0]} rotation-x={-Math.PI / 2} />

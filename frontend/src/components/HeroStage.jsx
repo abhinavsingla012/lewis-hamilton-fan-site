@@ -1,3 +1,4 @@
+import { HeroRelief } from "./HeroRelief";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EraEnvironment } from "./EraEnvironment";
 import { TrackPins, trackAnchors } from "./TrackPins";
@@ -241,7 +242,7 @@ export const HeroStage = ({ teamTheme = "ferrari", setTeamTheme, revealed = true
             <img src={layout.img} alt="" className="hw-lewis-layer hw-lewis-reflection" aria-hidden="true" draggable="false" decoding="sync" />
             <img src={layout.img} alt="" className="hw-lewis-layer hw-lewis-wrap" aria-hidden="true" draggable="false" decoding="sync" />
             <img src={layout.img} alt="" className="hw-lewis-layer hw-lewis-rim" aria-hidden="true" draggable="false" decoding="sync" />
-            <img src={layout.img} alt="Lewis Hamilton in race suit holding his helmet" className="hw-lewis" data-testid="hero-image" draggable="false" decoding="sync" />
+            <HeroRelief era={teamTheme} src={layout.img} />
             <span className="hw-lewis-sheen" style={{ "--figure": `url(${layout.img})` }} aria-hidden="true" />
           </div>
           <svg className="hw-leaders" aria-hidden="true">
