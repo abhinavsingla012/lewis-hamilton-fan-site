@@ -9,7 +9,9 @@ import requests
 
 # World circuits archive API regression tests (records, assets, and source parity)
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL")
-SOURCE_PATH = Path("/app/backend/data/hamilton-race-results-source.json")
+BACKEND = Path(__file__).resolve().parents[1]
+SOURCE_PATH = BACKEND / "data" / "hamilton-race-results-source.json"
+ASSETS = BACKEND.parent / "frontend" / "public" / "world-circuits"
 
 
 @pytest.fixture(scope="session")
@@ -32,7 +34,7 @@ def circuits_archive(api_base_url):
 @pytest.fixture(scope="session")
 def source_results():
     if not SOURCE_PATH.exists():
-        pytest.skip("Missing source file /app/backend/data/hamilton-race-results-source.json")
+        pytest.skip(f"Missing source file {SOURCE_PATH}")
     return json.loads(SOURCE_PATH.read_text())
 
 
@@ -128,28 +130,24 @@ def test_archive_matches_local_raw_source_for_circuit_wins_podiums_best_finish(c
         assert circuit["races"] == aggregates[cid]["races"]
 
 
-def test_circuit_svg_and_flag_assets_and_geojson_load(api_base_url, circuits_archive):
-    circuits = circuits_archive["circuits"]
+def test_circuit_svg_and_flag_assets_and_geojson_load():
+    # The frontend serves these itself (public/world-circuits), so check them on disk.
+    circuits = json.loads((ASSETS / "hamilton-circuits.json").read_text())["circuits"]
 
     for circuit in circuits:
-        image_url = f"{api_base_url}{circuit['image']}"
-        res = requests.get(image_url, timeout=20)
-        assert res.status_code == 200
-        content_type = res.headers.get("content-type", "")
-        assert "svg" in content_type or res.text.lstrip().startswith("<svg")
+        assert circuit["image"].startswith("/world-circuits/")
+        svg = ASSETS / circuit["image"].removeprefix("/world-circuits/")
+        assert svg.is_file(), f"missing track outline {svg.name}"
+        assert svg.read_text().lstrip().startswith("<svg")
 
     country_codes = sorted({c["country_code"] for c in circuits})
     assert len(country_codes) == 29
     for code in country_codes:
-        flag_url = f"{api_base_url}/world-circuits/flag-{code}.svg"
-        res = requests.get(flag_url, timeout=20)
-        assert res.status_code == 200
-        content_type = res.headers.get("content-type", "")
-        assert "svg" in content_type or res.text.lstrip().startswith("<svg")
+        flag = ASSETS / f"flag-{code}.svg"
+        assert flag.is_file(), f"missing flag {flag.name}"
+        assert flag.read_text().lstrip().startswith("<svg")
 
-    geo = requests.get(f"{api_base_url}/world-circuits/countries.geojson", timeout=20)
-    assert geo.status_code == 200
-    data = geo.json()
+    data = json.loads((ASSETS / "countries.geojson").read_text())
     assert data.get("type") == "FeatureCollection"
     features = data.get("features")
     assert isinstance(features, list)
@@ -158,3 +156,10 @@ def test_circuit_svg_and_flag_assets_and_geojson_load(api_base_url, circuits_arc
     assert first.get("type") == "Feature"
     assert "geometry" in first
     assert first.get("properties", {}).get("name") is not None
+
+
+def test_static_circuit_snapshot_matches_backend_copy():
+    # The site loads the public copy; the API serves the backend copy. They must not drift.
+    public = json.loads((ASSETS / "hamilton-circuits.json").read_text())
+    backend = json.loads((BACKEND / "data" / "hamilton-circuits.json").read_text())
+    assert public == backend

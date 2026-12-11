@@ -1,19 +1,15 @@
-import os
+import json
 import struct
-
-import pytest
-import requests
+from pathlib import Path
 
 
-# World circuits detailed globe assets and manifest contract checks
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL")
+# World circuits detailed globe assets and manifest contract checks.
+# These are static files the frontend serves itself, so they are read from disk.
+ASSETS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "world-circuits"
 
 
-@pytest.fixture(scope="session")
-def api_base_url():
-    if not BASE_URL:
-        pytest.skip("REACT_APP_BACKEND_URL not set; skipping external API tests")
-    return BASE_URL.rstrip("/")
+def _json(name):
+    return json.loads((ASSETS / name).read_text())
 
 
 def _count_coordinates(geometry):
@@ -39,15 +35,9 @@ def _webp_lossless_dimensions(content: bytes):
     return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
 
 
-def test_detailed_geojson_feature_counts_and_density(api_base_url):
-    countries = requests.get(f"{api_base_url}/world-circuits/countries-50m.geojson", timeout=30)
-    coastlines = requests.get(f"{api_base_url}/world-circuits/coastlines-50m.geojson", timeout=30)
-
-    assert countries.status_code == 200
-    assert coastlines.status_code == 200
-
-    countries_data = countries.json()
-    coastlines_data = coastlines.json()
+def test_detailed_geojson_feature_counts_and_density():
+    countries_data = _json("countries-50m.geojson")
+    coastlines_data = _json("coastlines-50m.geojson")
 
     assert countries_data.get("type") == "FeatureCollection"
     assert coastlines_data.get("type") == "FeatureCollection"
@@ -58,10 +48,8 @@ def test_detailed_geojson_feature_counts_and_density(api_base_url):
     assert country_coords == 99613
 
 
-def test_detail_manifest_contract(api_base_url):
-    response = requests.get(f"{api_base_url}/world-circuits/detail-manifest.json", timeout=20)
-    assert response.status_code == 200
-    data = response.json()
+def test_detail_manifest_contract():
+    data = _json("detail-manifest.json")
 
     assert data.get("geography_resolution") == "1:50m"
     assert data.get("country_features") == 242
@@ -78,23 +66,15 @@ def test_detail_manifest_contract(api_base_url):
     assert "turban/webgl-earth" in data.get("sources", {}).get("TERRAIN_SOURCE_URL", "")
 
 
-def test_terrain_texture_files_dimensions(api_base_url):
-    terrain_4k = requests.get(f"{api_base_url}/world-circuits/earth-terrain-4k.webp", timeout=30)
-    terrain_2k = requests.get(f"{api_base_url}/world-circuits/earth-terrain-2k.webp", timeout=30)
-
-    assert terrain_4k.status_code == 200
-    assert terrain_2k.status_code == 200
-
-    dim_4k = _webp_lossless_dimensions(terrain_4k.content)
-    dim_2k = _webp_lossless_dimensions(terrain_2k.content)
+def test_terrain_texture_files_dimensions():
+    dim_4k = _webp_lossless_dimensions((ASSETS / "earth-terrain-4k.webp").read_bytes())
+    dim_2k = _webp_lossless_dimensions((ASSETS / "earth-terrain-2k.webp").read_bytes())
     assert dim_4k == (4096, 2048)
     assert dim_2k == (2048, 1024)
 
 
-def test_notice_mentions_50m_and_public_mirror(api_base_url):
-    response = requests.get(f"{api_base_url}/world-circuits/NOTICE.md", timeout=20)
-    assert response.status_code == 200
-    text = response.text
+def test_notice_mentions_50m_and_public_mirror():
+    text = (ASSETS / "NOTICE.md").read_text()
     assert "Natural Earth 1:50m" in text
     assert "earth-terrain-4k.webp" in text
     assert "turban/webgl-earth" in text
