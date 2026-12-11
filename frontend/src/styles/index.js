@@ -1,0 +1,24 @@
+/* Global stylesheets, in cascade order: later files win ties. */
+import "./base/reset.css";
+import "./base/tokens.css";
+import "./base/global.css";
+import "./base/ui.css";
+import "./shell/nav.css";
+import "./shell/hero.css";
+import "./shell/spatial.css";
+import "./chapters/common.css";
+import "./chapters/legacy.css";
+import "./chapters/world-circuits.css";
+import "./chapters/cars.css";
+import "./chapters/gallery.css";
+import "./chapters/records.css";
+import "./chapters/milestones.css";
+import "./chapters/tracks.css";
+import "./chapters/moment.css";
+import "./chapters/quotes.css";
+import "./chapters/victories.css";
+import "./chapters/footer.css";
+import "./effects/flair.css";
+import "./effects/theme-sweep.css";
+import "./effects/cursor.css";
+import "./effects/lights-out.css";

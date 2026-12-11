@@ -1,4 +1,267 @@
-/* Wayfinding instrument: nav lap counter + eleven-chapter EXPLORE menu. */
+.site-nav {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  background: linear-gradient(180deg, rgba(8, 8, 8, 0.92), rgba(8, 8, 8, 0.3), transparent);
+  pointer-events: none;
+}
+.wordmark,
+.menu-button {
+  pointer-events: auto;
+}
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #fff;
+  border: 0;
+  background: none;
+  font-family: Unbounded, sans-serif;
+  line-height: 0.82;
+  font-size: 17px;
+  letter-spacing: -0.08em;
+}
+.wordmark strong {
+  font-size: 22px;
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.nav-stat {
+  font-family: "Space Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.menu-button {
+  height: 50px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(12, 12, 12, 0.75);
+  backdrop-filter: blur(18px);
+  color: #fff;
+  font-family: "Space Mono";
+  font-size: 11px;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.3s;
+}
+.menu-button:hover {
+  background: var(--acid);
+  color: #111;
+  transform: scale(1.04);
+}
+.menu-panel {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  background: var(--acid);
+  color: #0a0a0a;
+  padding: 130px 6vw 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.menu-panel nav {
+  display: flex;
+  flex-direction: column;
+}
+.menu-panel nav button {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+  background: none;
+  text-align: left;
+  font-family: Unbounded;
+  font-size: clamp(38px, 7vw, 110px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  text-transform: uppercase;
+  line-height: 1.12;
+  transition: padding-left 0.35s;
+}
+.menu-panel nav button:hover {
+  padding-left: 35px;
+}
+.menu-panel nav span {
+  font: 700 11px "Space Mono";
+}
+.menu-note {
+  font-size: 12px;
+}
+@media (max-width: 850px) {
+  .site-nav {
+    height: 74px;
+    padding: 14px 16px;
+  }
+  .nav-stat {
+    display: none;
+  }
+  .menu-button {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .menu-button span {
+    display: none;
+  }
+  .menu-panel {
+    padding: 110px 20px 30px;
+  }
+  .menu-panel nav button {
+    font-size: 11vw;
+  }
+}
+.menu-panel nav a {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+  color: #0a0a0a;
+  text-decoration: none;
+  text-align: left;
+  font-family: Unbounded;
+  font-size: clamp(38px, 7vw, 110px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  text-transform: uppercase;
+  line-height: 1.12;
+  transition: padding-left 0.35s;
+}
+.menu-panel nav a:hover {
+  padding-left: 35px;
+}
+.menu-panel nav a span {
+  font: 700 11px "Space Mono";
+}
+.team-theme-switcher {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(8, 8, 9, 0.76);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(18px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.team-theme-button {
+  --team-color: #fff;
+  --team-ink: #111;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #aaa;
+  font: 700 10px "Space Mono";
+  letter-spacing: 0.04em;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.25s;
+}
+.team-theme-button[data-team="ferrari"] {
+  --team-color: #e10600;
+  --team-ink: #fff;
+}
+.team-theme-button[data-team="mercedes"] {
+  --team-color: #00d2be;
+  --team-ink: #061412;
+}
+.team-theme-button[data-team="mclaren"] {
+  --team-color: #ff8700;
+  --team-ink: #15100a;
+}
+.team-theme-button svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  color: var(--team-color);
+}
+.team-theme-button:hover {
+  border-color: var(--team-color);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.team-theme-button[aria-pressed="true"] {
+  border-color: var(--team-color);
+  background: var(--team-color);
+  color: var(--team-ink);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--team-color) 28%, transparent);
+}
+.team-theme-button[aria-pressed="true"] svg {
+  color: currentColor;
+}
+.menu-button:hover {
+  color: var(--accent-ink);
+}
+.menu-panel,
+.menu-panel nav a,
+.menu-note {
+  color: var(--accent-ink);
+}
+.menu-panel nav a {
+  border-color: color-mix(in srgb, var(--accent-ink) 28%, transparent);
+}
+@media (max-width: 850px) {
+  .site-nav {
+    height: 102px;
+    align-items: flex-start;
+  }
+  .team-theme-switcher {
+    top: 58px;
+    left: 16px;
+    right: 16px;
+    gap: 3px;
+    transform: none;
+  }
+  .team-theme-button {
+    flex: 1;
+    justify-content: center;
+    height: 30px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+  .team-theme-button svg {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+  }
+}
+.team-theme-button[data-team="mclaren"] {
+  --team-color: #ff6200;
+  --team-ink: #180900;
+}
+[data-team-theme="mclaren"] .team-theme-button[data-team="mclaren"][aria-pressed="true"] {
+  border-color: #ff8a2b;
+  box-shadow: 0 0 24px rgba(255, 80, 0, 0.45);
+}
 .nav-instrument-slot {
   display: flex;
   align-items: center;
@@ -170,8 +433,6 @@
     transform: translateY(2px);
   }
 }
-
-/* EXPLORE — all eleven chapters. */
 .menu-panel {
   overflow: auto;
 }
@@ -245,8 +506,6 @@
     transform: none;
   }
 }
-
-/* Desktop: no hamburger; the lap counter carries numbered ticks so every chapter stays one click away. */
 .lc-tick em {
   display: none;
 }

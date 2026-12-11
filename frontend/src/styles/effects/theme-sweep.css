@@ -1,4 +1,3 @@
-/* Theme slide-wipe: a hairline and a soft band sweep in the direction of travel. Transform-only. */
 .theme-wipe {
   position: fixed;
   inset: 0;
@@ -28,7 +27,6 @@
   background: var(--wipe);
   box-shadow: 0 0 8px 0 var(--wipe);
 }
-/* Travelling toward the team on the right: content comes from the right, so the wipe runs right → left. */
 .theme-wipe[data-dir="right"]:before {
   background: linear-gradient(90deg, var(--wipe), transparent 85%);
   transform: translateX(120vw) skewX(-10deg);

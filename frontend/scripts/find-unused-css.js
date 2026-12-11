@@ -40,8 +40,8 @@ const write = process.argv.includes("--write");
 let removedRules = 0;
 let trimmedRules = 0;
 const report = [];
-for (const file of fs.readdirSync(path.join(root, "src")).filter((name) => name.endsWith(".css"))) {
-  const full = path.join(root, "src", file);
+for (const full of walk(path.join(root, "src"), (name) => name.endsWith(".css"))) {
+  const file = path.relative(path.join(root, "src"), full);
   const ast = postcss.parse(fs.readFileSync(full, "utf8"), { from: full });
   ast.walkRules((rule) => {
     if (rule.parent?.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return;

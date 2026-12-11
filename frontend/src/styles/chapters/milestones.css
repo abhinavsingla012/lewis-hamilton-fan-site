@@ -1,0 +1,207 @@
+.milestones-section {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  background: #e42a14;
+  color: #fff;
+  padding: 150px 5vw;
+  gap: 7vw;
+}
+.milestones-title {
+  position: sticky;
+  top: 16vh;
+  align-self: start;
+}
+.milestones-title h2 {
+  font: 800 clamp(50px, 6.5vw, 105px) / 0.86 Unbounded;
+  letter-spacing: -0.09em;
+  margin: 35px 0;
+}
+.milestones-title h2 i {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  text-transform: none;
+}
+.milestone-grid {
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+}
+.milestone-grid article {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  min-height: 230px;
+  padding: 35px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+}
+.milestone-number {
+  font: 700 12px "Space Mono";
+}
+.milestone-grid article > div > span {
+  font: 10px "Space Mono";
+}
+.milestone-grid h3 {
+  font: 800 clamp(32px, 4vw, 62px) Unbounded;
+  letter-spacing: -0.07em;
+  margin: 18px 0 10px;
+}
+.milestone-grid p {
+  max-width: 500px;
+  font-size: 14px;
+  opacity: 0.75;
+}
+@media (max-width: 850px) {
+  .milestones-section {
+    grid-template-columns: 1fr;
+    padding: 100px 20px;
+  }
+  .milestones-title {
+    position: relative;
+    top: auto;
+  }
+  .milestone-grid article {
+    grid-template-columns: 70px 1fr;
+  }
+}
+.circuit-viewport[data-active="milestones"] .milestones-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0);
+  content-visibility: visible;
+  transition-delay: 0s;
+}
+.circuit-viewport[data-active="milestones"] .milestones-section * {
+  animation-play-state: running !important;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section {
+  padding: 6vh 4vw;
+  overflow-y: auto;
+}
+.circuit-chapters .milestone-grid article {
+  min-height: 18vh;
+}
+@media (max-width: 850px) {
+  .circuit-chapters > :where(.chapter-slot) > .milestones-section {
+    padding: 7vh 20px;
+  }
+  .circuit-chapters .milestone-grid article {
+    min-height: 150px;
+  }
+}
+.milestones-title {
+  padding-top: 145px;
+}
+@media (max-width: 850px) {
+  .milestones-title {
+    padding-top: 145px;
+  }
+}
+@media (max-width: 350px) {
+  .milestones-title {
+    padding-top: 165px;
+  }
+}
+.circuit-viewport[data-active="milestones"] .milestones-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  content-visibility: visible;
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section {
+  grid-template-columns: minmax(300px, 34%) 1fr;
+  align-content: start;
+  gap: 4vw;
+  padding: var(--chapter-top) var(--chapter-x) 5vh;
+}
+.milestones-section .milestones-title {
+  position: relative;
+  top: auto;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.milestones-section .milestones-kicker {
+  color: rgba(255, 255, 255, 0.62);
+  font: 700 10px/1 "Space Mono";
+  letter-spacing: 0.28em;
+}
+.milestones-section .milestones-title h2 {
+  font-size: clamp(30px, 3.3vw, 62px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+.milestones-section .milestones-note {
+  max-width: 38ch;
+  color: rgba(255, 255, 255, 0.78);
+  font: 400 13.5px/1.65 Manrope;
+}
+.milestones-section .milestones-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  padding-top: 18px;
+}
+.milestones-section .milestones-meta strong {
+  display: block;
+  font: 900 clamp(20px, 1.9vw, 30px) / 1 Unbounded;
+  letter-spacing: -0.04em;
+}
+.milestones-section .milestones-meta span {
+  color: rgba(255, 255, 255, 0.68);
+  font: 700 10px/1.4 "Space Mono";
+  letter-spacing: 0.16em;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid {
+  align-self: start;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid article {
+  padding-block: clamp(10px, 1.5vh, 22px);
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid h3 {
+  font-size: clamp(22px, 2.5vw, 44px);
+  line-height: 1;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid p {
+  font-size: 12.5px;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid article {
+  padding-block: clamp(4px, 0.9vh, 12px);
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid h3 {
+  font-size: clamp(18px, 1.85vw, 32px);
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid p {
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid span {
+  font-size: 10px;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestones-title {
+  align-content: center;
+  height: calc(100svh - var(--chapter-top) - 6vh);
+}
+@media (max-width: 1100px) {
+  .circuit-chapters > :where(.chapter-slot) > .milestones-section .milestones-title {
+    height: auto;
+  }
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid article {
+  min-height: 0;
+  padding: clamp(6px, 1.2vh, 18px) 0;
+  grid-template-columns: 84px 1fr;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid h3 {
+  margin: 8px 0 6px;
+}
+.circuit-chapters > :where(.chapter-slot) > .milestones-section .milestone-grid {
+  align-self: center;
+  width: 100%;
+}

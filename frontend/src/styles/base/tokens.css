@@ -1,0 +1,32 @@
+:root {
+  --ink: #080808;
+  --paper: #f1f0ea;
+  --acid: #efff00;
+  --purple: #7637ff;
+  --line: rgba(255, 255, 255, 0.16);
+}
+:root,
+[data-team-theme="ferrari"] {
+  --acid: #e10600;
+  --accent-rgb: 225, 6, 0;
+  --accent-ink: #fff;
+  --accent-shadow: rgba(225, 6, 0, 0.4);
+}
+[data-team-theme="mercedes"] {
+  --acid: #00d2be;
+  --accent-rgb: 0, 210, 190;
+  --accent-ink: #061412;
+  --accent-shadow: rgba(0, 210, 190, 0.4);
+}
+[data-team-theme="mclaren"] {
+  --acid: #ff6200;
+  --accent-rgb: 255, 98, 0;
+  --accent-ink: #180900;
+  --accent-shadow: rgba(255, 80, 0, 0.5);
+  --accent-hover: #ff8a2b;
+  --accent-deep: #d94700;
+}
+:root {
+  --chapter-top: 15vh;
+  --chapter-x: 4.2vw;
+}

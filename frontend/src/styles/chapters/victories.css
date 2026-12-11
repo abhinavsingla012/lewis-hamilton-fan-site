@@ -1,0 +1,261 @@
+.archive-section {
+  padding: 150px 5vw 80px;
+  background: #090909;
+}
+.archive-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #444;
+  font: 10px "Space Mono";
+}
+.year-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.year-filter button {
+  border: 1px solid #444;
+  border-radius: 99px;
+  padding: 8px 13px;
+  background: transparent;
+  color: #aaa;
+  font: 10px "Space Mono";
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.year-filter button.active,
+.year-filter button:hover {
+  background: var(--acid);
+  color: #111;
+  border-color: var(--acid);
+}
+.victory-row {
+  display: grid;
+  grid-template-columns: 70px 80px 1.5fr 2fr 1fr 30px;
+  gap: 18px;
+  align-items: center;
+  min-height: 86px;
+  border-bottom: 1px solid #2b2b2b;
+  transition:
+    padding-left 0.3s,
+    background-color 0.3s;
+}
+.victory-row:hover {
+  padding-left: 18px;
+  background: #111;
+}
+.victory-row .win-number,
+.victory-row p,
+.victory-row > span {
+  font: 10px "Space Mono";
+  color: #999;
+}
+.victory-row h3 {
+  font: 600 clamp(18px, 2vw, 31px) Unbounded;
+  letter-spacing: -0.05em;
+}
+.archive-expand {
+  margin: 45px auto 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid #555;
+  border-radius: 99px;
+  background: none;
+  color: #fff;
+  padding: 16px 25px;
+  font: 10px "Space Mono";
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.archive-expand:hover {
+  background: var(--acid);
+  color: #111;
+}
+@media (max-width: 850px) {
+  .archive-section {
+    padding: 100px 20px;
+  }
+  .victory-row {
+    grid-template-columns: 42px 58px 1fr 24px;
+    gap: 8px;
+  }
+  .victory-row p,
+  .victory-row > span.victory-team {
+    display: none;
+  }
+  .victory-row h3 {
+    font-size: 16px;
+  }
+  .year-filter button:nth-child(n + 6) {
+    display: none;
+  }
+  .archive-toolbar > span {
+    display: none;
+  }
+}
+.archive-toolbar {
+  align-items: flex-start;
+}
+.year-filter {
+  max-width: 80%;
+  max-height: 94px;
+  overflow: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+}
+.victory-table-head,
+.victory-row-expanded {
+  display: grid;
+  grid-template-columns: 70px 95px 2fr 1fr 55px 55px 55px 115px;
+  gap: 16px;
+  align-items: center;
+}
+.victory-table-head {
+  min-height: 46px;
+  border-bottom: 1px solid #777;
+  color: #777;
+  font: 10px "Space Mono";
+}
+.victory-row-expanded {
+  min-height: 104px;
+}
+.victory-row-expanded:hover {
+  padding-left: 10px;
+}
+.victory-date {
+  font: 10px "Space Mono";
+  display: flex;
+  flex-direction: column;
+  color: #aaa;
+}
+.victory-date strong {
+  font-size: 16px;
+  color: #fff;
+}
+.victory-race h3 {
+  margin: 0 0 6px;
+}
+.victory-race small {
+  font: 10px "Space Mono";
+  color: #777;
+}
+.victory-team {
+  font: 10px "Space Mono";
+  text-transform: uppercase;
+}
+.victory-flags {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.victory-flags em {
+  font: 700 10px "Space Mono";
+  font-style: normal;
+  border: 1px solid #555;
+  border-radius: 99px;
+  padding: 4px 6px;
+  color: var(--acid);
+}
+@media (max-width: 850px) {
+  .victory-table-head {
+    display: none;
+  }
+  .victory-row-expanded {
+    grid-template-columns: 42px 56px minmax(0, 1fr) 88px;
+    gap: 8px;
+    min-height: 92px;
+  }
+  .victory-row-expanded .victory-team,
+  .victory-row-expanded > strong {
+    display: none;
+  }
+  .victory-row-expanded .victory-race {
+    min-width: 0;
+  }
+  .victory-row-expanded .victory-race h3 {
+    font-size: 16px;
+    line-height: 1.05;
+    margin: 0 0 4px;
+  }
+  .victory-row-expanded .victory-race small {
+    display: block;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .victory-row-expanded .victory-flags {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .victory-flags {
+    display: flex !important;
+  }
+  .victory-race small {
+    display: block;
+  }
+  .year-filter {
+    max-width: 100%;
+    max-height: 84px;
+  }
+  .archive-toolbar {
+    display: block;
+  }
+}
+.circuit-viewport[data-active="victories"] .archive-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0);
+  content-visibility: visible;
+  transition-delay: 0s;
+}
+.circuit-viewport[data-active="victories"] .archive-section * {
+  animation-play-state: running !important;
+}
+.circuit-chapters > :where(.chapter-slot) > .archive-section {
+  padding: 5vh 4vw;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.circuit-chapters .archive-section .section-head {
+  margin-bottom: 4vh;
+}
+@media (max-width: 850px) {
+  .circuit-chapters > :where(.chapter-slot) > .archive-section {
+    padding: 7vh 18px;
+  }
+}
+.year-filter button.active,
+.year-filter button:hover,
+.archive-expand:hover {
+  color: var(--accent-ink);
+}
+@media (max-width: 850px) {
+  .archive-section .section-head {
+    padding-top: 145px;
+  }
+}
+@media (max-width: 350px) {
+  .archive-section .section-head {
+    padding-top: 165px;
+  }
+}
+.circuit-viewport[data-active="victories"] .archive-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  content-visibility: visible;
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}

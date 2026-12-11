@@ -1,0 +1,159 @@
+footer {
+  padding: 110px 4vw 30px;
+  background: var(--acid);
+  color: #101010;
+}
+.footer-title {
+  font: 900 clamp(70px, 16vw, 280px) / 0.7 Unbounded;
+  letter-spacing: -0.11em;
+  display: flex;
+  flex-direction: column;
+}
+.footer-title span:last-child {
+  margin-left: 12vw;
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-top: 90px;
+  border-top: 1px solid #111;
+  padding-top: 25px;
+}
+.footer-bottom p {
+  max-width: 650px;
+  font-size: 11px;
+}
+.footer-bottom button {
+  border: 0;
+  background: none;
+  display: flex;
+  gap: 8px;
+  font: 700 10px "Space Mono";
+}
+@media (max-width: 850px) {
+  .footer-bottom {
+    align-items: flex-start;
+    gap: 30px;
+    flex-direction: column;
+  }
+}
+.circuit-viewport[data-active="footer"] footer {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0);
+  content-visibility: visible;
+  transition-delay: 0s;
+}
+.circuit-viewport[data-active="footer"] footer * {
+  animation-play-state: running !important;
+}
+.circuit-chapters > :where(.chapter-slot) > footer {
+  padding: 10vh 4vw 3vh;
+}
+.circuit-chapters .footer-bottom {
+  margin-top: 7vh;
+}
+@media (max-width: 850px) {
+  .circuit-chapters > :where(.chapter-slot) > footer {
+    padding: 12vh 18px 3vh;
+  }
+}
+footer,
+footer button {
+  color: var(--accent-ink);
+}
+.circuit-chapters > :where(.chapter-slot) > footer {
+  padding-top: 190px;
+}
+@media (max-width: 850px) {
+  .circuit-chapters > :where(.chapter-slot) > footer {
+    padding-top: 190px;
+  }
+}
+@media (max-width: 350px) {
+  .circuit-chapters > :where(.chapter-slot) > footer {
+    padding-top: 212px;
+  }
+}
+.circuit-viewport[data-active="footer"] footer {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  content-visibility: visible;
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+.circuit-chapters > :where(.chapter-slot) > .footer-world {
+  display: grid;
+  align-content: center;
+  gap: clamp(14px, 2vh, 30px);
+  padding: var(--chapter-top) var(--chapter-x) 4vh;
+}
+.footer-world .footer-kicker {
+  color: rgba(16, 16, 16, 0.62);
+  font: 700 10px/1 "Space Mono";
+  letter-spacing: 0.28em;
+}
+.circuit-chapters > :where(.chapter-slot) > .footer-world .footer-title {
+  font-size: clamp(56px, 11vw, 168px);
+  line-height: 0.84;
+  letter-spacing: -0.085em;
+}
+.footer-world .footer-statement {
+  max-width: 52ch;
+  color: rgba(16, 16, 16, 0.82);
+  font: 400 clamp(13px, 1.05vw, 17px) / 1.6 Manrope;
+}
+.footer-world .footer-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(20px, 3vw, 58px);
+  border-top: 1px solid rgba(16, 16, 16, 0.35);
+  padding-top: 18px;
+}
+.footer-world .footer-legend strong {
+  display: block;
+  color: #101010;
+  font: 900 clamp(24px, 2.6vw, 44px) / 1 Unbounded;
+  letter-spacing: -0.05em;
+}
+.footer-world .footer-legend span {
+  color: rgba(16, 16, 16, 0.7);
+  font: 700 10px/1.4 "Space Mono";
+  letter-spacing: 0.16em;
+}
+.footer-world .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.footer-world .footer-links button {
+  padding: 8px 14px;
+  border: 1px solid rgba(16, 16, 16, 0.35);
+  border-radius: 999px;
+  background: none;
+  color: #101010;
+  font: 700 10px/1 "Space Mono";
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition:
+    background-color 0.22s,
+    color 0.22s,
+    transform 0.22s;
+}
+.footer-world .footer-links button:hover {
+  transform: translateY(-2px);
+  background: #101010;
+  color: var(--acid);
+}
+.circuit-chapters > :where(.chapter-slot) > .footer-world .footer-bottom {
+  margin-top: clamp(10px, 2vh, 28px);
+}

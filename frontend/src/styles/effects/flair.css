@@ -1,4 +1,3 @@
-/* ── Signature chapter arrival effects ───────────────────────────────── */
 .chapter-flair {
   position: absolute;
   inset: 0;
@@ -21,8 +20,6 @@
   content: "";
   position: absolute;
 }
-
-/* Moment — Silverstone rain streaks */
 .flair-moment:before {
   inset: -110% -14% -10% -14%;
   background: repeating-linear-gradient(
@@ -49,8 +46,6 @@
     transform: translate3d(-5vw, 52%, 0);
   }
 }
-
-/* Milestones — checkered flag wipe */
 .flair-milestones:before {
   top: -10%;
   bottom: -10%;
@@ -71,8 +66,6 @@
     left: 135%;
   }
 }
-
-/* Tracks — timing sector sweep (purple/green/yellow) */
 .flair-tracks i {
   position: absolute;
   left: -38%;
@@ -103,8 +96,6 @@
     left: 112%;
   }
 }
-
-/* Gallery — camera flash + aperture ring */
 .flair-gallery:before {
   inset: 0;
   background: radial-gradient(
@@ -151,8 +142,6 @@
     opacity: 0;
   }
 }
-
-/* Cars — garage headlight beam sweep */
 .flair-cars:before {
   top: -40%;
   bottom: -40%;
@@ -175,8 +164,6 @@
     left: 125%;
   }
 }
-
-/* Records — gold engraving shimmer */
 .flair-records:before {
   top: -40%;
   bottom: -40%;
@@ -194,8 +181,6 @@
   filter: blur(4px);
   animation: flairBeam 1.35s cubic-bezier(0.55, 0, 0.25, 1) forwards;
 }
-
-/* Legacy — paparazzi flash flicker */
 .flair-legacy:before {
   inset: 0;
   background: radial-gradient(
@@ -227,8 +212,6 @@
     opacity: 0;
   }
 }
-
-/* Timeline — season tick scrub */
 .flair-timeline:before {
   top: 0;
   bottom: 0;
@@ -243,8 +226,6 @@
     transform: translateX(-66%);
   }
 }
-
-/* Quotes — team radio waveform */
 .flair-quotes i {
   position: absolute;
   left: 18%;
@@ -285,8 +266,6 @@
     opacity: 0;
   }
 }
-
-/* Victories — champagne-gold confetti fall */
 .flair-victories:before {
   inset: -60% 0 0 0;
   background-image:
@@ -313,8 +292,6 @@
     transform: translateY(46%);
   }
 }
-
-/* Footer — dawn glow rise */
 .flair-footer:before {
   inset: 0;
   background: radial-gradient(
@@ -336,7 +313,6 @@
     opacity: 0;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .chapter-flair {
     display: none;

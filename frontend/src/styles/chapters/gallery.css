@@ -1,4 +1,37 @@
-/* V3 — fashion-week issue */
+.gallery-section {
+  background: var(--acid);
+  color: #0b0b0b;
+  padding: 140px 0;
+}
+@media (max-width: 850px) {
+  .gallery-section {
+    padding: 100px 0;
+  }
+}
+.circuit-viewport[data-active="gallery"] .gallery-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0);
+  content-visibility: visible;
+  transition-delay: 0s;
+}
+.circuit-viewport[data-active="gallery"] .gallery-section * {
+  animation-play-state: running !important;
+}
+.circuit-chapters > :where(.chapter-slot) > .gallery-section {
+  padding: 5vh 0;
+}
+@media (max-width: 850px) {
+  .circuit-chapters > :where(.chapter-slot) > .gallery-section {
+    padding: 7vh 0;
+  }
+}
+.gallery-section {
+  color: var(--accent-ink);
+}
 .circuit-chapters > :where(.chapter-slot) > .gallery-section.gallery-v3 {
   padding: 0;
   background: var(--issue-bg);
@@ -218,8 +251,6 @@
   transform: translateX(-50%);
   white-space: nowrap;
 }
-
-/* Cover: free-standing portrait over a giant cover line */
 .issue-cover-visual {
   position: absolute;
   inset: 0;
@@ -268,8 +299,6 @@
 .layout-cover .issue-heading h2 {
   font-size: clamp(52px, 8.4vw, 150px);
 }
-
-/* Diagonal runway: image becomes the architecture */
 .issue-diagonal-visual {
   position: absolute;
   inset: 0;
@@ -323,8 +352,6 @@
   border-right: 4px solid var(--issue-accent);
   border-left: 0;
 }
-
-/* Poster: one photo fighting repeated type */
 .issue-poster-visual {
   position: absolute;
   inset: 0;
@@ -365,8 +392,6 @@
 .layout-poster .issue-heading h2 {
   font-size: clamp(48px, 6.4vw, 116px);
 }
-
-/* Contact sheet: deliberately messy archival sequence */
 .issue-contact-visual {
   position: absolute;
   inset: 0;
@@ -429,8 +454,6 @@
 .layout-contact .issue-heading h2 {
   font-size: clamp(46px, 6vw, 108px);
 }
-
-/* Helmet artifact: object, orbit, annotations */
 .issue-artifact-visual {
   position: absolute;
   inset: 0;
@@ -502,8 +525,6 @@
 .layout-artifact .issue-heading h2 {
   font-size: clamp(42px, 5vw, 92px);
 }
-
-/* Social collage: saved post energy, never a phone mockup */
 .issue-social-visual {
   position: absolute;
   inset: 0;
@@ -561,7 +582,6 @@
 .layout-social .issue-heading h2 {
   font-size: clamp(42px, 5.4vw, 98px);
 }
-
 .gallery-v3-index {
   position: absolute;
   z-index: 60;
@@ -658,13 +678,6 @@
   width: 13px;
   height: 13px;
 }
-.circuit-viewport[data-active="gallery"] .global-chapter-marker,
-.circuit-viewport[data-active="gallery"] .back-to-circuit {
-  color: #fff;
-  mix-blend-mode: difference;
-  text-shadow: none;
-}
-
 @media (max-width: 900px) {
   .gallery-issue img {
     object-position: var(--image-mobile-position) !important;
@@ -915,4 +928,16 @@
   .artifact-orbit {
     animation: none;
   }
+}
+.circuit-viewport[data-active="gallery"] .gallery-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  content-visibility: visible;
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
 }

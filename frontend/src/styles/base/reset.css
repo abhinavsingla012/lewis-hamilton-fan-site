@@ -1,11 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@600;700;800;900&display=swap");
 
-/* Browser reset: Tailwind CSS v3 preflight (MIT, https://tailwindcss.com), kept as plain CSS
-   so the page renders exactly as it did when Tailwind generated it. */
-
-/*
-! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
-*/
 *,
 :after,
 :before {
@@ -224,7 +218,6 @@ body {
   background-color: #080808;
   color: #f4f4f0;
 }
-
 html {
   scroll-behavior: smooth;
   background: #080808;

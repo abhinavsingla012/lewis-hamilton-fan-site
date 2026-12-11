@@ -1,4 +1,21 @@
-/* ── White hero: 3D Lewis cutout + anatomy hotspots ─────────────────── */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #0c0c0d;
+}
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% center;
+  clip-path: polygon(17% 0, 100% 0, 87% 100%, 0 100%);
+}
+@media (max-width: 850px) {
+  .hero {
+    min-height: 900px;
+  }
+}
 .hero-white {
   position: relative;
   height: 100svh;
@@ -98,8 +115,6 @@
     transform: translateY(-4vh) translateX(1.6vw);
   }
 }
-
-/* Atmosphere: particles + floor fx + theme wash */
 .hw-particles {
   position: absolute;
   inset: 0;
@@ -133,13 +148,6 @@
     transform: translateY(-92vh);
     opacity: 0;
   }
-}
-
-/* Silverstone ground silhouette — same rotation (0.22*PI ~ 39.6deg) and tilt as the 3D overview camera.
-   --track-x / --track-w place it left of the figure on desktop; the scroll bridge glides it back to the 3D footprint. */
-.circuit-viewport {
-  --track-x: 44%;
-  --track-w: 34vw;
 }
 .hw-ground-track {
   position: absolute;
@@ -197,8 +205,6 @@
 .hw-track-pins {
   opacity: var(--ground, 1);
 }
-
-/* Chapter gates standing on the silhouette (screen-space pins projected from the tilted anchors) */
 .hw-track-pins {
   position: absolute;
   inset: 0;
@@ -289,14 +295,6 @@
 .hero-white[data-spotlight="on"] .hw-track-pins {
   opacity: calc(var(--ground, 1) * 0.3);
 }
-
-/* Scroll-linked ground bridge: appears on the hero silhouette, then glides/grows onto the 3D footprint (--t 0→1) */
-.circuit-ground-bridge {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
 .cgb-pos {
   position: absolute;
   left: calc(var(--track-x, 49%) + (49% - var(--track-x, 49%)) * var(--t, 1));
@@ -334,7 +332,6 @@
     width: 120vw;
   }
 }
-
 .hw-floor-fx {
   position: absolute;
   z-index: 0;
@@ -368,8 +365,6 @@
     filter: blur(2.4px);
   }
 }
-
-/* Spotlight mode: hovering a point dims everything else and glows the body part */
 .hw-spot-glow {
   position: absolute;
   top: 0;
@@ -413,8 +408,6 @@
 .hw-spot {
   transition: opacity 0.3s;
 }
-
-/* Era tag inside stats */
 .hw-stats > .hw-stats-era {
   display: block;
   grid-column: 1/-1;
@@ -427,7 +420,6 @@
   letter-spacing: 0.3em;
   white-space: nowrap;
 }
-
 .hw-title {
   margin: 0;
   position: absolute;
@@ -456,7 +448,6 @@
   -webkit-text-stroke: 1px rgba(20, 10, 8, 0.6);
   letter-spacing: -0.05em;
 }
-
 .hw-side-meta {
   position: absolute;
   z-index: 8;
@@ -480,9 +471,6 @@
 .hw-side-meta span:first-child {
   color: rgba(255, 255, 255, 0.9);
 }
-
-/* Figure — anchored on --figure-x (centre on mobile, right third on desktop). The box itself lets clicks
-   through so track pins behind Lewis's silhouette stay reachable; only dots and open cards take input. */
 .hw-figure-zone {
   position: absolute;
   z-index: 5;
@@ -509,7 +497,6 @@
   transform-style: preserve-3d;
   pointer-events: none;
 }
-/* Callout column lives beside the figure (not inside its 3D transform) so mobile's fixed sheet stays viewport-relative */
 .hw-callouts {
   position: absolute;
   inset: 0;
@@ -551,8 +538,6 @@
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), transparent 70%);
   filter: blur(4px);
 }
-
-/* Hotspots — numbered points on the figure; the callout opens in a column to the left of Lewis */
 .hw-spot {
   position: absolute;
   z-index: 6;
@@ -637,7 +622,6 @@
 .hw-spot.is-active .hw-spot-tag {
   color: #fff;
 }
-
 .hw-leaders {
   position: absolute;
   inset: 0;
@@ -681,7 +665,6 @@
     stroke-dashoffset: 0;
   }
 }
-
 .hw-spot-card {
   position: relative;
   padding: 11px 14px 12px;
@@ -732,8 +715,6 @@
   line-height: 1.55;
   color: #5e5c57;
 }
-
-/* Stats / CTA / telemetry */
 .hw-stats {
   position: absolute;
   z-index: 8;
@@ -765,7 +746,6 @@
   font: 10px "Space Mono";
   letter-spacing: 0.08em;
 }
-
 .hw-cta {
   position: absolute;
   z-index: 9;
@@ -806,7 +786,6 @@
   letter-spacing: 0.08em;
   margin-top: 3px;
 }
-
 .hw-telemetry {
   position: absolute;
   z-index: 8;
@@ -824,15 +803,11 @@
   align-items: center;
   gap: 6px;
 }
-
-/* Circuit shell inherit */
 .circuit-hero-shell .hero-white {
   width: 100%;
   height: 100%;
   min-height: 0;
 }
-
-/* Desktop composition: editorial column left, the circuit with its gates in the middle, Lewis on the right */
 @media (min-width: 851px) {
   .hero-white {
     --figure-x: 77%;
@@ -873,7 +848,6 @@
     bottom: 6vh;
     transform: none;
   }
-  /* The era place stamp joins the telemetry strip (bottom-left) so the middle stays clear for the circuit */
   .hero-white .hw-env-caption {
     right: auto;
     left: 3vw;
@@ -920,10 +894,6 @@
     --figure-x: 78%;
     --fig-h: min(74vh, 940px);
   }
-  .circuit-viewport {
-    --track-x: 42%;
-    --track-w: 32vw;
-  }
   .hw-side-meta {
     display: none;
   }
@@ -931,18 +901,12 @@
     width: 170px;
   }
 }
-
 .hw-swipe-hint {
   display: none;
 }
-
 @media (max-width: 850px) {
   .hero-white {
     min-height: 100svh;
-  }
-  .circuit-viewport {
-    --track-x: 49%;
-    --track-w: 120vw;
   }
   .hw-left {
     display: contents;
@@ -1102,5 +1066,448 @@
   .hw-leader.is-active line {
     animation: none;
     stroke-dashoffset: 0;
+  }
+}
+.hero-white {
+  --lx: 0;
+  --ly: 0;
+}
+.hw-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  animation: hwBreathe 7.5s ease-in-out infinite alternate;
+}
+@keyframes hwBreathe {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-3px) scale(1.004);
+  }
+}
+.hw-lewis-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.hw-body .hw-lewis {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 22px 30px rgba(0, 0, 0, 0.34)) contrast(1.05)
+    saturate(1.06);
+}
+.hw-lewis-cast {
+  z-index: 0;
+  transform-origin: 50% 100%;
+  transform: translateZ(-24px) translateX(calc(var(--lx) * -7%)) skewX(calc(var(--lx) * -24deg)) scaleY(-0.36);
+  filter: brightness(0) blur(10px);
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.45) 22%, transparent 58%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.45) 22%, transparent 58%);
+}
+.hw-lewis-reflection {
+  z-index: 0;
+  transform-origin: 50% 100%;
+  transform: translateZ(-8px) scaleY(-0.5);
+  filter: blur(1.6px) saturate(0.85) brightness(0.92);
+  opacity: 0.26;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 22%, transparent 46%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 22%, transparent 46%);
+}
+.hw-lewis-wrap {
+  z-index: 1;
+  transform: translateZ(-4px) scale(1.035);
+  filter: blur(14px) saturate(1.6) brightness(1.15);
+  opacity: 0.42;
+}
+.hw-lewis-rim {
+  z-index: 2;
+  transform: translate(calc(var(--lx) * 5px), calc(var(--ly) * 4px)) translateZ(-2px);
+  filter: brightness(0) invert(1) sepia(0.25) blur(1.2px);
+  opacity: 0.5;
+}
+.hw-lewis-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  -webkit-mask-image: var(--figure);
+  mask-image: var(--figure);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background:
+    radial-gradient(
+      ellipse 58% 52% at calc(50% + var(--lx) * 42%) calc(34% + var(--ly) * 28%),
+      rgba(255, 255, 255, 0.55),
+      transparent 62%
+    ),
+    linear-gradient(to top, rgba(var(--accent-rgb), 0.55) 0%, rgba(var(--accent-rgb), 0.16) 30%, transparent 56%),
+    linear-gradient(
+      calc(90deg + var(--lx) * 55deg),
+      rgba(0, 0, 0, 0.34),
+      transparent 44%,
+      transparent 56%,
+      rgba(0, 0, 0, 0.3)
+    );
+}
+.hw-spot {
+  will-change: transform;
+}
+.hw-spot-glow {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.07) 40%, transparent 64%);
+  transform: scale(0.9);
+}
+.hw-spot.is-active .hw-spot-glow {
+  transform: scale(1);
+}
+.hw-spot-dot:before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid var(--acid);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(1.5);
+  transition:
+    opacity 0.3s,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hw-spot.is-active .hw-spot-dot:before {
+  opacity: 1;
+  transform: scale(1);
+}
+.hw-spot.is-active .hw-spot-dot i {
+  opacity: 0;
+  animation-play-state: paused;
+}
+.hw-spot.is-pinned .hw-spot-dot:after {
+  background: var(--acid);
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.55),
+    0 0 10px rgba(var(--accent-rgb), 0.7);
+}
+.hw-spot-ping {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: hwPing 0.9s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+@keyframes hwPing {
+  from {
+    opacity: 0.85;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+@media (max-width: 850px) {
+  .hw-body {
+    animation: none;
+  }
+  .hw-lewis-wrap,
+  .hw-lewis-sheen {
+    display: none;
+  }
+  .hw-lewis-cast {
+    opacity: 0.22;
+    filter: brightness(0) blur(7px);
+  }
+  .hw-lewis-reflection {
+    opacity: 0.16;
+  }
+  .hw-body .hw-lewis {
+    filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.34)) contrast(1.05) saturate(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-body {
+    animation: none;
+  }
+  .hw-spot-ping {
+    animation: none;
+    opacity: 0;
+  }
+}
+.hero-white {
+  --horizon: 60%;
+}
+.hw-env {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hw-env > * {
+  position: absolute;
+}
+.hw-env-sky {
+  inset: 0;
+}
+.hw-env-horizon {
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1) 18%,
+    rgba(255, 255, 255, 0.1) 82%,
+    transparent
+  );
+}
+.hw-env-lights {
+  left: 0;
+  right: 0;
+  top: calc(var(--horizon) - 5px);
+  height: 6px;
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 240, 205, 0.95) 0,
+    rgba(255, 240, 205, 0.85) 0.9px,
+    transparent 2px
+  );
+  background-size: 34px 6px;
+  background-repeat: repeat-x;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  opacity: 0.7;
+  animation: envTwinkle 3.4s ease-in-out infinite alternate;
+}
+.hw-env-lights-reflection {
+  left: 0;
+  right: 0;
+  top: calc(var(--horizon) + 2px);
+  height: 22px;
+  background-image: radial-gradient(ellipse 1.4px 11px at 50% 0, rgba(255, 226, 170, 0.6), transparent 100%);
+  background-size: 34px 22px;
+  background-repeat: repeat-x;
+  filter: blur(1.2px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  opacity: 0.35;
+}
+@keyframes envTwinkle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+.hw-env-caption {
+  right: 6.5vw;
+  top: calc(var(--horizon) + 10px);
+  color: rgba(255, 255, 255, 0.62);
+  font: 10px "Space Mono";
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+}
+.hw-env[data-era="ferrari"] .hw-env-sky {
+  background:
+    radial-gradient(
+      circle 4.5vw at 63% calc(var(--horizon) - 4.5%),
+      rgba(255, 150, 40, 0.7),
+      rgba(255, 96, 10, 0.32) 45%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 74% 26% at 63% var(--horizon),
+      rgba(255, 110, 18, 0.5),
+      rgba(240, 50, 0, 0.18) 48%,
+      transparent 74%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(55, 0, 0, 0.6) 0%,
+      rgba(90, 0, 0, 0.24) 26%,
+      transparent 46%,
+      transparent calc(var(--horizon) - 0.4%),
+      rgba(70, 0, 0, 0.55) calc(var(--horizon) + 0.5%),
+      rgba(92, 4, 0, 0.3) calc(var(--horizon) + 18%),
+      rgba(110, 8, 0, 0.14) 100%
+    );
+}
+.hw-env[data-era="ferrari"] .hw-env-lights {
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 196, 120, 0.9) 0,
+    rgba(255, 196, 120, 0.8) 0.9px,
+    transparent 2px
+  );
+  opacity: 0.14;
+}
+.hw-env[data-era="ferrari"] .hw-env-lights-reflection {
+  opacity: 0.06;
+}
+.hw-env[data-era="ferrari"] .hw-env-horizon {
+  opacity: 0.6;
+}
+.hw-env[data-era="mercedes"] .hw-env-sky {
+  background:
+    radial-gradient(ellipse 50% 11% at 50% var(--horizon), rgba(130, 60, 255, 0.36), transparent 70%),
+    radial-gradient(ellipse 46% 9% at 50% calc(var(--horizon) + 3%), rgba(130, 60, 255, 0.2), transparent 70%),
+    linear-gradient(
+      to bottom,
+      rgba(0, 18, 48, 0.58) 0%,
+      rgba(0, 36, 70, 0.22) 26%,
+      transparent 40%,
+      rgba(60, 24, 140, 0.46) calc(var(--horizon) - 9%),
+      rgba(255, 84, 48, 0.42) calc(var(--horizon) - 0.35%),
+      rgba(0, 38, 40, 0.62) calc(var(--horizon) + 0.6%),
+      rgba(0, 72, 66, 0.28) 100%
+    );
+}
+.hw-env-stars {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--horizon) - 14%);
+  background-image:
+    radial-gradient(circle at 8% 22%, rgba(255, 255, 255, 0.9) 0 0.9px, transparent 1.9px),
+    radial-gradient(circle at 19% 61%, rgba(255, 255, 255, 0.8) 0 0.8px, transparent 1.7px),
+    radial-gradient(circle at 31% 35%, rgba(255, 255, 255, 0.85) 0 1px, transparent 2px),
+    radial-gradient(circle at 44% 14%, rgba(255, 255, 255, 0.7) 0 0.75px, transparent 1.6px),
+    radial-gradient(circle at 57% 48%, rgba(255, 255, 255, 0.9) 0 0.9px, transparent 1.9px),
+    radial-gradient(circle at 66% 22%, rgba(255, 255, 255, 0.75) 0 0.8px, transparent 1.7px),
+    radial-gradient(circle at 78% 66%, rgba(255, 255, 255, 0.85) 0 0.9px, transparent 1.9px),
+    radial-gradient(circle at 87% 30%, rgba(255, 255, 255, 0.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 93% 55%, rgba(255, 255, 255, 0.7) 0 0.75px, transparent 1.6px),
+    radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.6) 0 0.75px, transparent 1.6px);
+  opacity: 0.9;
+  animation: envTwinkle 2.6s ease-in-out infinite alternate-reverse;
+}
+.hw-env[data-era="mercedes"] .hw-env-lights {
+  background-size: 26px 6px;
+  opacity: 0.8;
+}
+.hw-env[data-era="mercedes"] .hw-env-lights-reflection {
+  background-size: 26px 22px;
+  opacity: 0.34;
+}
+.hw-env[data-era="mclaren"] .hw-env-sky {
+  background:
+    radial-gradient(
+      ellipse 80% 16% at 50% var(--horizon),
+      rgba(255, 150, 30, 0.46),
+      rgba(230, 90, 0, 0.16) 50%,
+      transparent 72%
+    ),
+    radial-gradient(ellipse 58% 12% at 50% calc(var(--horizon) + 4%), rgba(255, 150, 30, 0.2), transparent 70%),
+    linear-gradient(
+      to bottom,
+      rgba(40, 10, 0, 0.6) 0%,
+      rgba(70, 22, 0, 0.22) 26%,
+      transparent 42%,
+      transparent calc(var(--horizon) - 0.4%),
+      rgba(52, 16, 0, 0.6) calc(var(--horizon) + 0.5%),
+      rgba(104, 34, 0, 0.3) calc(var(--horizon) + 22%),
+      rgba(146, 54, 0, 0.14) 100%
+    );
+}
+.hw-env-wet {
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 11px,
+    rgba(255, 255, 255, 0.075) 11px 12px,
+    transparent 12px 27px,
+    rgba(255, 255, 255, 0.04) 27px 28px
+  );
+  filter: blur(0.8px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 72%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 72%);
+}
+.hw-env-rain {
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  background-repeat: repeat;
+  will-change: transform;
+}
+.hw-env-rain.is-far {
+  top: -320px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='320'><g stroke='white' stroke-linecap='round' stroke-width='1'><line x1='28' y1='18' x2='22' y2='86' stroke-opacity='.28'/><line x1='84' y1='140' x2='78' y2='214' stroke-opacity='.22'/><line x1='56' y1='250' x2='50' y2='306' stroke-opacity='.18'/></g></svg>");
+  background-size: 120px 320px;
+  opacity: 0.5;
+  animation: envRain 1.15s linear infinite;
+}
+.hw-env-rain.is-near {
+  top: -260px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='260'><g stroke='white' stroke-linecap='round' stroke-width='1.4'><line x1='40' y1='10' x2='31' y2='118' stroke-opacity='.34'/><line x1='132' y1='120' x2='123' y2='236' stroke-opacity='.3'/></g></svg>");
+  background-size: 170px 260px;
+  opacity: 0.45;
+  animation: envRainNear 0.62s linear infinite;
+}
+@keyframes envRain {
+  to {
+    transform: translateY(320px);
+  }
+}
+@keyframes envRainNear {
+  to {
+    transform: translateY(260px);
+  }
+}
+.hw-env[data-era="mclaren"] .hw-env-lights {
+  opacity: 0.5;
+  filter: blur(0.6px);
+}
+.hw-env[data-era="mclaren"] .hw-env-lights-reflection {
+  opacity: 0.5;
+  filter: blur(2px);
+  height: 34px;
+  background-size: 34px 34px;
+}
+[data-team-theme="mclaren"] .hw-particles {
+  display: none;
+}
+@media (max-width: 850px) {
+  .hero-white {
+    --horizon: 62%;
+  }
+  .hw-env-caption {
+    display: none;
+  }
+  .hw-env-rain.is-far {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-env-lights,
+  .hw-env-stars,
+  .hw-env-rain.is-far,
+  .hw-env-rain.is-near {
+    animation: none;
   }
 }
