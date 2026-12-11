@@ -31,20 +31,13 @@ export const borderGeometry = geojson => {
   return geometry;
 };
 
-export const gridGeometry = () => {
-  const points = [];
-  for (let lat = -45; lat <= 45; lat += 45) for (let lng = -180; lng < 180; lng += 2) points.push(locationVector(lat, lng, 1.001), locationVector(lat, lng + 2, 1.001));
-  for (let lng = -180; lng < 180; lng += 45) for (let lat = -90; lat < 90; lat += 2) points.push(locationVector(lat, lng, 1.001), locationVector(lat + 2, lng, 1.001));
-  return new THREE.BufferGeometry().setFromPoints(points);
-};
-
 /** Surface-facing intensity preserves thin borders without a bright, crowded far-side rim. */
 export const borderMaterial = (coastline = false) => new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
-  uniforms: { ink: { value: new THREE.Color(coastline ? "#4295a1" : "#83a3b0") }, alpha: { value: coastline ? .62 : .82 } },
+  uniforms: { ink: { value: new THREE.Color(coastline ? "#4295a1" : "#83a3b0") }, alpha: { value: coastline ? .86 : .44 } },
   vertexShader: "varying float facing; void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normalize(position));facing=max(dot(n,normalize(-p.xyz)),0.);gl_Position=projectionMatrix*p;}",
-  fragmentShader: "uniform vec3 ink; uniform float alpha; varying float facing; void main(){float visibility=smoothstep(.025,.38,facing);gl_FragColor=vec4(ink,alpha*visibility);\n#include <colorspace_fragment>\n}",
+  fragmentShader: "uniform vec3 ink; uniform float alpha; varying float facing; void main(){float visibility=smoothstep(.082,.45,facing);gl_FragColor=vec4(ink,alpha*visibility);\n#include <colorspace_fragment>\n}",
 });
 
 /** Greedy screen-space decluttering. The selected venue always has first priority. */
