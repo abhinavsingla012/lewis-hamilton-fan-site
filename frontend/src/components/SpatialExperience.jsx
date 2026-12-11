@@ -101,12 +101,9 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
 
   const { scrollYProgress } = useScroll({ target: runway, offset: ["start start", "end end"] });
   const approach = useMotionValue(0);
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.045, 0.125], [1, 1, 0]);
   const mapOpacity = useTransform(scrollYProgress, [0.1, 0.16], [0, 1]);
   const bridgeOpacity = useTransform(scrollYProgress, [0.02, 0.05, 0.16, 0.19], [0, 1, 1, 0]);
-  /* Hero silhouette + gates hand over to the bridge, which then glides from the hero footprint onto the 3D one. */
-  const groundOpacity = useTransform(scrollYProgress, [0.02, 0.05], [1, 0]);
   const bridgeT = useTransform(scrollYProgress, [0.05, 0.14], [0, 1]);
   const hubCopyOpacity = useTransform(scrollYProgress, [0.105, 0.14, 0.185, 0.21], [0, 1, 1, 0]);
 
@@ -516,7 +513,8 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
     };
 
     const onKeyDown = (event) => {
-      if (event.target?.closest?.("[data-spatial-interactive]")) return;
+      if (event.target?.closest?.("[data-spatial-interactive], .menu-panel")) return;
+      if (event.key === " " && event.target?.closest?.("button, a[href]")) return;
       if (isEditable(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
       const down = ["ArrowDown", "PageDown", " ", "Spacebar"].includes(event.key);
       const up = ["ArrowUp", "PageUp"].includes(event.key);
@@ -602,7 +600,9 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
         <a className="circuit-attribution" href="https://github.com/julesr0y/f1-circuits-svg" target="_blank" rel="noreferrer" data-testid="circuit-map-attribution-link">Circuit geometry: Jules Roy / CC BY 4.0 · adapted</a>
       </motion.div>
 
-      <motion.div className="circuit-hero-shell" style={{ scale: heroScale, opacity: heroOpacity, "--ground": groundOpacity }} inert={activeKey !== "top"}><HeroStage teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} /></motion.div>
+      <motion.div className="circuit-hero-shell" style={{ opacity: heroOpacity }} inert={activeKey !== "top"}>
+        <HeroStage teamTheme={teamTheme} setTeamTheme={setTeamTheme} revealed={revealed} active={activeKey === "top" && !menuOpen && !isTraveling} />
+      </motion.div>
 
       <motion.div className="circuit-ground-bridge" style={{ opacity: bridgeOpacity }} aria-hidden="true" data-testid="circuit-ground-bridge">
         <motion.div className="cgb-pos" style={{ "--t": bridgeT }}>

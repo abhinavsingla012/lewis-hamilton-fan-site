@@ -510,8 +510,7 @@
   display: none;
 }
 @media (min-width: 1024px) {
-  .nav-right .menu-button,
-  .menu-panel {
+  .site-nav[data-hero="false"] .menu-button[aria-expanded="false"] {
     display: none;
   }
   .lc-ticks {
@@ -619,5 +618,120 @@
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* The opening poster uses a single row above the photograph. */
+.site-nav[data-hero="true"] {
+  height: clamp(68px, 11svh, 110px);
+  padding: 0 5.5vw;
+  align-items: center;
+  background: linear-gradient(#040405c9, transparent);
+}
+.site-nav[data-hero="true"] .wordmark {
+  font-size: clamp(13px, 1.07vw, 19px);
+  font-weight: 800;
+}
+.site-nav[data-hero="true"] .wordmark strong {
+  font-size: 1.3em;
+}
+.site-nav[data-hero="true"] .nav-instrument-slot {
+  display: none;
+}
+.site-nav[data-hero="true"] .menu-button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: white;
+  backdrop-filter: none;
+  letter-spacing: .13em;
+  font: 700 11px "Space Mono", monospace;
+  flex-direction: row-reverse;
+}
+.site-nav[data-hero="true"] .team-theme-switcher {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  gap: clamp(16px, 2.6vw, 52px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.site-nav[data-hero="true"] .team-theme-switcher .team-theme-button {
+  position: relative;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #c2c1c2;
+  font: 700 clamp(11px, .87vw, 14px) Manrope, sans-serif;
+  letter-spacing: .02em;
+}
+.site-nav[data-hero="true"] .team-theme-button svg {
+  width: 19px;
+  height: 19px;
+  flex-basis: 19px;
+  color: currentColor;
+}
+.site-nav[data-hero="true"] .team-theme-switcher .team-theme-button:is([aria-pressed="true"], :hover) {
+  color: #fff;
+}
+.site-nav[data-hero="true"] .team-theme-button[aria-pressed="true"] svg {
+  color: var(--team-color);
+}
+.site-nav[data-hero="true"] .team-theme-button::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--team-color);
+  transform: scaleX(0);
+  transition: transform .24s ease;
+}
+.site-nav[data-hero="true"] .team-theme-button[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+@media (max-width: 700px) {
+  .site-nav[data-hero="true"] {
+    height: 62px;
+    padding: 0 4.5vw;
+  }
+  .site-nav[data-hero="true"] .wordmark {
+    font-size: clamp(9px, 2.5vw, 13px);
+  }
+  .site-nav[data-hero="true"] .team-theme-switcher {
+    left: 55%;
+    gap: 0;
+  }
+  .site-nav[data-hero="true"] .team-theme-button {
+    flex: none;
+    min-width: 42px;
+  }
+  .site-nav[data-hero="true"] .team-theme-button span {
+    display: none;
+  }
+  .site-nav[data-hero="true"] .team-theme-button::after {
+    inset: auto 9px 2px;
+  }
+  .site-nav[data-hero="true"] .menu-button {
+    width: 40px;
+  }
+}
+@media (max-height: 500px) {
+  .site-nav[data-hero="true"] {
+    height: 50px;
+  }
+}
+
+@media (min-width: 376px) and (max-width: 700px) {
+  .site-nav[data-hero="true"] .team-theme-button[aria-pressed="true"] span {
+    display: inline;
+    padding-right: 8px;
   }
 }
