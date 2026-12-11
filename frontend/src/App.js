@@ -22,7 +22,7 @@ const getInitialTeamTheme = () => {
   }
 };
 
-const HERO_IMAGES = ["/images/lewis-ferrari.webp", "/images/lewis-mercedes.webp", "/images/lewis-mclaren.webp"];
+const HERO_IMAGES = ["/images/hero-circuit.webp", "/images/lewis-ferrari.webp", "/images/lewis-mercedes.webp", "/images/lewis-mclaren.webp"];
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
