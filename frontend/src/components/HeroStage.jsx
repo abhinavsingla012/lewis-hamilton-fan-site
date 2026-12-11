@@ -130,7 +130,7 @@ export const HeroStage = ({ teamTheme = "ferrari", setTeamTheme, revealed = true
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [2.5, -2.5]);
   const ghostX = useTransform(smoothX, [-0.5, 0.5], [22, -22]);
   const shadowX = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
-  /* The pointer is the key light: rim, sheen and cast shadow all derive from this vector. */
+  /* Direct the backdrop and floor shadow from the same pointer vector. */
   const lightX = useTransform(smoothX, [-0.5, 0.5], [-1, 1]);
   const lightY = useTransform(smoothY, [-0.5, 0.5], [-1, 1]);
   const spotX = useTransform(smoothX, [-0.5, 0.5], [-9, 9]);
@@ -240,10 +240,7 @@ export const HeroStage = ({ teamTheme = "ferrari", setTeamTheme, revealed = true
           <div className="hw-body" data-testid="hero-figure-rig">
             <img src={layout.img} alt="" className="hw-lewis-layer hw-lewis-cast" aria-hidden="true" draggable="false" decoding="sync" />
             <img src={layout.img} alt="" className="hw-lewis-layer hw-lewis-reflection" aria-hidden="true" draggable="false" decoding="sync" />
-            <img src={layout.img} alt="" className="hw-lewis-layer hw-lewis-wrap" aria-hidden="true" draggable="false" decoding="sync" />
-            <img src={layout.img} alt="" className="hw-lewis-layer hw-lewis-rim" aria-hidden="true" draggable="false" decoding="sync" />
-            <HeroRelief era={teamTheme} src={layout.img} />
-            <span className="hw-lewis-sheen" style={{ "--figure": `url(${layout.img})` }} aria-hidden="true" />
+            <HeroRelief era={teamTheme} src={layout.img} lightX={lightX} lightY={lightY} />
           </div>
           <svg className="hw-leaders" aria-hidden="true">
             {layout.spots.map((spot) => <g key={spot.id} className={`hw-leader ${activeSpot === spot.id ? "is-active" : ""}`}>
