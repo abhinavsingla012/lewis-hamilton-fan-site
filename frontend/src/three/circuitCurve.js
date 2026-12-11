@@ -54,12 +54,13 @@ export const buildCircuit = () => {
   });
 
   const curve = new THREE.CatmullRomCurve3(points, true, "centripetal", 0.5);
+  curve.arcLengthDivisions = SAMPLES * 4;
   const radius = (Math.max(maxX - minX, maxY - minY) * scale) / 2;
   return { curve, radius };
 };
 
 /** Flat ribbon that follows the racing line — used for asphalt, kerbs, run-off and paint. */
-export const buildRibbon = (curve, { width, offset = 0, lift = 0, segments = 900, repeat = 1 }) => {
+export const buildRibbon = (curve, { width, offset = 0, lift = 0, segments = 1560, repeat = 1 }) => {
   const geometry = new THREE.BufferGeometry();
   const count = segments + 1;
   const positions = new Float32Array(count * 2 * 3);
@@ -106,7 +107,7 @@ export const buildRibbon = (curve, { width, offset = 0, lift = 0, segments = 900
 };
 
 /** Vertical strip used for the trackside barriers. */
-export const buildWall = (curve, { offset, height, segments = 700, repeat = 90 }) => {
+export const buildWall = (curve, { offset, height, bottom = -0.2, segments = 1560, repeat = 90 }) => {
   const geometry = new THREE.BufferGeometry();
   const count = segments + 1;
   const positions = new Float32Array(count * 2 * 3);
@@ -126,7 +127,7 @@ export const buildWall = (curve, { offset, height, segments = 700, repeat = 90 }
     const z = point.z + side.z * offset;
     const stride = index * 6;
     positions[stride] = x;
-    positions[stride + 1] = point.y - 0.2;
+    positions[stride + 1] = point.y + bottom;
     positions[stride + 2] = z;
     positions[stride + 3] = x;
     positions[stride + 4] = point.y + height;
@@ -157,7 +158,7 @@ const makeCanvas = (size = 256) => {
   return canvas;
 };
 
-export const asphaltTexture = () => {
+export const asphaltTexture = (rubber = false) => {
   const canvas = makeCanvas(256);
   const context = canvas.getContext("2d");
   context.fillStyle = "#6b6e78";
@@ -170,12 +171,22 @@ export const asphaltTexture = () => {
     image.data[index + 2] += noise;
   }
   context.putImageData(image, 0, 0);
+  if (rubber) {
+    for (const x of [102,154]) {
+      const wear = context.createLinearGradient(x-20,0,x+20,0);
+      wear.addColorStop(0,"transparent");
+      wear.addColorStop(.5,"rgba(10,12,18,.38)");
+      wear.addColorStop(1,"transparent");
+      context.fillStyle = wear;
+      context.fillRect(x-20,0,40,256);
+    }
+  }
   context.strokeStyle = "rgba(255,255,255,.05)";
   context.lineWidth = 1;
   for (let index = 0; index < 26; index += 1) {
     context.beginPath();
-    context.moveTo(Math.random() * 256, 0);
-    context.lineTo(Math.random() * 256, 256);
+    context.moveTo(10 * index, 0);
+    context.lineTo(10 * index, 256);
     context.stroke();
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -211,6 +222,28 @@ export const grassTexture = () => {
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(90, 90);
+  return texture;
+};
+
+export const fenceTexture = () => {
+  const canvas = makeCanvas(256);
+  const ctx = canvas.getContext("2d");
+  ctx.strokeStyle = "#8897a6";
+  ctx.globalAlpha = .42;
+  ctx.beginPath();
+  for (let x=-512; x<=768; x+=16) {
+    ctx.moveTo(x,0);
+    ctx.lineTo(x+128,256);
+    ctx.moveTo(x,0);
+    ctx.lineTo(x-128,256);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#657481";
+  ctx.fillRect(0,0,5,256);
+  ctx.fillRect(0,0,256,9);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
   return texture;
 };
 
