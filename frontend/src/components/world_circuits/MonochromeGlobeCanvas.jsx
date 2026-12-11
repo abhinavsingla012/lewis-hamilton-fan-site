@@ -182,6 +182,7 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
       pulse.scale.setScalar(1 + pulseProgress * 1.4);
       pulse.material.opacity = (1 - pulseProgress) * .45;
       flightArc.update(now,reduced.matches);
+      globe.material.uniforms.phase.value = reduced.matches ? 0 : now * .00016;
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(animate);
