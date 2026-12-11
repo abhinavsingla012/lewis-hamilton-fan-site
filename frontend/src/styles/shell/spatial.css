@@ -722,3 +722,55 @@
 .circuit-viewport[data-active="world-circuits"] .circuit-ground-bridge {
   display: none;
 }
+/* Silverstone outline during the transition into the map. */
+.hw-ground-track-halo {
+  stroke: rgba(0, 0, 0, 0.28);
+  stroke-width: 13;
+  filter: blur(7px);
+}
+.hw-ground-track-echo {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 2.2;
+  transform: translate(3px, -3px);
+}
+.hw-ground-track-line {
+  stroke: rgba(0, 0, 0, 0.4);
+  stroke-width: 2.6;
+}
+.cgb-pos {
+  position: absolute;
+  left: calc(var(--track-x, 49%) + (49% - var(--track-x, 49%)) * var(--t, 1));
+  top: 54%;
+  width: calc(var(--track-w, min(56vw, 870px)) + (min(56vw, 870px) - var(--track-w, min(56vw, 870px))) * var(--t, 1));
+  aspect-ratio: 326/511;
+  transform: translate(-50%, -50%);
+  perspective: 1150px;
+}
+.cgb-scale {
+  width: 100%;
+  height: 100%;
+}
+.cgb-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotateX(58deg) rotate(39.6deg) scale(1.06);
+  transform-origin: 50% 50%;
+}
+.cgb-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cgb-svg .hw-ground-track-line {
+  stroke: rgba(255, 255, 255, 0.5);
+}
+.cgb-svg .hw-ground-track-halo {
+  stroke: rgba(0, 0, 0, 0.4);
+}
+@media (max-width: 850px) {
+  .cgb-pos {
+    left: 49%;
+    width: 120vw;
+  }
+}
