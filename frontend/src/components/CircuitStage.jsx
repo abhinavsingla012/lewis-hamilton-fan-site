@@ -14,6 +14,7 @@ import {
   buildRibbon,
   buildWall,
   grassTexture,
+  fenceTexture,
   kerbTexture,
   startLineTexture,
 } from "../three/circuitCurve";
@@ -21,6 +22,7 @@ import { UP, clamp, easeInOut, glow, moveToward, quadBezier } from "../three/cir
 import { createOrbit, resetOrbit, stepOrbit } from "../three/circuitOrbit";
 import { CircuitEffects } from "./circuit/CircuitEffects";
 import { CarTrail, FloodFlicker, GateCascade, Motes } from "./circuit/CircuitLife";
+import { Grandstand } from "./circuit/Grandstand";
 import { RaceCar } from "./circuit/RaceCar";
 import { useOrbitGestures } from "./circuit/useOrbitGestures";
 
@@ -129,16 +131,16 @@ const Scenery = ({ curve, accent, lampRegistry }) => {
     const point = new THREE.Vector3();
     const tangent = new THREE.Vector3();
     const side = new THREE.Vector3();
-    [0.02, 0.53, 0.78].forEach((t, index) => {
+    [0.02, 0.5, 0.78].forEach((t, index) => {
       curve.getPointAt(t, point);
       curve.getTangentAt(t, tangent);
       side.crossVectors(tangent, UP).normalize();
-      const distance = RUNOFF_WIDTH / 2 + 108;
+      const distance = RUNOFF_WIDTH / 2 + 54;
       const sign = index % 2 ? 1 : -1;
       stands.push({
         key: `stand-${t}`,
         position: [point.x + side.x * distance * sign, point.y + 9, point.z + side.z * distance * sign],
-        rotation: [0, Math.atan2(tangent.x, tangent.z), 0],
+        rotation: [0, Math.atan2(-side.x * sign, -side.z * sign), 0],
       });
     });
     for (let index = 0; index < 8; index += 1) {
@@ -156,14 +158,9 @@ const Scenery = ({ curve, accent, lampRegistry }) => {
     return { stands, lights };
   }, [curve]);
 
-  const ledStrip = useMemo(() => glow(accent, 1.0), [accent]);
-
   return <group>
     {props.stands.map(({ key, position, rotation }) => <group key={key} position={position} rotation={rotation}>
-      <mesh><boxGeometry args={[118, 18, 32]} /><meshStandardMaterial color="#191b21" roughness={0.85} /></mesh>
-      <mesh position={[0, 11, 0]}><boxGeometry args={[122, 2.4, 36]} /><meshStandardMaterial color="#101218" roughness={0.9} /></mesh>
-      <mesh position={[0, 2.8, 16.4]}><boxGeometry args={[112, 8, 0.4]} /><meshBasicMaterial color={accent} transparent opacity={0.12} toneMapped={false} /></mesh>
-      <mesh position={[0, 12.4, 18.2]}><boxGeometry args={[116, 0.35, 0.2]} /><meshBasicMaterial color={ledStrip} toneMapped={false} /></mesh>
+      <Grandstand accent={accent} />
     </group>)}
     {props.lights.map(({ key, position }, index) => <FloodLight key={key} position={position} index={index} registry={lampRegistry} withLight={index % 2 === 0} />)}
   </group>;
@@ -237,10 +234,10 @@ const Rig = ({ curve, radius, travelRef, labelRefs, carRef, racingMaterial, orbi
     scratch.side.crossVectors(scratch.tangent, UP).normalize();
     const bank = clamp(scratch.delta.copy(scratch.ahead).sub(scratch.tangent).dot(scratch.side) * 9, -0.24, 0.24);
 
-    const lag = 15.5 + speedNorm * 6;
+    const lag = 13.5 + speedNorm * 3.5 + (size.width < size.height ? 3 : 0);
     const dip = clamp(-s.accel * 5, -1.2, 1.0);
     scratch.chasePos.copy(scratch.point).addScaledVector(scratch.tangent, -lag).addScaledVector(UP, 6 + dip).addScaledVector(scratch.side, bank * 4.5);
-    scratch.chaseLook.copy(scratch.point).addScaledVector(scratch.tangent, 22).addScaledVector(UP, 1.2);
+    scratch.chaseLook.copy(scratch.point).addScaledVector(scratch.tangent, 12).addScaledVector(UP, 1.2);
 
     const framing = stepOrbit(orbit, delta, time, base.el, !life.reduced);
     const portrait = Math.max(1, Math.pow(size.height / Math.max(1, size.width), 0.75));
@@ -273,7 +270,7 @@ const Rig = ({ curve, radius, travelRef, labelRefs, carRef, racingMaterial, orbi
       car.position.copy(scratch.point).addScaledVector(UP, 0.05);
       scratch.carLook.copy(scratch.point).addScaledVector(scratch.tangent, 6);
       car.lookAt(scratch.carLook);
-      car.rotateZ(-bank * 0.55);
+      car.rotateZ(-bank * 0.09);
     }
 
     if (Math.abs(s.speed) > 0.002) s.dir = Math.sign(s.speed);
@@ -298,7 +295,7 @@ const Rig = ({ curve, radius, travelRef, labelRefs, carRef, racingMaterial, orbi
 
     life.follow = follow;
     life.speed = speedNorm;
-    life.velocity = Math.abs(s.speed) * curveLength;
+    life.velocity = s.speed * curveLength;
     life.bank = bank;
     life.near = s.near;
     life.gateIndex = gateIndex;
@@ -333,18 +330,21 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
       radius,
       road: buildRibbon(curve, { width: ROAD_WIDTH, repeat: 210 }),
       runoff: buildRibbon(curve, { width: RUNOFF_WIDTH, lift: -0.14, repeat: 70 }),
-      kerbLeft: buildRibbon(curve, { width: KERB_WIDTH, offset: -(ROAD_WIDTH / 2 + KERB_WIDTH / 2 - 0.06), lift: 0.02, repeat: 420 }),
-      kerbRight: buildRibbon(curve, { width: KERB_WIDTH, offset: ROAD_WIDTH / 2 + KERB_WIDTH / 2 - 0.06, lift: 0.02, repeat: 420 }),
+      kerbLeft: buildRibbon(curve, { width: KERB_WIDTH, offset: -(ROAD_WIDTH / 2 + KERB_WIDTH / 2 - 0.06), lift: 0.075, repeat: 180 }),
+      kerbRight: buildRibbon(curve, { width: KERB_WIDTH, offset: ROAD_WIDTH / 2 + KERB_WIDTH / 2 - 0.06, lift: 0.075, repeat: 180 }),
       paintLeft: buildRibbon(curve, { width: 0.7, offset: -(ROAD_WIDTH / 2 - 0.9), lift: 0.05, repeat: 1 }),
       paintRight: buildRibbon(curve, { width: 0.7, offset: ROAD_WIDTH / 2 - 0.9, lift: 0.05, repeat: 1 }),
       racing: buildRibbon(curve, { width: 3.4, lift: 0.16, repeat: 1 }),
+      fenceLeft: buildWall(curve, { offset: -(RUNOFF_WIDTH / 2 + 4), bottom: 3.4, height: 7.8, repeat: 360 }),
+      fenceRight: buildWall(curve, { offset: RUNOFF_WIDTH / 2 + 4, bottom: 3.4, height: 7.8, repeat: 360 }),
       barrierLeft: buildWall(curve, { offset: -(RUNOFF_WIDTH / 2 + 4), height: 3.4 }),
       barrierRight: buildWall(curve, { offset: RUNOFF_WIDTH / 2 + 4, height: 3.4 }),
     };
   }, []);
 
   const textures = useMemo(() => ({
-    asphalt: asphaltTexture(),
+    fence: fenceTexture(),
+    asphalt: asphaltTexture(true),
     runoff: asphaltTexture(),
     kerb: kerbTexture(),
     grass: grassTexture(),
@@ -441,6 +441,9 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
     <mesh geometry={world.paintLeft}><meshStandardMaterial color="#e8eaee" roughness={0.5} /></mesh>
     <mesh geometry={world.paintRight}><meshStandardMaterial color="#e8eaee" roughness={0.5} /></mesh>
     <mesh geometry={world.racing} material={racingMaterial} />
+    {[world.fenceLeft,world.fenceRight].map(geometry => <mesh key={geometry.uuid} geometry={geometry}>
+      <meshStandardMaterial map={textures.fence} transparent depthWrite={false} side={THREE.DoubleSide} forceSinglePass />
+    </mesh>)}
     <mesh geometry={world.barrierLeft}><meshStandardMaterial map={textures.barrier} side={THREE.DoubleSide} roughness={0.7} /></mesh>
     <mesh geometry={world.barrierRight}><meshStandardMaterial map={textures.barrier} side={THREE.DoubleSide} roughness={0.7} /></mesh>
 
