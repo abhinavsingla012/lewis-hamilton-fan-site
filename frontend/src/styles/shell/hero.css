@@ -17,6 +17,8 @@
   }
 }
 .hero-white {
+  --studio: 34, 2, 7;
+  --foil: 255, 87, 44;
   position: relative;
   height: 100svh;
   min-height: 760px;
@@ -28,18 +30,42 @@
   transition: background 0.7s;
 }
 [data-team-theme="mercedes"] .hero-white {
+  --studio: 2, 20, 26;
+  --foil: 60, 252, 217;
   background: linear-gradient(180deg, #00bfae 0%, #008a7e 100%);
 }
 [data-team-theme="mclaren"] .hero-white {
+  --studio: 27, 11, 6;
+  --foil: 255, 159, 53;
   background: linear-gradient(180deg, #ff7c1e 0%, #e05a00 100%);
 }
 .hw-tint {
   position: absolute;
   inset: 0;
   z-index: 0;
+  pointer-events: none;
+  /* Keep the title on saturated paint. Give the figure its own dark studio bay. */
   background:
-    radial-gradient(ellipse 50% 56% at var(--figure-x, 50%) 48%, rgba(255, 255, 255, 0.14), transparent 72%),
-    radial-gradient(ellipse 130% 95% at 50% 45%, transparent 46%, rgba(0, 0, 0, 0.28) 100%);
+    radial-gradient(ellipse 26% 53% at calc(var(--figure-x, 50%) + var(--lx) * 2%) calc(46% + var(--ly) * 3%),
+      rgba(var(--foil), .58), rgba(var(--accent-rgb), .34) 44%, transparent 78%),
+    linear-gradient(111deg, transparent 41%, rgba(var(--studio), .15) 51%,
+      rgba(var(--studio), .74) 65%, rgba(var(--studio), .88) 96%),
+    radial-gradient(ellipse 130% 95% at 50% 45%, transparent 46%, rgba(0, 0, 0, .26));
+}
+.hw-tint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(111deg, transparent 60%, rgba(var(--foil), .25) 68%,
+    transparent 68.15% 69%, rgba(var(--foil), .34) 69.08%, transparent 69.2% 73%,
+    rgba(var(--studio), .34) 73.1% 79%, rgba(var(--foil), .17) 79.1%, transparent 84%);
+  mask-image: linear-gradient(#000, #000 38%, transparent 80%);
+}
+@media (max-width: 850px) {
+  .hw-tint {
+    background: radial-gradient(ellipse 70% 40% at 50% 52%, rgba(var(--studio), .75), transparent);
+  }
+  .hw-tint::before { display: none; }
 }
 .hw-grain {
   position: absolute;
@@ -334,36 +360,26 @@
 }
 .hw-floor-fx {
   position: absolute;
-  z-index: 0;
   left: var(--figure-x, 50%);
   bottom: 9vh;
-  width: min(72vw, 980px);
-  height: 20vh;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      104deg,
-      transparent 0 26px,
-      rgba(0, 0, 0, 0.16) 26px 30px,
-      transparent 30px 44px,
-      rgba(0, 0, 0, 0.09) 44px 47px
-    ),
-    repeating-linear-gradient(76deg, transparent 0 34px, rgba(0, 0, 0, 0.1) 34px 37px);
-  opacity: 0.34;
-  filter: blur(1.5px);
-  mask-image: radial-gradient(ellipse 60% 85% at 50% 78%, #000 20%, transparent 74%);
-  animation: hwHaze 7s ease-in-out infinite alternate;
+  width: min(42vw, calc(var(--fig-h) * .83));
+  height: calc(var(--fig-h) * .096);
+  transform: translate(-50%, 44%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, rgba(var(--studio), .96) 0 40%,
+    rgba(var(--studio), .63) 78%, rgba(var(--accent-rgb), .25) 92%, transparent 100%);
+  box-shadow: 0 1px rgba(var(--foil), .7), 0 10px 38px rgba(var(--studio), .55);
 }
-@keyframes hwHaze {
-  0% {
-    opacity: 0.26;
-    filter: blur(1.2px);
-  }
-  100% {
-    opacity: 0.4;
-    filter: blur(2.4px);
-  }
+.hw-floor-fx::after {
+  content: "";
+  position: absolute;
+  inset: -14% -6%;
+  border-radius: inherit;
+  border: 1px solid rgba(var(--foil), .4);
+  mask-image: linear-gradient(105deg, transparent, #000 22%, transparent 50%, #000 85%, transparent);
+}
+@media (max-width: 850px) {
+  .hw-floor-fx { bottom: 24vh; width: min(85vw, calc(var(--fig-h) * .84)); }
 }
 .hw-spot-glow {
   position: absolute;
@@ -458,7 +474,7 @@
   align-items: center;
   gap: 14px;
   transform: translateY(-50%);
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(255, 255, 255, 0.68);
   font: 700 10px "Space Mono";
   letter-spacing: 0.3em;
   writing-mode: vertical-rl;
@@ -466,7 +482,7 @@
 .hw-side-meta i {
   width: 1px;
   height: 52px;
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(var(--foil), .5);
 }
 .hw-side-meta span:first-child {
   color: rgba(255, 255, 255, 0.9);
@@ -1102,8 +1118,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 22px 30px rgba(0, 0, 0, 0.34)) contrast(1.05)
-    saturate(1.06);
+  filter: drop-shadow(12px 16px 15px rgba(var(--studio), .4));
 }
 .hw-lewis-cast {
   z-index: 0;
@@ -1123,47 +1138,6 @@
   -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 22%, transparent 46%);
   mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 22%, transparent 46%);
 }
-.hw-lewis-wrap {
-  z-index: 1;
-  transform: translateZ(-4px) scale(1.035);
-  filter: blur(14px) saturate(1.6) brightness(1.15);
-  opacity: 0.42;
-}
-.hw-lewis-rim {
-  z-index: 2;
-  transform: translate(calc(var(--lx) * 5px), calc(var(--ly) * 4px)) translateZ(-2px);
-  filter: brightness(0) invert(1) sepia(0.25) blur(1.2px);
-  opacity: 0.5;
-}
-.hw-lewis-sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-  -webkit-mask-image: var(--figure);
-  mask-image: var(--figure);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  background:
-    radial-gradient(
-      ellipse 58% 52% at calc(50% + var(--lx) * 42%) calc(34% + var(--ly) * 28%),
-      rgba(255, 255, 255, 0.55),
-      transparent 62%
-    ),
-    linear-gradient(to top, rgba(var(--accent-rgb), 0.55) 0%, rgba(var(--accent-rgb), 0.16) 30%, transparent 56%),
-    linear-gradient(
-      calc(90deg + var(--lx) * 55deg),
-      rgba(0, 0, 0, 0.34),
-      transparent 44%,
-      transparent 56%,
-      rgba(0, 0, 0, 0.3)
-    );
-}
 .hw-spot {
   will-change: transform;
 }
@@ -1171,7 +1145,7 @@
   width: 120px;
   height: 120px;
   margin: -60px 0 0 -60px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.07) 40%, transparent 64%);
+  background: radial-gradient(circle, rgba(var(--foil), .34) 0%, rgba(var(--foil), .10) 40%, transparent 64%);
   transform: scale(0.9);
 }
 .hw-spot.is-active .hw-spot-glow {
@@ -1230,10 +1204,7 @@
   .hw-body {
     animation: none;
   }
-  .hw-lewis-wrap,
-  .hw-lewis-sheen {
-    display: none;
-  }
+
   .hw-lewis-cast {
     opacity: 0.22;
     filter: brightness(0) blur(7px);
@@ -1242,7 +1213,7 @@
     opacity: 0.16;
   }
   .hw-body .hw-lewis {
-    filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.34)) contrast(1.05) saturate(1.05);
+    filter: drop-shadow(6px 12px 10px rgba(var(--studio), .45));
   }
 }
 @media (prefers-reduced-motion: reduce) {
