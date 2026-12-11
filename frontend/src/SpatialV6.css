@@ -16,7 +16,6 @@
 }
 
 .circuit-viewport[data-active="legacy"] .legacy-section,
-.circuit-viewport[data-active="timeline"] .timeline-section,
 .circuit-viewport[data-active="cars"] .cars-section,
 .circuit-viewport[data-active="gallery"] .gallery-section,
 .circuit-viewport[data-active="records"] .records-section,

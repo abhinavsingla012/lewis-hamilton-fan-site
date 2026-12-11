@@ -26,13 +26,6 @@
 }
 
 /* ---------- hero guard ---------- */
-.hero-v3-title {
-  max-width: 94vw;
-  font-size: clamp(70px, 10.4vw, 190px);
-}
-.hero-v3-marquee {
-  overflow: hidden;
-}
 
 /* ---------- CH.07 TRACKS ---------- */
 .circuit-chapters > :where(.chapter-slot) > .tracks-world {

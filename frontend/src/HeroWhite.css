@@ -368,18 +368,6 @@
     filter: blur(2.4px);
   }
 }
-.hw-wash {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 70% 80% at 50% 45%,
-    rgba(255, 255, 255, 0.5),
-    rgba(255, 255, 255, 0.12) 55%,
-    transparent 80%
-  );
-}
 
 /* Spotlight mode: hovering a point dims everything else and glows the body part */
 .hw-spot-glow {

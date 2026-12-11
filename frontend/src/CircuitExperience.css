@@ -71,176 +71,17 @@
   z-index: 50;
   background: radial-gradient(circle at 50% 46%, rgba(239, 255, 0, 0.055), transparent 36%), rgba(5, 5, 6, 0.92);
 }
-.silverstone-map {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.circuit-grid {
-  fill: url(#circuit-grid);
-  opacity: 0.34;
-}
-.circuit-grid path,
 #circuit-grid path {
   fill: none;
   stroke: rgba(255, 255, 255, 0.035);
   stroke-width: 0.6;
-}
-.silverstone-orientation {
-  transform: rotate(-90deg);
-  transform-origin: center;
-  transform-box: view-box;
-}
-.silverstone-camera-group {
-  transform-origin: 0 0;
-  will-change: transform;
-}
-.silverstone-track-shadow,
-.silverstone-track,
-.silverstone-racing-line {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.silverstone-track-shadow {
-  stroke: rgba(0, 0, 0, 0.85);
-  stroke-width: 31;
-  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.7));
-}
-.silverstone-track {
-  stroke: rgba(224, 228, 229, 0.25);
-  stroke-width: 18;
-}
-.silverstone-racing-line {
-  stroke: #efff00;
-  stroke-width: 3.8;
-  filter: drop-shadow(0 0 8px rgba(239, 255, 0, 0.78));
 }
 .chapter-marker {
   cursor: pointer;
   outline: none;
   transition: opacity 0.25s;
 }
-.marker-hit {
-  fill: rgba(255, 255, 255, 0.001);
-  stroke: none;
-  pointer-events: all;
-  outline: none;
-}
-.marker-label line {
-  stroke: rgba(239, 255, 0, 0.72);
-  stroke-width: 0.8;
-}
-.marker-label,
-.marker-foreign-object,
-.marker-card {
-  pointer-events: none;
-}
-.marker-foreign-object {
-  overflow: visible;
-}
-.marker-card {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 20px 1fr;
-  align-items: center;
-  width: 116px;
-  height: 36px;
-  padding: 5px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 2px;
-  background: rgba(7, 7, 8, 0.94);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
-  color: #f3f2ed;
-  font-family: "Space Mono";
-  line-height: 1;
-  text-align: left;
-  transition:
-    background-color 0.22s,
-    border-color 0.22s,
-    color 0.22s,
-    transform 0.22s;
-}
-.marker-card > b {
-  color: #efff00;
-  font-size: 10px;
-}
-.marker-card > span {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-.marker-card strong {
-  overflow: hidden;
-  color: inherit;
-  font-size: 10px;
-  letter-spacing: 0.035em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.marker-card small {
-  overflow: hidden;
-  color: #8b8b8d;
-  font-size: 10px;
-  letter-spacing: 0.01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.marker-pulse {
-  fill: rgba(239, 255, 0, 0.12);
-  stroke: #efff00;
-  stroke-width: 0.8;
-  transform-origin: center;
-  animation: circuitPulse 1.8s ease-in-out infinite;
-  filter: url(#circuit-glow);
-  pointer-events: none;
-}
-.marker-core {
-  fill: #efff00;
-  filter: drop-shadow(0 0 5px #efff00);
-  pointer-events: none;
-}
-.marker-hit:hover ~ .marker-pulse,
-.marker-hit:focus ~ .marker-pulse {
-  fill: #efff00;
-  transform: scale(1.4);
-}
-.marker-cluster:has(.marker-hit:hover) .marker-card,
-.marker-cluster:has(.marker-hit:focus) .marker-card {
-  border-color: #efff00;
-  background: #efff00;
-  color: #090909;
-  transform: translateY(-1px);
-}
-.marker-cluster:has(.marker-hit:hover) .marker-card > b,
-.marker-cluster:has(.marker-hit:focus) .marker-card > b,
-.marker-cluster:has(.marker-hit:hover) .marker-card small,
-.marker-cluster:has(.marker-hit:focus) .marker-card small {
-  color: #090909;
-}
-.chapter-marker.is-active .marker-core {
-  fill: #fff;
-}
 .circuit-viewport:not([data-active="circuit"]) .chapter-marker {
-  pointer-events: none;
-}
-.circuit-viewport:not([data-active="circuit"]) .marker-foreign-object,
-.circuit-viewport:not([data-active="circuit"]) .marker-label line {
-  opacity: 0;
-}
-.circuit-racer-halo {
-  fill: rgba(255, 255, 255, 0.08);
-  stroke: #fff;
-  stroke-width: 1;
-  filter: url(#circuit-glow);
-  animation: circuitPulse 1.3s ease-in-out infinite;
-  pointer-events: none;
-}
-.circuit-racer {
-  fill: #fff;
-  filter: drop-shadow(0 0 7px #fff);
   pointer-events: none;
 }
 .circuit-hub-copy {
@@ -310,7 +151,6 @@
   box-shadow: 0 45px 130px rgba(0, 0, 0, 0.7);
 }
 .circuit-viewport[data-active="legacy"] .legacy-section,
-.circuit-viewport[data-active="timeline"] .timeline-section,
 .circuit-viewport[data-active="cars"] .cars-section,
 .circuit-viewport[data-active="gallery"] .gallery-section,
 .circuit-viewport[data-active="records"] .records-section,
@@ -333,7 +173,6 @@
   animation-play-state: paused !important;
 }
 .circuit-viewport[data-active="legacy"] .legacy-section *,
-.circuit-viewport[data-active="timeline"] .timeline-section *,
 .circuit-viewport[data-active="cars"] .cars-section *,
 .circuit-viewport[data-active="gallery"] .gallery-section *,
 .circuit-viewport[data-active="records"] .records-section *,
@@ -351,36 +190,6 @@
 .circuit-chapters .legacy-section .section-head {
   margin-bottom: 4vh;
 }
-.circuit-chapters .legacy-image-card {
-  max-height: 64vh;
-}
-.circuit-chapters .big-stats {
-  margin-top: 3vh;
-}
-.circuit-chapters > :where(.chapter-slot) > .timeline-section {
-  padding: 0 !important;
-}
-.circuit-chapters .timeline-intro {
-  position: absolute;
-  z-index: 8;
-  left: 2vw;
-  top: 2vh;
-  padding: 0;
-  pointer-events: none;
-}
-.circuit-chapters .timeline-intro .eyebrow {
-  display: none;
-}
-.circuit-chapters .timeline-intro h2 {
-  font-size: clamp(25px, 3vw, 50px);
-}
-.circuit-chapters .timeline-runway {
-  height: 100vh !important;
-  margin: 0 !important;
-}
-.circuit-chapters .timeline-stage {
-  height: 100vh;
-}
 .circuit-chapters > :where(.chapter-slot) > .cars-section {
   padding: 4vh 3vw;
 }
@@ -397,20 +206,8 @@
 .circuit-chapters .car-stage {
   min-height: 78vh;
 }
-.circuit-chapters .era-strip {
-  height: 13vh;
-}
 .circuit-chapters > :where(.chapter-slot) > .gallery-section {
   padding: 5vh 0;
-}
-.circuit-chapters .gallery-heading {
-  padding-bottom: 3vh;
-}
-.circuit-chapters .gallery-heading h2 {
-  font-size: 7vw;
-}
-.circuit-chapters .gallery-card {
-  height: 65vh;
 }
 .circuit-chapters > :where(.chapter-slot) > .milestones-section {
   padding: 6vh 4vw;
@@ -528,22 +325,12 @@
   .circuit-runway {
     height: 1450vh;
   }
-  .circuit-hero-shell .hero-v3-cta {
-    display: flex;
-    left: 18px;
-    bottom: 27%;
-    transform: scale(0.84);
-    transform-origin: left bottom;
-  }
   .circuit-hub-copy {
     left: 18px;
     top: 12vh;
   }
   .circuit-hub-copy h2 {
     font-size: 12vw;
-  }
-  .silverstone-map {
-    transform: scale(1.28);
   }
   .chapter-marker text {
     font-size: 10px;
@@ -574,45 +361,14 @@
   .circuit-chapters > :where(.chapter-slot) > .legacy-section {
     padding: 7vh 20px;
   }
-  .circuit-chapters .legacy-layout {
-    grid-template-columns: 42% 1fr;
-    gap: 20px;
-  }
-  .circuit-chapters .legacy-copy .statement {
-    font-size: 15px;
-  }
-  .circuit-chapters .big-stats {
-    grid-template-columns: 1fr 1fr;
-  }
-  .circuit-chapters .big-stat strong {
-    font-size: 30px;
-  }
-  .circuit-chapters .timeline-stage {
-    grid-template-rows: 49% 51%;
-  }
-  .circuit-chapters .timeline-intro {
-    top: 1vh;
-  }
-  .circuit-chapters .timeline-intro h2 {
-    font-size: 20px;
-  }
   .circuit-chapters > :where(.chapter-slot) > .cars-section {
     padding: 5vh 14px;
   }
   .circuit-chapters .car-stage {
     min-height: 75vh;
   }
-  .circuit-chapters .era-strip {
-    height: 15vh;
-  }
   .circuit-chapters > :where(.chapter-slot) > .gallery-section {
     padding: 7vh 0;
-  }
-  .circuit-chapters .gallery-heading {
-    padding: 0 18px 3vh;
-  }
-  .circuit-chapters .gallery-card {
-    height: 63vh;
   }
   .circuit-chapters > :where(.chapter-slot) > .milestones-section {
     padding: 7vh 20px;
@@ -638,12 +394,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .silverstone-camera-group {
-    transform: none !important;
-  }
-  .chapter-marker,
-  .marker-pulse,
-  .circuit-racer-halo {
+  .chapter-marker {
     animation: none !important;
   }
   .circuit-chapters > :where(.chapter-slot) > :is(section, footer) {
@@ -664,17 +415,9 @@
   font-size: clamp(30px, 3.2vw, 56px);
   letter-spacing: -0.05em;
 }
-.circuit-viewport[data-active="circuit"] .silverstone-map {
-  transform: translateX(4.5vw) scale(0.91);
-  transform-origin: center;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
 @media (max-width: 850px) {
   .circuit-hub-copy h2 {
     font-size: 9vw;
-  }
-  .circuit-viewport[data-active="circuit"] .silverstone-map {
-    transform: translateX(2vw) scale(1.1);
   }
 }
 .circuit-hud,
@@ -688,13 +431,9 @@
   opacity: 0;
   visibility: hidden;
 }
-.circuit-viewport[data-traveling="true"] .chapter-marker,
-.circuit-viewport[data-traveling="true"] .marker-label {
+.circuit-viewport[data-traveling="true"] .chapter-marker {
   opacity: 0;
   pointer-events: none;
-}
-.circuit-viewport[data-overview="true"] .silverstone-map {
-  transition: none !important;
 }
 .circuit-runway {
   height: calc(100svh + 12000px);
