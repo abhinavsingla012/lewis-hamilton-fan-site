@@ -1,0 +1,63 @@
+.theme-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  overflow: hidden;
+  pointer-events: none;
+}
+.theme-wipe:before,
+.theme-wipe:after {
+  content: "";
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  will-change: transform;
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1);
+  animation-fill-mode: forwards;
+}
+.theme-wipe:before {
+  width: 22vw;
+  opacity: 0.14;
+}
+.theme-wipe:after {
+  width: 1px;
+  opacity: 0.5;
+  background: var(--wipe);
+  box-shadow: 0 0 8px 0 var(--wipe);
+}
+.theme-wipe[data-dir="right"]:before {
+  background: linear-gradient(90deg, var(--wipe), transparent 85%);
+  transform: translateX(120vw) skewX(-10deg);
+  animation-name: themeWipeToLeft;
+}
+.theme-wipe[data-dir="right"]:after {
+  transform: translateX(120vw) skewX(-10deg);
+  animation-name: themeWipeToLeft;
+}
+@keyframes themeWipeToLeft {
+  to {
+    transform: translateX(-45vw) skewX(-10deg);
+  }
+}
+.theme-wipe[data-dir="left"]:before {
+  background: linear-gradient(-90deg, var(--wipe), transparent 85%);
+  transform: translateX(-45vw) skewX(10deg);
+  animation-name: themeWipeToRight;
+}
+.theme-wipe[data-dir="left"]:after {
+  left: calc(22vw - 1px);
+  transform: translateX(-45vw) skewX(10deg);
+  animation-name: themeWipeToRight;
+}
+@keyframes themeWipeToRight {
+  to {
+    transform: translateX(120vw) skewX(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-wipe {
+    display: none;
+  }
+}

@@ -7,7 +7,6 @@ import { FlagSliderBar } from "./world_circuits/FlagSliderBar";
 import { CircuitPointerCard } from "./world_circuits/CircuitPointerCard";
 const MonochromeGlobeCanvas = lazy(() => import("./world_circuits/MonochromeGlobeCanvas").then((m) => ({ default: m.MonochromeGlobeCanvas })));
 import { loadAtlasImage } from "./world_circuits/loadAtlasImage";
-import "../WorldCircuits.css";
 
 let cachedData = null;
 const initialSelection = () => { try { return sessionStorage.getItem("hamilton-circuit") || "silverstone"; } catch { return "silverstone"; } };

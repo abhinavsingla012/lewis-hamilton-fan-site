@@ -1,0 +1,250 @@
+.quote-controls button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #666;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.quote-controls button:hover {
+  border-color: var(--acid);
+  background: var(--acid);
+  color: #000;
+}
+.quote-section {
+  position: relative;
+  min-height: 92vh;
+  background: #7335fb;
+  padding: 13vh 8vw;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.quote-number {
+  position: absolute;
+  right: -3vw;
+  top: -9vh;
+  font: 900 45vw/0.9 Unbounded;
+  color: rgba(255, 255, 255, 0.08);
+  letter-spacing: -0.15em;
+}
+.quote-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1250px;
+}
+.quote-inner blockquote {
+  font: 700 clamp(42px, 6vw, 100px) / 1.08 Unbounded;
+  letter-spacing: -0.07em;
+  margin: 45px 0;
+}
+.quote-credit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.quote-credit > div:first-child {
+  display: flex;
+  flex-direction: column;
+}
+.quote-credit strong {
+  font: 700 16px "Space Mono";
+}
+.quote-credit span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.quote-controls {
+  display: flex;
+  gap: 10px;
+}
+@media (max-width: 850px) {
+  .quote-section {
+    padding: 100px 20px;
+  }
+  .quote-credit {
+    align-items: flex-end;
+  }
+}
+.circuit-viewport[data-active="quotes"] .quote-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0);
+  content-visibility: visible;
+  transition-delay: 0s;
+}
+.circuit-viewport[data-active="quotes"] .quote-section * {
+  animation-play-state: running !important;
+}
+.circuit-viewport[data-active="quotes"] .quote-section {
+  z-index: 30;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  content-visibility: visible;
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+.circuit-chapters > :where(.chapter-slot) > .quotes-world {
+  display: grid;
+  grid-template-columns: minmax(260px, 26%) 1fr;
+  align-items: center;
+  gap: 4vw;
+  padding: var(--chapter-top) var(--chapter-x) 8vh;
+}
+.quotes-world .quotes-aside {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+.quotes-world .quotes-kicker {
+  color: rgba(255, 255, 255, 0.6);
+  font: 700 10px/1 "Space Mono";
+  letter-spacing: 0.26em;
+}
+.quotes-world .quotes-heading {
+  color: #fff;
+  font: 900 clamp(16px, 1.35vw, 24px) / 1.18 Unbounded;
+  letter-spacing: -0.03em;
+}
+.quotes-world .quotes-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+.quotes-world .quotes-list button {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 11px 12px 11px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    padding-left 0.25s,
+    background-color 0.25s;
+}
+.quotes-world .quotes-list button span {
+  color: rgba(255, 255, 255, 0.5);
+  font: 700 10px/1.5 "Space Mono";
+}
+.quotes-world .quotes-list button strong {
+  color: rgba(255, 255, 255, 0.82);
+  font: 700 12.5px/1.2 Manrope;
+}
+.quotes-world .quotes-list button small {
+  grid-column: 2;
+  color: rgba(255, 255, 255, 0.48);
+  font: 400 10px/1.3 "Space Mono";
+  letter-spacing: 0.06em;
+}
+.quotes-world .quotes-list button:hover {
+  padding-left: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.quotes-world .quotes-list button.is-active {
+  padding-left: 10px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.quotes-world .quotes-list button.is-active strong {
+  color: #fff;
+}
+.quotes-world .quotes-counter {
+  color: rgba(255, 255, 255, 0.55);
+  font: 700 10px/1 "Space Mono";
+  letter-spacing: 0.2em;
+}
+.circuit-chapters > :where(.chapter-slot) > .quotes-world .quote-inner {
+  max-width: 100%;
+}
+.circuit-chapters > :where(.chapter-slot) > .quotes-world blockquote {
+  font-size: clamp(28px, 3.5vw, 66px);
+  line-height: 1.03;
+}
+.circuit-chapters > :where(.chapter-slot) > .quotes-world .quote-credit {
+  margin-top: 5vh;
+}
+@media (max-width: 1100px) {
+  .circuit-chapters > :where(.chapter-slot) > :is(.tracks-world, .milestones-section, .quotes-world) {
+    grid-template-columns: 1fr;
+    gap: 3vh;
+  }
+  .quotes-world .quotes-list {
+    display: none;
+  }
+  .circuit-chapters > :where(.chapter-slot) > .quotes-world blockquote {
+    font-size: clamp(24px, 6vw, 40px);
+  }
+}
+.circuit-chapters > :where(.chapter-slot) > .quotes-world {
+  grid-template-columns: minmax(230px, 22%) 1fr minmax(200px, 19%);
+  align-items: center;
+}
+.quotes-world .quotes-media {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.quotes-world .quotes-media img {
+  width: 100%;
+  height: min(48vh, 420px);
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  filter: saturate(0.85) contrast(1.06);
+}
+.quotes-world .quotes-media figcaption {
+  display: grid;
+  gap: 5px;
+}
+.quotes-world .quotes-media span {
+  color: rgba(255, 255, 255, 0.58);
+  font: 700 10px/1 "Space Mono";
+  letter-spacing: 0.2em;
+}
+.quotes-world .quotes-media strong {
+  color: #fff;
+  font: 700 11.5px/1.4 Manrope;
+  letter-spacing: 0.02em;
+}
+.circuit-chapters > :where(.chapter-slot) > .quotes-world blockquote {
+  font-size: clamp(26px, 3.1vw, 58px);
+}
+@media (max-width: 1100px) {
+  .circuit-chapters > :where(.chapter-slot) > .quotes-world {
+    grid-template-columns: 1fr;
+  }
+  .quotes-world .quotes-media {
+    display: none;
+  }
+}
+.quotes-world .quotes-media figcaption a {
+  color: rgba(255, 255, 255, 0.62);
+  font: 400 10px/1.3 "Space Mono";
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+.quotes-world .quotes-media figcaption a:hover {
+  color: #fff;
+  text-decoration: underline;
+}

@@ -2,7 +2,6 @@ import { ArrowUpRight, Crosshair, MapPin, Trophy, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { WORLD_CIRCUIT_TEAMS } from "./worldCircuitThemes";
 import { CAREER } from "../../data/career";
-import "../../WorldCircuitCard.css";
 
 export const CircuitPointerCard = ({ circuit: c, teamTheme, onClose, onLocate, cardRef }) => {
   const team = WORLD_CIRCUIT_TEAMS[teamTheme];
