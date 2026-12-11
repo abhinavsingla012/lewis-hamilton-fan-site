@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { borderGeometry, borderMaterial, gridGeometry, locationVector, spaceCircuitPins } from "./globeGeometry";
+import { borderGeometry, borderMaterial, locationVector, spaceCircuitPins } from "./globeGeometry";
 import { createAtlasSurface } from "./atlasSurface";
 import { createCircuitFlightArc } from "./circuitFlightArc";
 import { WORLD_CIRCUIT_TEAMS } from "./worldCircuitThemes";
@@ -26,7 +26,8 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
     element.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, .1, 50);
-    const defaultDistance = 2.86;
+    // Leave enough room for the exterior degree ticks at the default zoom.
+    const defaultDistance = 2.99;
     camera.position.copy(locationVector(selected.lat, selected.lng, defaultDistance));
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enablePan = false;
@@ -43,8 +44,7 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
     scene.add(globe);
     const boundaries = new THREE.LineSegments(borderGeometry(countries), borderMaterial());
     const coasts = new THREE.LineSegments(borderGeometry(coastlines), borderMaterial(true));
-    const grid = new THREE.LineSegments(gridGeometry(), new THREE.LineBasicMaterial({ color: "#173540", transparent: true, opacity: .065, depthWrite: false }));
-    scene.add(boundaries, coasts, grid);
+    scene.add(boundaries, coasts);
     const flightArc = createCircuitFlightArc();
     scene.add(flightArc.line);
     element.dataset.renderStyle = "obsidian-relief";
@@ -67,10 +67,12 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
       const palette = palettes[key];
       boundaries.material.uniforms.ink.value.lerp(palette.border, blend);
       coasts.material.uniforms.ink.value.lerp(palette.coast, blend);
-      globe.material.uniforms.lowland.value.lerp(palette.lowland, blend);
-      globe.material.uniforms.highland.value.lerp(palette.highland, blend);
-      globe.material.uniforms.contourInk.value.lerp(palette.coast, blend);
-      grid.material.color.lerp(palette.grid, blend);
+      const surface = globe.material.uniforms;
+      surface.lowland.value.lerp(palette.lowland, blend);
+      surface.highland.value.lerp(palette.highland, blend);
+      surface.ocean.value.lerp(palette.ocean, blend);
+      surface.accent.value.lerp(palette.accent, blend);
+      surface.foil.value.lerp(palette.soft, blend);
       dotMaterial.color.lerp(palette.secondary, blend);
       tip.material.color.lerp(palette.soft, blend);
       stem.material.color.lerp(palette.accent, blend);
@@ -137,6 +139,7 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
         const destination = locationVector(current.selected.lat, current.selected.lng);
         const from = camera.position.clone().normalize();
         flight = { start: now, from, rotation: new THREE.Quaternion().setFromUnitVectors(from, destination), distance: camera.position.length() };
+        globe.material.uniforms.venue.value.copy(destination);
         beacon.position.copy(destination.clone().multiplyScalar(1.008));
         beacon.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), destination);
         pins.forEach(p => { p.scale.setScalar(p.userData.id === current.selected.id ? 1.5 : 1); });
@@ -150,7 +153,7 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
         controls.update();
         if (t === 1) flight = null;
       } else { controls.autoRotate = current.autoRotate && !reduced.matches; controls.update(delta); }
-      const normal = locationVector(current.selected.lat, current.selected.lng);
+      const normal = globe.material.uniforms.venue.value;
       const projected = normal.clone().multiplyScalar(1.025).project(camera);
       const visible = normal.dot(camera.position.clone().normalize()) > 1 / camera.position.length() + .025 && Math.abs(projected.x) < .95 && Math.abs(projected.y) < .95;
       const x = (projected.x + 1) / 2 * width, y = (-projected.y + 1) / 2 * height;
@@ -182,7 +185,9 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
       pulse.scale.setScalar(1 + pulseProgress * 1.4);
       pulse.material.opacity = (1 - pulseProgress) * .45;
       flightArc.update(now,reduced.matches);
-      globe.material.uniforms.phase.value = reduced.matches ? 0 : now * .00016;
+      const uniforms = globe.material.uniforms;
+      uniforms.phase.value = reduced.matches ? 0 : now * .00016;
+      uniforms.pulse.value = reduced.matches ? 0 : pulseProgress;
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(animate);
