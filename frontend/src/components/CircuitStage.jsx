@@ -8,20 +8,23 @@ import {
   KERB_WIDTH,
   ROAD_WIDTH,
   RUNOFF_WIDTH,
+  WALL_OFFSET,
   asphaltTexture,
   barrierTexture,
   buildCircuit,
   buildRibbon,
   buildWall,
-  grassTexture,
   fenceTexture,
   kerbTexture,
+  vergeTexture,
   startLineTexture,
 } from "../three/circuitCurve";
 import { UP, clamp, easeInOut, glow, moveToward, quadBezier } from "../three/circuitMath";
 import { createOrbit, resetOrbit, stepOrbit } from "../three/circuitOrbit";
 import { CircuitEffects } from "./circuit/CircuitEffects";
 import { CarTrail, FloodFlicker, GateCascade, Motes } from "./circuit/CircuitLife";
+import { twilightSky } from "./circuit/twilight";
+import { NightPark } from "./circuit/NightPark";
 import { Grandstand } from "./circuit/Grandstand";
 import { RaceCar } from "./circuit/RaceCar";
 import { useOrbitGestures } from "./circuit/useOrbitGestures";
@@ -29,35 +32,17 @@ import { useOrbitGestures } from "./circuit/useOrbitGestures";
 const FOLLOW_DURATION = 1.2;
 const APPROACH_RANGE = 0.03;
 
-const SkyDome = ({ accent }) => {
+const SkyDome = ({ accent, reduced }) => {
   const material = useMemo(() => new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: { uAccent: { value: new THREE.Color(accent) }, uTime: { value: 0 } },
-    vertexShader: "varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-    fragmentShader: `
-      varying vec3 vPos;
-      uniform vec3 uAccent;
-      uniform float uTime;
-      void main() {
-        vec3 dir = normalize(vPos);
-        float height = dir.y;
-        vec3 top = vec3(0.016, 0.021, 0.043);
-        vec3 horizon = mix(vec3(0.055, 0.07, 0.12), uAccent * 0.26, 0.22);
-        vec3 bottom = vec3(0.01, 0.011, 0.017);
-        vec3 color = mix(horizon, top, smoothstep(0.0, 0.55, height));
-        color = mix(bottom, color, smoothstep(-0.35, 0.02, height));
-        float angle = atan(dir.x, dir.z);
-        float band = pow(0.5 + 0.5 * cos(angle - uTime * 0.055), 6.0);
-        float cool = pow(0.5 + 0.5 * cos(angle - uTime * 0.055 + 3.1416), 9.0);
-        float low = smoothstep(0.42, 0.0, height) * smoothstep(-0.1, 0.03, height);
-        color += uAccent * band * low * 0.12 + vec3(0.25, 0.4, 0.75) * cool * low * 0.05;
-        gl_FragColor = vec4(color, 1.0);
-      }`,
+    vertexShader: "varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix)*position,1.0); }",
+    fragmentShader: twilightSky,
   // eslint-disable-next-line react-hooks/exhaustive-deps -- accent is live-updated through the uniform
   }), []);
   useEffect(() => { material.uniforms.uAccent.value.set(accent); }, [accent, material]);
-  useFrame((state) => { material.uniforms.uTime.value = state.clock.elapsedTime; });
+  useFrame((state) => { material.uniforms.uTime.value = reduced ? 0 : state.clock.elapsedTime; });
   useEffect(() => () => material.dispose(), [material]);
   return <mesh material={material} frustumCulled={false}><sphereGeometry args={[3400, 32, 16]} /></mesh>;
 };
@@ -100,7 +85,7 @@ const Gate = ({ position, quaternion, index, registry }) => {
   </group>;
 };
 
-const FloodLight = ({ position, index, registry, withLight }) => {
+const FloodLight = ({ position, rotation, index, registry, withLight }) => {
   const head = useRef(null);
   const light = useRef(null);
   useEffect(() => {
@@ -109,34 +94,38 @@ const FloodLight = ({ position, index, registry, withLight }) => {
     return () => { delete list[index]; };
   }, [index, registry]);
 
-  return <group position={position}>
+  return <group position={position} rotation={rotation}>
     <mesh position={[0, 15, 0]}><cylinderGeometry args={[0.45, 0.75, 30, 6]} /><meshStandardMaterial color="#191a1f" metalness={0.6} roughness={0.5} /></mesh>
-    <mesh position={[0, 30.6, 0]}><boxGeometry args={[6, 1.6, 1]} /><meshBasicMaterial ref={head} toneMapped={false} /></mesh>
-    <mesh position={[0, 16, 0]} rotation={[Math.PI, 0, 0]}>
-      <coneGeometry args={[20, 31, 20, 1, true]} />
-      <meshBasicMaterial color="#a9c4ff" transparent opacity={0.045} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+    <mesh position={[0,30.6,0]} rotation={[.55,0,0]}>
+      <boxGeometry args={[8.6,3.2,1.2]} />
+      <meshStandardMaterial color="#384258" />
     </mesh>
-    <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[42, 28]} />
-      <meshBasicMaterial color="#a8c4ff" transparent opacity={0.3} depthWrite={false} toneMapped={false} />
+    <mesh position={[0,30.18,.68]} rotation={[.55,0,0]}>
+      <planeGeometry args={[8,2.65]} />
+      <meshBasicMaterial ref={head} toneMapped={false} />
+    </mesh>
+    <mesh position={[0,15,22.5]} rotation={[-.98,0,0]}>
+      <coneGeometry args={[22,54,24,1,true]} />
+      <shaderMaterial transparent depthWrite={false} side={THREE.DoubleSide} forceSinglePass
+        vertexShader="varying float falloff; void main(){falloff=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
+        fragmentShader="varying float falloff; void main(){gl_FragColor=vec4(.43,.56,.76,.09*falloff*falloff);}" />
     </mesh>
     {withLight && <pointLight ref={light} position={[0, 27, 0]} distance={190} intensity={420} color="#cfe0ff" />}
   </group>;
 };
 
-const Scenery = ({ curve, accent, lampRegistry }) => {
+const Scenery = ({ curve, accent, lampRegistry, quality }) => {
   const props = useMemo(() => {
     const stands = [];
     const lights = [];
     const point = new THREE.Vector3();
     const tangent = new THREE.Vector3();
     const side = new THREE.Vector3();
-    [0.02, 0.5, 0.78].forEach((t, index) => {
+    [[.02,-1], [.5,1], [.78,-1], [.955,-1], [.41,-1], [.703,-1]].forEach(([t, sign]) => {
       curve.getPointAt(t, point);
       curve.getTangentAt(t, tangent);
       side.crossVectors(tangent, UP).normalize();
       const distance = RUNOFF_WIDTH / 2 + 54;
-      const sign = index % 2 ? 1 : -1;
       stands.push({
         key: `stand-${t}`,
         position: [point.x + side.x * distance * sign, point.y + 9, point.z + side.z * distance * sign],
@@ -152,6 +141,7 @@ const Scenery = ({ curve, accent, lampRegistry }) => {
       const distance = RUNOFF_WIDTH / 2 + 18;
       lights.push({
         key: `light-${index}`,
+        rotation: [0, Math.atan2(-side.x * sign, -side.z * sign), 0],
         position: [point.x + side.x * distance * sign, point.y, point.z + side.z * distance * sign],
       });
     }
@@ -159,10 +149,11 @@ const Scenery = ({ curve, accent, lampRegistry }) => {
   }, [curve]);
 
   return <group>
+    <NightPark curve={curve} stands={props.stands} lamps={props.lights} accent={accent} quality={quality} />
     {props.stands.map(({ key, position, rotation }) => <group key={key} position={position} rotation={rotation}>
       <Grandstand accent={accent} />
     </group>)}
-    {props.lights.map(({ key, position }, index) => <FloodLight key={key} position={position} index={index} registry={lampRegistry} withLight={index % 2 === 0} />)}
+    {props.lights.map(({ key, position, rotation }, index) => <FloodLight key={key} position={position} rotation={rotation} index={index} registry={lampRegistry} withLight={index % 2 === 0} />)}
   </group>;
 };
 
@@ -329,16 +320,16 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
       curve,
       radius,
       road: buildRibbon(curve, { width: ROAD_WIDTH, repeat: 210 }),
-      runoff: buildRibbon(curve, { width: RUNOFF_WIDTH, lift: -0.14, repeat: 70 }),
+      runoff: buildRibbon(curve, { width: RUNOFF_WIDTH, lift: -0.55, repeat: 70 }),
       kerbLeft: buildRibbon(curve, { width: KERB_WIDTH, offset: -(ROAD_WIDTH / 2 + KERB_WIDTH / 2 - 0.06), lift: 0.075, repeat: 180 }),
       kerbRight: buildRibbon(curve, { width: KERB_WIDTH, offset: ROAD_WIDTH / 2 + KERB_WIDTH / 2 - 0.06, lift: 0.075, repeat: 180 }),
       paintLeft: buildRibbon(curve, { width: 0.7, offset: -(ROAD_WIDTH / 2 - 0.9), lift: 0.05, repeat: 1 }),
       paintRight: buildRibbon(curve, { width: 0.7, offset: ROAD_WIDTH / 2 - 0.9, lift: 0.05, repeat: 1 }),
-      racing: buildRibbon(curve, { width: 3.4, lift: 0.16, repeat: 1 }),
-      fenceLeft: buildWall(curve, { offset: -(RUNOFF_WIDTH / 2 + 4), bottom: 3.4, height: 7.8, repeat: 360 }),
-      fenceRight: buildWall(curve, { offset: RUNOFF_WIDTH / 2 + 4, bottom: 3.4, height: 7.8, repeat: 360 }),
-      barrierLeft: buildWall(curve, { offset: -(RUNOFF_WIDTH / 2 + 4), height: 3.4 }),
-      barrierRight: buildWall(curve, { offset: RUNOFF_WIDTH / 2 + 4, height: 3.4 }),
+      racing: buildRibbon(curve, { width: 4.6, lift: 0.12, repeat: 1 }),
+      fenceLeft: buildWall(curve, { offset: -WALL_OFFSET, bottom: 3.4, height: 7.8, repeat: 360 }),
+      fenceRight: buildWall(curve, { offset: WALL_OFFSET, bottom: 3.4, height: 7.8, repeat: 360 }),
+      barrierLeft: buildWall(curve, { offset: -WALL_OFFSET, height: 3.4 }),
+      barrierRight: buildWall(curve, { offset: WALL_OFFSET, height: 3.4 }),
     };
   }, []);
 
@@ -347,7 +338,7 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
     asphalt: asphaltTexture(true),
     runoff: asphaltTexture(),
     kerb: kerbTexture(),
-    grass: grassTexture(),
+    verge: vergeTexture(),
     barrier: barrierTexture(),
     start: startLineTexture(),
   }), []);
@@ -366,7 +357,7 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
       uniform float uNear;
       uniform vec3 uColor;
       void main() {
-        float reveal = smoothstep(uProgress + 0.003, uProgress - 0.012, vUv.y);
+        float reveal = 1. - smoothstep(uProgress - 0.012, uProgress + 0.003, vUv.y);
         float core = 1.0 - smoothstep(0.12, 0.95, abs(vUv.x - 0.5) * 2.0);
         float pulse = 0.82 + 0.18 * sin(vUv.y * 420.0 - uTime * 2.4);
         float head = fract(uTime * 0.045);
@@ -374,12 +365,13 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
         packet *= 0.25 + 0.75 * reveal;
         float toGate = abs(uGate - vUv.y);
         float zone = uNear * exp(-pow(toGate * 60.0, 2.0));
-        float runIn = uNear * smoothstep(0.04, 0.004, toGate);
+        float runIn = uNear * (1. - smoothstep(0.004, 0.04, toGate));
         float bars = smoothstep(0.42, 0.62, 0.5 + 0.5 * sin((toGate * 150.0 + uTime * 1.6) * 6.2831));
-        float alpha = (0.16 + 0.84 * reveal) * core * pulse + packet * core * 0.9 + (zone + bars * runIn * 0.7) * core;
+        float alpha = (0.48 + 0.52 * reveal) * core * pulse + packet * core * 0.9 + (zone + bars * runIn * 0.7) * core;
         if (alpha < 0.015) discard;
         vec3 color = uColor * (0.9 + 1.1 * reveal) + uColor * packet * 4.0 + uColor * (zone * 3.0 + bars * runIn * 2.2);
         gl_FragColor = vec4(color, min(alpha, 1.0));
+        #include <colorspace_fragment>
       }`,
   // eslint-disable-next-line react-hooks/exhaustive-deps -- accent is live-updated through the uniform
   }), []);
@@ -418,28 +410,24 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
 
   return <>
     <color attach="background" args={["#05060b"]} />
-    <fog attach="fog" args={["#0c1420", 1600, 6200]} />
-    <SkyDome accent={accent} />
+    <fog attach="fog" args={["#0a111a", 1350, 2370]} />
+    <SkyDome accent={accent} reduced={quality.reduced} />
     <hemisphereLight args={["#6d86bd", "#1e2a1a", 1.7]} />
     <ambientLight intensity={0.85} />
     <directionalLight position={[620, 520, -380]} intensity={1.6} color="#d6e0ff" />
     <directionalLight position={[-560, 320, 460]} intensity={0.8} color="#8fb0ee" />
 
-    <mesh position={[0, 24, 0]}>
-      <cylinderGeometry args={[2600, 2680, 92, 48, 1, true]} />
-      <meshStandardMaterial color="#0d1712" side={THREE.BackSide} roughness={1} />
-    </mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.55, 0]}>
-      <planeGeometry args={[7000, 7000]} />
-      <meshStandardMaterial map={textures.grass} color="#657a5c" roughness={1} />
+    <mesh rotation={[-Math.PI / 2,0,0]} position-y={-.8}>
+      <planeGeometry args={[6000,6000]} />
+      <meshBasicMaterial color="#080e17" />
     </mesh>
 
-    <mesh geometry={world.runoff}><meshStandardMaterial map={textures.runoff} color="#8d919b" roughness={0.98} /></mesh>
-    <mesh geometry={world.road}><meshStandardMaterial map={textures.asphalt} color="#8b8f9a" roughness={0.78} metalness={0.08} /></mesh>
+    <mesh geometry={world.runoff}><meshStandardMaterial map={textures.runoff} color="#37404c" emissive={accent} emissiveMap={textures.verge} emissiveIntensity={.16} roughness={0.98} /></mesh>
+    <mesh geometry={world.road}><meshStandardMaterial map={textures.asphalt} color="#6e747e" roughness={0.78} metalness={0.08} /></mesh>
     <mesh geometry={world.kerbLeft}><meshStandardMaterial map={textures.kerb} emissiveMap={textures.kerb} emissive="#ffffff" emissiveIntensity={0.22} roughness={0.6} /></mesh>
     <mesh geometry={world.kerbRight}><meshStandardMaterial map={textures.kerb} emissiveMap={textures.kerb} emissive="#ffffff" emissiveIntensity={0.22} roughness={0.6} /></mesh>
-    <mesh geometry={world.paintLeft}><meshStandardMaterial color="#e8eaee" roughness={0.5} /></mesh>
-    <mesh geometry={world.paintRight}><meshStandardMaterial color="#e8eaee" roughness={0.5} /></mesh>
+    <mesh geometry={world.paintLeft}><meshStandardMaterial color="#e8eaee" emissive={accent} emissiveIntensity={.22} roughness={.5} /></mesh>
+    <mesh geometry={world.paintRight}><meshStandardMaterial color="#e8eaee" emissive={accent} emissiveIntensity={.22} roughness={.5} /></mesh>
     <mesh geometry={world.racing} material={racingMaterial} />
     {[world.fenceLeft,world.fenceRight].map(geometry => <mesh key={geometry.uuid} geometry={geometry}>
       <meshStandardMaterial map={textures.fence} transparent depthWrite={false} side={THREE.DoubleSide} forceSinglePass />
@@ -454,7 +442,7 @@ const CircuitWorld = ({ accent, activeKey, travelRef, labelRefs, orbitRef, lifeR
       </mesh>
     </group>
 
-    <Scenery curve={world.curve} accent={accent} lampRegistry={lampRegistry} />
+    <Scenery curve={world.curve} accent={accent} lampRegistry={lampRegistry} quality={quality} />
     {gates.map((gate, index) => <Gate key={gate.key} position={gate.position} quaternion={gate.quaternion} index={index} registry={gateRegistry} />)}
     <RaceCar innerRef={carRef} accent={accent} lifeRef={lifeRef} />
     <Rig curve={world.curve} radius={world.radius} travelRef={travelRef} labelRefs={labelRefs} carRef={carRef} racingMaterial={racingMaterial} orbitRef={orbitRef} lifeRef={lifeRef} />
