@@ -6,6 +6,21 @@ export const TRACK_SPAN = 900;
 export const ROAD_WIDTH = 18;
 export const KERB_WIDTH = 2.4;
 export const RUNOFF_WIDTH = 54;
+export const WALL_OFFSET = RUNOFF_WIDTH / 2 + 4;
+const edgeSamples = new WeakMap();
+
+// An offset curve folds back on itself on the inside of a hairpin. Drop spans
+// that intrude into another part of the lap, including their fence and LEDs.
+export function wallClear(curve, x, z) {
+  if (!edgeSamples.has(curve)) edgeSamples.set(curve, curve.getSpacedPoints(780));
+  const points = edgeSamples.get(curve);
+  for (let i = 0; i < points.length; i++) {
+    const dx = points[i].x - x;
+    const dz = points[i].z - z;
+    if (dx*dx + dz*dz < (WALL_OFFSET - 2) ** 2) return false;
+  }
+  return true;
+}
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -117,6 +132,7 @@ export const buildWall = (curve, { offset, height, bottom = -0.2, segments = 156
   const point = new THREE.Vector3();
   const tangent = new THREE.Vector3();
   const side = new THREE.Vector3();
+  let previousClear = false;
 
   for (let index = 0; index < count; index += 1) {
     const t = (index % segments) / segments;
@@ -138,10 +154,12 @@ export const buildWall = (curve, { offset, height, bottom = -0.2, segments = 156
     uvs[uvStride + 1] = 0;
     uvs[uvStride + 2] = u;
     uvs[uvStride + 3] = 1;
-    if (index < segments) {
-      const a = index * 2;
+    const clear = wallClear(curve, x, z);
+    if (previousClear && clear) {
+      const a = (index - 1) * 2;
       indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
+    previousClear = clear;
   }
 
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -196,6 +214,21 @@ export const asphaltTexture = (rubber = false) => {
   return texture;
 };
 
+// Team-color spill on the tarmac under the illuminated barrier strips.
+export function vergeTexture() {
+  const canvas = makeCanvas(128);
+  const ctx = canvas.getContext("2d");
+  const fade = ctx.createLinearGradient(0,0,128,0);
+  for (const [pos,tint] of [[0,"#adadad"],[.14,"#141414"],[.23,"#000"],[.77,"#000"],[.86,"#141414"],[1,"#adadad"]]) {
+    fade.addColorStop(pos,tint);
+  }
+  ctx.fillStyle = fade;
+  ctx.fillRect(0,0,128,128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapT = THREE.RepeatWrapping;
+  return texture;
+}
+
 export const kerbTexture = () => {
   const canvas = makeCanvas(64);
   const context = canvas.getContext("2d");
@@ -206,22 +239,6 @@ export const kerbTexture = () => {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  return texture;
-};
-
-export const grassTexture = () => {
-  const canvas = makeCanvas(256);
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#3f5c37";
-  context.fillRect(0, 0, 256, 256);
-  for (let index = 0; index < 5200; index += 1) {
-    context.fillStyle = `rgba(${48 + Math.random() * 40},${86 + Math.random() * 56},${44 + Math.random() * 34},.55)`;
-    context.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(90, 90);
   return texture;
 };
 
@@ -250,10 +267,12 @@ export const fenceTexture = () => {
 export const barrierTexture = () => {
   const canvas = makeCanvas(128);
   const context = canvas.getContext("2d");
-  context.fillStyle = "#dfe2e4";
+  context.fillStyle = "#242937";
   context.fillRect(0, 0, 128, 128);
-  context.fillStyle = "#c9302c";
-  context.fillRect(0, 0, 42, 128);
+  context.fillStyle = "#525969";
+  for (let y=16; y<128; y+=36) context.fillRect(0,y,128,4);
+  context.fillStyle = "#151a23";
+  for (let x=0; x<128; x+=32) context.fillRect(x,0,1,128);
   context.fillStyle = "rgba(0,0,0,.28)";
   context.fillRect(0, 104, 128, 24);
   const texture = new THREE.CanvasTexture(canvas);
