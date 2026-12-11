@@ -5,12 +5,14 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { clamp, glow } from "../../three/circuitMath";
 
+import { Bodywork } from "./Bodywork";
+
 extend({ RoundedBoxGeometry });
 
 const CARBON = { color: "#0e0f12", metalness: 0.55, roughness: 0.42 };
 const DARK = { color: "#15161a", metalness: 0.4, roughness: 0.5 };
 const TIRE = { color: "#0a0a0c", roughness: 0.96 };
-const RIM = { color: "#2b2d33", metalness: 0.92, roughness: 0.3 };
+const RIM = { color: "#87949e", metalness: 0.62, roughness: 0.3 };
 const HELMET = "#ffd400";
 const WHEEL_RADIUS = 0.34;
 const RAIN_LIGHT = glow("#ff2d1a", 1.4);
@@ -47,7 +49,7 @@ const Wheel = ({ position, width, steer, registry, index }) => {
   return <group position={position}>
     <group ref={spin}>
       <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[WHEEL_RADIUS, WHEEL_RADIUS, width, 28]} />
+        <cylinderGeometry args={[WHEEL_RADIUS, WHEEL_RADIUS, width, 48]} />
         <meshStandardMaterial {...TIRE} />
       </mesh>
       <mesh rotation={[0, 0, Math.PI / 2]}>
@@ -55,9 +57,15 @@ const Wheel = ({ position, width, steer, registry, index }) => {
         <meshStandardMaterial {...RIM} />
       </mesh>
       {[-1, 1].map((sign) => <mesh key={sign} position={[sign * (width / 2 + 0.003), 0, 0]} rotation={[0, sign * Math.PI / 2, 0]}>
-        <ringGeometry args={[0.27, 0.305, 32]} />
+        <ringGeometry args={[0.28, 0.296, 48]} />
         <meshBasicMaterial color="#f5d000" side={THREE.DoubleSide} />
       </mesh>)}
+      <group position={[Math.sign(position[0])*(width/2+.009),0,0]} rotation={[0,Math.sign(position[0])*Math.PI/2,0]}>
+        <mesh><ringGeometry args={[.055,.178,40]} /><meshStandardMaterial {...DARK} /></mesh>
+        <mesh><torusGeometry args={[.195,.011,8,40]} /><meshStandardMaterial {...RIM} /></mesh>
+        <mesh position={[0,0,.01]}><circleGeometry args={[.042,6]} /><meshStandardMaterial color="#cab682" /></mesh>
+        <mesh><ringGeometry args={[.233,.26,12,1,0,.84]} /><meshBasicMaterial color="#f5d000" /></mesh>
+      </group>
     </group>
   </group>;
 };
@@ -73,7 +81,7 @@ export const RaceCar = ({ innerRef, accent, lifeRef }) => {
   const rearGlow = useRef(null);
   const decal = useMemo(numberTexture, []);
   useEffect(() => () => decal.dispose(), [decal]);
-  const body = { color: accent, metalness: 0.25, roughness: 0.34 };
+  const body = { color: accent, metalness: 0.32, roughness: 0.23 };
 
   useFrame((_, rawDelta) => {
     const life = lifeRef.current;
@@ -82,7 +90,7 @@ export const RaceCar = ({ innerRef, accent, lifeRef }) => {
     const steer = clamp(-life.bank * 1.3, -0.32, 0.32);
     const braking = 1 + life.near * 1.8;
     if (rainLight.current) rainLight.current.color.copy(RAIN_LIGHT).multiplyScalar(braking);
-    if (rearGlow.current) rearGlow.current.intensity = 180 * (1 + life.near * 2.2);
+    if (rearGlow.current) rearGlow.current.intensity = 52 * (1 + life.near * 2.2);
     wheels.current.forEach((wheel) => {
       if (!wheel?.spin) return;
       wheel.spin.rotation.x += angular;
@@ -92,18 +100,18 @@ export const RaceCar = ({ innerRef, accent, lifeRef }) => {
 
   return <group ref={innerRef} scale={2.4}>
     <mesh position={[0, 0.1, 0.05]}><roundedBoxGeometry args={[1.45, 0.04, 2.9, 2, 0.02]} /><meshStandardMaterial {...CARBON} /></mesh>
-    <mesh position={[0, 0.3, 0.35]} castShadow><roundedBoxGeometry args={[0.62, 0.28, 1.9, 3, 0.08]} /><meshStandardMaterial {...body} /></mesh>
-    <mesh position={[0, 0.3, 1.72]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.58]}>
-      <cylinderGeometry args={[0.07, 0.21, 0.85, 14]} />
-      <meshStandardMaterial {...body} />
+    <mesh position={[0,.30,.04]}><roundedBoxGeometry args={[.62,.29,1.46,3,.085]} /><meshStandardMaterial {...body} /></mesh>
+    <Bodywork part="nose" paint={body} />
+    <Bodywork part="cowling" paint={body} />
+    <mesh position={[0,.446,1.04]} rotation={[-1.5,0,Math.PI]}>
+      <planeGeometry args={[.36,.34]} /><meshBasicMaterial map={decal} transparent depthWrite={false} />
     </mesh>
     {[-1, 1].map((sign) => <group key={`pod-${sign}`}>
-      <mesh position={[sign * 0.5, 0.27, -0.15]} castShadow><roundedBoxGeometry args={[0.42, 0.26, 1.25, 3, 0.09]} /><meshStandardMaterial {...body} /></mesh>
-      <mesh position={[sign * 0.5, 0.27, 0.48]}><boxGeometry args={[0.34, 0.16, 0.06]} /><meshStandardMaterial {...CARBON} /></mesh>
-      <mesh position={[sign * 0.72, 0.3, 0.1]} rotation={[0, sign * Math.PI / 2, 0]}>
-        <planeGeometry args={[0.3, 0.2]} />
-        <meshBasicMaterial map={decal} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
-      </mesh>
+      <Bodywork part="pod" position={[sign*.46,0,0]} rotation={[0,sign*.21,0]} paint={body} />
+      <mesh position={[sign*.55,.33,.405]} rotation={[0,sign*.21,0]}><roundedBoxGeometry args={[.32,.14,.045,2,.02]} /><meshStandardMaterial {...CARBON} /></mesh>
+      <mesh position={[sign*.46,.5,.55]}><boxGeometry args={[.34,.025,.04]} /><meshStandardMaterial {...CARBON} /></mesh>
+      <mesh position={[sign*.64,.525,.55]}><roundedBoxGeometry args={[.18,.075,.095,3,.03]} /><meshStandardMaterial {...body} /></mesh>
+      <mesh position={[sign*.714,.148,-.01]}><boxGeometry args={[.026,.075,1.24]} /><meshStandardMaterial {...body} /></mesh>
       <mesh position={[sign * 0.4, 0.32, 1.32]}><boxGeometry args={[0.6, 0.022, 0.05]} /><meshStandardMaterial {...CARBON} /></mesh>
       <mesh position={[sign * 0.4, 0.2, 1.26]}><boxGeometry args={[0.6, 0.022, 0.05]} /><meshStandardMaterial {...CARBON} /></mesh>
       <mesh position={[sign * 0.45, 0.34, -1.0]}><boxGeometry args={[0.55, 0.022, 0.05]} /><meshStandardMaterial {...CARBON} /></mesh>
@@ -112,10 +120,16 @@ export const RaceCar = ({ innerRef, accent, lifeRef }) => {
       <mesh position={[sign * 0.52, 0.75, -1.45]}><boxGeometry args={[0.03, 0.42, 0.55]} /><meshStandardMaterial {...CARBON} /></mesh>
       <mesh position={[sign * 0.11, 0.66, -1.4]}><boxGeometry args={[0.04, 0.4, 0.08]} /><meshStandardMaterial {...CARBON} /></mesh>
     </group>)}
-    <mesh position={[0, 0.5, -0.55]} castShadow><roundedBoxGeometry args={[0.34, 0.3, 1.2, 3, 0.1]} /><meshStandardMaterial {...body} /></mesh>
-    <mesh position={[0, 0.72, -0.9]}><boxGeometry args={[0.03, 0.28, 0.7]} /><meshStandardMaterial {...body} /></mesh>
+    <mesh position={[0,.48,-1.41]}><torusGeometry args={[.067,.012,8,32]} /><meshStandardMaterial {...RIM} /></mesh>
+    <mesh position={[0,.48,-1.33]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.067,.067,.16,32]} /><meshStandardMaterial {...DARK} /></mesh>
+    {[-2,-1,0,1,2].map(i => <mesh key={i} position={[i*.21,.14,-1.49]}><boxGeometry args={[.018,.18,.36]} /><meshStandardMaterial {...CARBON} /></mesh>)}
+    <mesh position={[0,.91,-1.608]} rotation={[-.24,Math.PI,0]}>
+      <planeGeometry args={[.28,.18]} /><meshBasicMaterial map={decal} transparent depthWrite={false} />
+    </mesh>
+    <mesh position={[0,.91,-1.57]} rotation={[-.24,0,0]}><boxGeometry args={[1,.19,.05]} /><meshStandardMaterial {...body} /></mesh>
+    <mesh position={[0, 0.635, -0.72]}><boxGeometry args={[0.025, 0.27, 0.94]} /><meshStandardMaterial {...body} /></mesh>
     <mesh position={[0, 0.72, -0.05]}><roundedBoxGeometry args={[0.3, 0.2, 0.34, 3, 0.07]} /><meshStandardMaterial {...body} /></mesh>
-    <mesh position={[0, 0.72, 0.13]}><boxGeometry args={[0.24, 0.13, 0.04]} /><meshStandardMaterial {...CARBON} /></mesh>
+    <mesh position={[0, 0.72, 0.136]}><boxGeometry args={[0.24, 0.13, 0.04]} /><meshStandardMaterial {...CARBON} /></mesh>
     <mesh position={[0, 0.46, 0.5]}><roundedBoxGeometry args={[0.36, 0.12, 0.5, 2, 0.04]} /><meshStandardMaterial {...DARK} /></mesh>
     <mesh position={[0, 0.55, 0.42]}><sphereGeometry args={[0.13, 20, 14]} /><meshStandardMaterial color={HELMET} metalness={0.35} roughness={0.25} /></mesh>
     <mesh position={[0, 0.56, 0.53]}><boxGeometry args={[0.18, 0.07, 0.05]} /><meshStandardMaterial color="#0a0a0c" metalness={0.8} roughness={0.15} /></mesh>
@@ -134,10 +148,10 @@ export const RaceCar = ({ innerRef, accent, lifeRef }) => {
     <Wheel position={[-0.74, WHEEL_RADIUS, -1.0]} width={0.44} registry={wheels} index={2} />
     <Wheel position={[0.74, WHEEL_RADIUS, -1.0]} width={0.44} registry={wheels} index={3} />
 
-    <pointLight position={[0, 2.4, 0]} distance={150} intensity={900} color="#e8f0ff" />
-    <pointLight position={[0, 1.4, 14]} distance={120} intensity={620} color="#dfe9ff" />
+    <pointLight position={[0, 2.4, 0]} distance={150} intensity={105} color="#e8f0ff" />
+    <pointLight position={[0, 1.4, 14]} distance={120} intensity={360} color="#dfe9ff" />
     <pointLight ref={rearGlow} position={[0, 1.6, -10]} distance={70} intensity={180} color="#ff3a22" />
-    <mesh position={[0, 0.02, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh scale={[.5,1,1]} position={[0, 0.02, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
       <circleGeometry args={[2.2, 20]} />
       <meshBasicMaterial color="#000000" transparent opacity={0.4} />
     </mesh>
