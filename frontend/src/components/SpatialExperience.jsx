@@ -513,7 +513,8 @@ export const SpatialExperience = ({ archive, teamTheme = "ferrari", setTeamTheme
     };
 
     const onKeyDown = (event) => {
-      if (event.target?.closest?.("[data-spatial-interactive]")) return;
+      if (event.target?.closest?.("[data-spatial-interactive], .menu-panel")) return;
+      if (event.key === " " && event.target?.closest?.("button, a[href]")) return;
       if (isEditable(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
       const down = ["ArrowDown", "PageDown", " ", "Spacebar"].includes(event.key);
       const up = ["ArrowUp", "PageUp"].includes(event.key);
