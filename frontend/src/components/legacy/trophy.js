@@ -63,8 +63,9 @@ export function trophyGeometry({ year, wins, poles, points }) {
 // Each cup carries its own grazing light without seven additional scene lights.
 export function championshipGold(accent) {
   const gold = new THREE.MeshStandardMaterial({ color: "#ffc164", metalness: .97, roughness: .205 });
+  gold.userData.rim = new THREE.Color(accent);
   gold.onBeforeCompile = shader => {
-    shader.uniforms.rim = { value: new THREE.Color(accent) };
+    shader.uniforms.rim = { value: gold.userData.rim };
     shader.fragmentShader = "uniform vec3 rim;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
       float edge = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
       outgoingLight += rim * edge * smoothstep(-0.3, 0.8, normal.x) * envMapIntensity;
