@@ -83,10 +83,9 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
       element.dataset.globeTheme = key;
     };
     paintTheme(live.current.teamTheme, 1);
-    let width = 1, height = 1, stageWidth = 1;
+    let width = 1, height = 1;
     const resize = () => {
       width = element.clientWidth; height = element.clientHeight;
-      stageWidth = element.parentElement.clientWidth;
       if (!width || !height) return;
       renderer.setSize(width, height); camera.aspect = width / height;
       // Fit the complete default sphere on portrait / short landscape viewports.
@@ -157,7 +156,6 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
       const projected = normal.clone().multiplyScalar(1.025).project(camera);
       const visible = normal.dot(camera.position.clone().normalize()) > 1 / camera.position.length() + .025 && Math.abs(projected.x) < .95 && Math.abs(projected.y) < .95;
       const x = (projected.x + 1) / 2 * width, y = (-projected.y + 1) / 2 * height;
-      const compactCard = window.innerWidth <= 1200;
       const globeDiameter = height / (Math.sqrt(camera.position.lengthSq() - 1) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
       element.parentElement.style.setProperty("--globe-diameter", `${globeDiameter}px`);
       element.parentElement.style.setProperty("--globe-center", `${width / 2}px`);
@@ -167,15 +165,17 @@ export const MonochromeGlobeCanvas = ({ countries, coastlines, terrain, circuits
       element.dataset.visibleMarkers = String(visiblePins.length);
       element.dataset.markerPositions = JSON.stringify(visiblePins);
       if (pinRef.current) { pinRef.current.style.display = visible ? "block" : "none"; if (visible) pinRef.current.style.transform = `translate(${x}px,${y}px)`; }
-      if (cardRef.current && !compactCard) {
-        const cardWidth = cardRef.current.offsetWidth, cardHeight = cardRef.current.offsetHeight;
-        const outsideGlobe = width / 2 + globeDiameter / 2 + 32;
-        const cardX = THREE.MathUtils.clamp(Math.max(x + 50, outsideGlobe), 12, stageWidth - cardWidth - 12);
-        const cardY = THREE.MathUtils.clamp(y - cardHeight / 2, 12, Math.max(12, height - cardHeight - 12));
-        cardRef.current.style.transform = `translate(${cardX}px,${cardY}px)`;
-        cardRef.current.style.opacity = visible ? "1" : "0";
-        cardRef.current.style.pointerEvents = visible ? "auto" : "none";
-        if (connectorRef.current) { connectorRef.current.setAttribute("d", `M ${x} ${y} L ${cardX - 18} ${cardY + cardHeight * .7} L ${cardX} ${cardY + cardHeight * .7}`); connectorRef.current.style.opacity = visible ? "1" : "0"; }
+      // The record stays readable during a flight or when its pin rotates behind Earth.
+      const card = cardRef.current, leader = connectorRef.current;
+      if (card && leader) {
+        const endX = card.offsetLeft;
+        const linked = visible && endX > x + 40;
+        leader.style.visibility = linked ? "visible" : "hidden";
+        if (linked) {
+          const endY = height / 2 - card.offsetHeight * .14;
+          const bend = x + (endX - x) * .58;
+          leader.setAttribute("d", `M ${x + 12} ${y} H ${bend} L ${endX - 30} ${endY} H ${endX}`);
+        }
       }
       element.dataset.flying = flight ? "true" : "false";
       element.dataset.rotation = camera.position.toArray().map(v => v.toFixed(3)).join(",");
