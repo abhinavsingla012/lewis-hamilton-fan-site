@@ -1,0 +1,9 @@
+export const TITLES = [
+  { year: 2008, team: "McLAREN", car: "MP4-23", accent: "#ff7a1f", wins: 5, poles: 7, points: 98, headline: "BY ONE POINT", story: "Fifth place, gained at the very last corner of the very last lap in Brazil. At 23, the youngest world champion the sport had ever seen." },
+  { year: 2014, team: "MERCEDES", car: "W05 HYBRID", accent: "#00d2be", wins: 11, poles: 7, points: 384, headline: "THE SILVER WAR", story: "Eleven wins in the first year of the hybrid era, settled in a season-long duel with Rosberg under the Abu Dhabi floodlights." },
+  { year: 2015, team: "MERCEDES", car: "W06 HYBRID", accent: "#00d2be", wins: 10, poles: 11, points: 381, headline: "SENNA EQUALLED", story: "A third crown, sealed with victory in Austin — level with the idol whose poster hung on a bedroom wall in Stevenage." },
+  { year: 2017, team: "MERCEDES", car: "W08 EQ POWER+", accent: "#00d2be", wins: 9, poles: 11, points: 363, headline: "THE COMEBACK", story: "Trailing Ferrari at mid-season, he answered with a run of poles and wins that had broken Vettel's challenge by Mexico." },
+  { year: 2018, team: "MERCEDES", car: "W09 EQ POWER+", accent: "#00d2be", wins: 11, poles: 11, points: 408, headline: "THE MASTERPIECE", story: "Eleven wins, 408 points, and a second-half surge many still call the most complete championship season ever driven." },
+  { year: 2019, team: "MERCEDES", car: "W10 EQ POWER+", accent: "#00d2be", wins: 11, poles: 5, points: 413, headline: "413 POINTS", story: "A record points haul and a sixth title clinched in Austin. Second place was never really part of the conversation." },
+  { year: 2020, team: "MERCEDES", car: "W11 EQ PERFORMANCE", accent: "#00d2be", wins: 11, poles: 10, points: 347, headline: "SEVEN. EQUAL OF LEGEND.", story: "Schumacher equalled in an Istanbul downpour — a masterclass on a flooded track, in the year the whole world stood still." },
+];
