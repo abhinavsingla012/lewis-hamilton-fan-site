@@ -12,7 +12,7 @@ function bead(radius, y, thickness) {
 // The chase lines twist up the bowl, fading out into the smooth rolled lip.
 export function trophyGeometry({ year, wins, poles, points }) {
   const seed = (year * 17 % 23) / 23;
-  const flare = .47 + poles * .011;
+  const flare = .37 + poles * .024;
   const waist = .105 + seed * .065;
   const profile = [
     [0,0],[.42,0],[.44,.025],[.44,.06],[.42,.08],[.39,.09],
@@ -22,12 +22,12 @@ export function trophyGeometry({ year, wins, poles, points }) {
   const start = profile.length;
   for (let i = 0; i <= 32; i++) {
     const t = i / 32;
-    const curve = t ** (1.9 - seed * 1.2);
+    const curve = t ** (2.6 - seed * 2.1);
     const radius = waist + (flare - waist) * (.88 * curve + .12 * t ** 10);
     profile.push([radius, .77 + 1.44 * t]);
   }
   profile.push([flare+.02,2.23],[flare+.02,2.255],[flare,2.27],[flare-.025,2.25],
-    [flare-.065,2.16],[flare-.12,1.99],[.18,1.1],[0,1.08]);
+    ...profile.slice(start, -1).reverse().map(([r,y]) => [r*.91,y]), [0,.77]);
   const ribs = 10 + year % 7;
   const segments = 8 * ribs;
   const body = turned(profile, segments);
@@ -49,8 +49,8 @@ export function trophyGeometry({ year, wins, poles, points }) {
   for (const side of [-1, 1]) {
     for (const inset of year % 2 ? [0,.07] : [0]) {
       const path = new THREE.CatmullRomCurve3([
-        [.14,.8],[.33,1.01],[.62-inset,1.32+seed*.28],[.86-inset,1.99],
-        [.84-inset,2.27+seed*.14-inset],[.7,2.29+seed*.09-inset],[flare-.06,2.14],
+        [.095,.79],[.28,1.03],[.62-inset,1.32+seed*.28],[.84-inset,1.84+seed*.24],
+        [.78+seed*.15-inset,2.15+seed*.39-inset],[.69,2.17+seed*.27-inset],[flare-.105,2.14],
       ].map(([x,y]) => new THREE.Vector3(x*side,y,0)));
       parts.push(new THREE.TubeGeometry(path, 48, inset ? .014 : .036, 10));
     }
@@ -61,8 +61,8 @@ export function trophyGeometry({ year, wins, poles, points }) {
 }
 
 // Each cup carries its own grazing light without seven additional scene lights.
-export function championshipGold(accent) {
-  const gold = new THREE.MeshStandardMaterial({ color: "#ffc164", metalness: .97, roughness: .205 });
+export function championshipGold(accent, envMap) {
+  const gold = new THREE.MeshStandardMaterial({ envMap, color: "#ffb84a", metalness: .97, roughness: .165 });
   gold.userData.rim = new THREE.Color(accent);
   gold.onBeforeCompile = shader => {
     shader.uniforms.rim = { value: gold.userData.rim };
@@ -75,7 +75,7 @@ export function championshipGold(accent) {
 }
 
 // HDR strip lights and soft boxes. Three prefilters the equirectangular map
-// through its PMREM cache when it is assigned to scene.environment.
+// through its PMREM cache when used as the material environment.
 export function studio() {
   const w = 512, h = 256;
   const pixels = new Float32Array(w * h * 4);

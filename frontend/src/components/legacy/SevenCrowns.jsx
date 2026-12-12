@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { TITLES } from "../../data/titles";
 import { Hall, Shaft } from "./Atmosphere";
-import { championshipGold, engraving, trophyGeometry, turned } from "./trophy";
+import { championshipGold, engraving, trophyGeometry, turned, studio } from "./trophy";
 
 const exhibits = [...TITLES, null];
 const hues = { ferrari: "#ff4833", mercedes: "#00d2be", mclaren: "#ff8b23" };
@@ -15,14 +15,15 @@ const plinth = [
   [.91,.6],[.91,.65],[.88,.68],[.79,.69],[.78,.71],[0,.71],
 ];
 
-function Exhibit({ title, index, step, tint, spin, hover, onHover, onPick, layout, reduced }) {
-  const base = useRef(), cup = useRef(), light = useRef(), ring = useRef(), plate = useRef();
+function Exhibit({ env, title, index, step, tint, spin, hover, onHover, onPick, layout, reduced }) {
+  const base = useRef(), stone = useRef(), pool = useRef(), cup = useRef(), light = useRef(), ring = useRef(), plate = useRef();
+  const brightness = useRef(1);
   const focused = step === index + 1;
   const hovered = !step && hover === index;
   const label = useMemo(() => engraving(title?.year || "VIII"), [title]);
   const hue = useMemo(() => title ? new THREE.Color("#ffe5ad").lerp(tint,.24) :
     tint.clone().lerp(new THREE.Color("#fff3d9"),.34), [tint,title]);
-  const metal = useMemo(() => title && championshipGold(title.accent), [title]);
+  const metal = useMemo(() => title && championshipGold(title.accent, env), [title, env]);
   const shape = useMemo(() => title && trophyGeometry(title), [title]);
   const pedestal = useMemo(() => turned(plinth), []);
   useEffect(() => () => {
@@ -39,11 +40,14 @@ function Exhibit({ title, index, step, tint, spin, hover, onHover, onPick, layou
     const z = radius * (1 - Math.cos(angle));
     base.current.position.set(x,0,z);
     base.current.rotation.y = Math.atan2(layout.eye.x-x, layout.eye.z-z);
-    const target = focused || hovered ? 1.45 : step ? .035 : 1;
-    const level = reduced ? target : damp(plate.current.opacity,target,5,dt);
-    plate.current.opacity = level;
+    const target = focused || hovered ? 1.15 : step ? .02 : .88;
+    const level = reduced ? target : damp(brightness.current,target,5,dt);
+    brightness.current = level;
+    plate.current.opacity = Math.min(1,level);
+    stone.current.envMapIntensity = level * .16;
+    if (pool.current) pool.current.uniforms.power.value = level;
     ring.current.color.copy(title ? metal.userData.rim : tint).multiplyScalar(level*1.7);
-    light.current.uniforms.intensity.value = level * (title ? .19 : .46);
+    light.current.uniforms.intensity.value = level * (title ? .26 : .51);
     if (!cup.current) return;
     metal.envMapIntensity = level;
     cup.current.position.y = reduced ? .71 : damp(cup.current.position.y, hovered ? .88 : .71, 10, dt);
@@ -51,13 +55,14 @@ function Exhibit({ title, index, step, tint, spin, hover, onHover, onPick, layou
       cup.current.rotation.y += spin.current.delta + (spin.current.dragging ? 0 : .2*Math.min(dt,.1));
       spin.current.delta = 0;
     } else {
-      cup.current.rotation.y = reduced ? 0 : damp(cup.current.rotation.y % (2*Math.PI),0,6,dt);
+      const angle = cup.current.rotation.y;
+      cup.current.rotation.y = reduced ? 0 : damp(Math.atan2(Math.sin(angle), Math.cos(angle)), 0, 6, dt);
     }
   });
 
   return <group ref={base}>
     <mesh geometry={pedestal}>
-      <meshStandardMaterial color="#181920" metalness={.81} roughness={.32} envMapIntensity={step && !focused ? .05 : .44} />
+      <meshStandardMaterial color="#181920" metalness={.81} roughness={.32} ref={stone} envMap={env} />
     </mesh>
     <mesh rotation-x={-Math.PI/2} position-y={.65}>
       <torusGeometry args={[.908,.011,6,80]} />
@@ -74,11 +79,11 @@ function Exhibit({ title, index, step, tint, spin, hover, onHover, onPick, layou
     {title ? <mesh ref={cup} geometry={shape} material={metal} position-y={.71} /> :
       <mesh position-y={.714} rotation-x={-Math.PI/2}>
         <circleGeometry args={[.75,80]} />
-        <shaderMaterial uniforms={{ tint: { value: tint } }}
+        <shaderMaterial ref={pool} uniforms={{ tint: { value: tint }, power: { value: 1 } }}
           vertexShader="varying vec2 p; void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
-          fragmentShader="varying vec2 p;uniform vec3 tint;void main(){float d=length(p);gl_FragColor=vec4((.45+tint)*exp(-d*d*14.)+tint*.48*exp(-abs(d-.46)*180.),1.);}" />
+          fragmentShader="varying vec2 p;uniform vec3 tint;uniform float power;void main(){float d=length(p);gl_FragColor=vec4(power*((.45+tint)*exp(-d*d*14.)+tint*.48*exp(-abs(d-.46)*180.)),1.);}" />
       </mesh>}
-    <Shaft light={light} hue={hue} />
+    <Shaft light={light} hue={hue} empty={!title} />
     {!step && <mesh position-y={1.55}
       onPointerOver={e => { e.stopPropagation(); onHover(index); }}
       onPointerOut={() => onHover(null)}
@@ -91,6 +96,8 @@ function Exhibit({ title, index, step, tint, spin, hover, onHover, onPick, layou
 
 export function SevenCrowns({ step, teamTheme, reduced, phone, ...interaction }) {
   const { size, camera } = useThree();
+  const env = useMemo(studio, []);
+  useEffect(() => () => env.dispose(), [env]);
   const tint = useMemo(() => new THREE.Color(hues[teamTheme]), [teamTheme]);
   const layout = useMemo(() => ({ radius: 24, eye: camera.position }), [camera]);
   const pose = useRef(null);
@@ -99,13 +106,13 @@ export function SevenCrowns({ step, teamTheme, reduced, phone, ...interaction })
     const aspect = size.width / size.height;
     const radius = phone && !step ? 3.65 : 24;
     const angle = step ? arc(step-1,radius) : 0;
-    const distance = step ? (phone ? 10 : 6.65) :
-      phone ? Math.max(14,12.55/aspect) : Math.max(15.6,2+26.2/aspect);
+    const distance = step ? (phone ? (step === exhibits.length ? 9 : 14.5) : 7.35) :
+      phone ? Math.max(14,13.15/aspect) : Math.max(15.6,2+26.2/aspect);
     return {
       radius, x: radius*Math.sin(angle), z: radius*(1-Math.cos(angle)) + (phone && !step ? 2.6 : 0),
-      y: step === 8 ? .95 : 1.57, pitch: step ? (step === 8 ? .34 : .145) : phone ? .77 : .19,
+      y: step === exhibits.length ? .95 : 1.57, pitch: step ? (step === exhibits.length ? .34 : .145) : phone ? .88 : .19,
       distance, left: step && !phone ? -.19 : 0,
-      top: phone ? (step ? .125 : .09) : step ? -.015 : -.035,
+      top: phone ? (step ? .135 : .083) : step ? .028 : -.008,
     };
   }, [phone,step,size]);
 
@@ -131,6 +138,6 @@ export function SevenCrowns({ step, teamTheme, reduced, phone, ...interaction })
 
   return <>
     <Hall {...{ phone,tint,layout,reduced }} />
-    {exhibits.map((title,index) => <Exhibit key={index} {...{ title,index,step,tint,layout,reduced }} {...interaction} />)}
+    {exhibits.map((title,index) => <Exhibit key={index} {...{ env,title,index,step,tint,layout,reduced }} {...interaction} />)}
   </>;
 }
