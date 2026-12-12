@@ -13,6 +13,7 @@ const WORLDS = {
 };
 const pad = (value) => String(value).padStart(2, "0");
 
+/* Desktop (≥1024px): team switcher centred, numbered lap counter on the right, no hamburger. Below: EXPLORE panel. */
 export const Nav = ({ open, setOpen, teamTheme, setTeamTheme, route }) => {
   const go = (id) => {
     const key = id.toLowerCase();
@@ -46,18 +47,17 @@ export const Nav = ({ open, setOpen, teamTheme, setTeamTheme, route }) => {
     window.addEventListener("keydown", onKey);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", onKey); };
   }, [open, setOpen]);
-  const activeKey = route?.activeKey ?? "top";
-  const onHero = activeKey === "top";
+  const activeKey = route?.activeKey;
   return <>
-    <header className="site-nav" data-hero={onHero} data-testid="site-navigation">
+    <header className="site-nav" data-testid="site-navigation">
       <button className="wordmark" onClick={() => go("top")} data-testid="home-logo-button" aria-label="Back to top"><span>LEWIS</span><strong>HAMILTON</strong></button>
       <div className="nav-right">
         <TeamThemeSwitcher theme={teamTheme} onChange={setTeamTheme}/>
         <LapCounter route={route} onNavigate={go} />
-        <button ref={toggleRef} className="menu-button" onClick={() => setOpen(!open)} data-testid="menu-toggle-button" aria-label={open ? "Close chapter menu" : "Open chapter menu"} aria-expanded={open} aria-controls="chapter-menu">{open ? <X size={22} /> : <Menu size={22} />}<span>{open ? "CLOSE" : onHero ? "CHAPTERS" : "EXPLORE"}</span></button>
+        <button ref={toggleRef} className="menu-button" onClick={() => setOpen(!open)} data-testid="menu-toggle-button" aria-label={open ? "Close chapter menu" : "Open chapter menu"} aria-expanded={open} aria-controls="chapter-menu">{open ? <X size={22} /> : <Menu size={22} />}<span>{open ? "CLOSE" : "EXPLORE"}</span></button>
       </div>
     </header>
-    {open && <div ref={panelRef} id="chapter-menu" className="menu-panel" data-lenis-prevent="" role="dialog" aria-modal="true" aria-label="Chapter menu" data-testid="navigation-menu-panel">
+    {open && <div ref={panelRef} id="chapter-menu" className="menu-panel" role="dialog" aria-modal="true" aria-label="Chapter menu" data-testid="navigation-menu-panel">
       <p className="eyebrow" data-testid="navigation-menu-label">THE ARCHIVE / {CAREER.span} · {CIRCUIT_CHAPTERS.length} CHAPTERS</p>
       <nav className="menu-grid" aria-label="Chapters">
         {CIRCUIT_CHAPTERS.map((chapter, i) => <a

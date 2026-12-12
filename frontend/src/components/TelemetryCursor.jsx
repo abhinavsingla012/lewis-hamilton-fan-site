@@ -30,7 +30,7 @@ const resolve = (target, x, y) => {
     return x < rect.left + rect.width / 2 ? { mode: "prev", label: "PREV" } : { mode: "next", label: "NEXT" };
   }
   if (explicit === "cross") return { mode: "cross" };
-  if (element.classList.contains("circuit-pin")) return { mode: "chip", label: element.querySelector("b")?.textContent || "" };
+  if (element.classList.contains("circuit-pin") || element.classList.contains("hw-pin")) return { mode: "chip", label: element.querySelector("b")?.textContent || "" };
   const rect = element.getBoundingClientRect();
   if (rect.width > 0 && rect.width <= DOCK_MAX.width && rect.height <= DOCK_MAX.height) {
     return { mode: "link", dock: rect, radius: Math.min(parseRadius(element, 8) + 7, (rect.height + 14) / 2) };
