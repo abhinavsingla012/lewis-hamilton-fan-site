@@ -4,18 +4,20 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { TITLES } from "../../data/titles";
 import { Hall, Shaft } from "./Atmosphere";
-import { championshipGold, engraving, trophyGeometry, turned, studio } from "./trophy";
+import { buildChampionshipTrophy, ChampionshipTrophy } from "./ChampionshipTrophy";
+import { engraving, turned, studio } from "./plinth";
 
 const exhibits = [...TITLES, null];
 const hues = { ferrari: "#ff4833", mercedes: "#00d2be", mclaren: "#ff8b23" };
 const { lerp, damp } = THREE.MathUtils;
 const arc = (index, radius) => (index - 3.5) * 2.45 / radius;
+const plinthTop = .71;
 const plinth = [
   [0,0],[1,0],[1,.065],[.97,.095],[.92,.105],[.92,.14],[.88,.16],[.88,.58],
-  [.91,.6],[.91,.65],[.88,.68],[.79,.69],[.78,.71],[0,.71],
+  [.91,.6],[.91,.65],[.88,.68],[.79,.69],[.78,plinthTop],[0,plinthTop],
 ];
 
-function Exhibit({ env, title, index, step, tint, spin, hover, onHover, onPick, layout, reduced }) {
+function Exhibit({ env, model, title, index, step, tint, spin, hover, onHover, onPick, layout, reduced }) {
   const base = useRef(), stone = useRef(), pool = useRef(), cup = useRef(), light = useRef(), ring = useRef(), plate = useRef();
   const brightness = useRef(1);
   const focused = step === index + 1;
@@ -23,15 +25,12 @@ function Exhibit({ env, title, index, step, tint, spin, hover, onHover, onPick, 
   const label = useMemo(() => engraving(title?.year || "VIII"), [title]);
   const hue = useMemo(() => title ? new THREE.Color("#ffe5ad").lerp(tint,.24) :
     tint.clone().lerp(new THREE.Color("#fff3d9"),.34), [tint,title]);
-  const metal = useMemo(() => title && championshipGold(title.accent, env), [title, env]);
-  const shape = useMemo(() => title && trophyGeometry(title), [title]);
+  const rim = useMemo(() => title ? new THREE.Color(title.accent) : tint, [title, tint]);
   const pedestal = useMemo(() => turned(plinth), []);
   useEffect(() => () => {
     label.dispose();
-    metal?.dispose();
-    shape?.dispose();
     pedestal.dispose();
-  }, [label,metal,shape,pedestal]);
+  }, [label,pedestal]);
 
   useFrame((_, dt) => {
     const radius = layout.radius;
@@ -46,11 +45,9 @@ function Exhibit({ env, title, index, step, tint, spin, hover, onHover, onPick, 
     plate.current.opacity = Math.min(1,level);
     stone.current.envMapIntensity = level * .16;
     if (pool.current) pool.current.uniforms.power.value = level;
-    ring.current.color.copy(title ? metal.userData.rim : tint).multiplyScalar(level*1.7);
+    ring.current.color.copy(rim).multiplyScalar(level*1.7);
     light.current.uniforms.intensity.value = level * (title ? .26 : .51);
     if (!cup.current) return;
-    metal.envMapIntensity = level;
-    cup.current.position.y = reduced ? .71 : damp(cup.current.position.y, hovered ? .88 : .71, 10, dt);
     if (focused && !reduced) {
       cup.current.rotation.y += spin.current.delta + (spin.current.dragging ? 0 : .2*Math.min(dt,.1));
       spin.current.delta = 0;
@@ -76,7 +73,9 @@ function Exhibit({ env, title, index, step, tint, spin, hover, onHover, onPick, 
       <planeGeometry args={[1.08,.27]} />
       <meshBasicMaterial ref={plate} map={label} transparent depthWrite={false} toneMapped={false} />
     </mesh>
-    {title ? <mesh ref={cup} geometry={shape} material={metal} position-y={.71} /> :
+    {title ? <group ref={cup} position-y={plinthTop} scale={1.25}>
+      <ChampionshipTrophy model={model} bright={focused || (!step && hover == null) || hovered} reduced={reduced} />
+    </group> :
       <mesh position-y={.714} rotation-x={-Math.PI/2}>
         <circleGeometry args={[.75,80]} />
         <shaderMaterial ref={pool} uniforms={{ tint: { value: tint }, power: { value: 1 } }}
@@ -96,6 +95,8 @@ function Exhibit({ env, title, index, step, tint, spin, hover, onHover, onPick, 
 
 export function SevenCrowns({ step, teamTheme, reduced, phone, ...interaction }) {
   const { size, camera } = useThree();
+  const model = useMemo(buildChampionshipTrophy, []);
+  useEffect(() => () => model.dispose(), [model]);
   const env = useMemo(studio, []);
   useEffect(() => () => env.dispose(), [env]);
   const tint = useMemo(() => new THREE.Color(hues[teamTheme]), [teamTheme]);
@@ -138,6 +139,6 @@ export function SevenCrowns({ step, teamTheme, reduced, phone, ...interaction })
 
   return <>
     <Hall {...{ phone,tint,layout,reduced }} />
-    {exhibits.map((title,index) => <Exhibit key={index} {...{ env,title,index,step,tint,layout,reduced }} {...interaction} />)}
+    {exhibits.map((title,index) => <Exhibit key={index} {...{ env,model,title,index,step,tint,layout,reduced }} {...interaction} />)}
   </>;
 }
