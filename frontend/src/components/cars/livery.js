@@ -217,7 +217,7 @@ function paintPanel(ctx,car,part,reverse) {
       oval(496,137,604,178,silver);
       text("Henkel",496,137,477,79,dark);
       text("SCHÜCO",500,310,709,66,dark);
-      text("Hilton",500,421,444,55,dark,"normal Georgia");
+      text("Hilton",480,407,393,49,dark,"normal Georgia");
     } else if (ferrari) {
       fill(dark);
       text("V-Power",reverse ? 421 : 570,168,652,87);
@@ -240,11 +240,11 @@ function paintPanel(ctx,car,part,reverse) {
   }
   if (part === "front") {
     fill(mclaren ? silver : dark);
-    if (mclaren) text("MM",500,246,512,225,dark,"bold Georgia");
-    else if (ferrari) text("aws",500,218,565,174);
+    if (mclaren) text("MM",500,260,463,175,dark,"bold Georgia");
+    else if (ferrari) text("aws",500,246,526,158);
     else {
-      text("IWC",500,193,517,178,white,"bold Georgia");
-      text("S C H A F F H A U S E N",500,345,692,47);
+      text("IWC",500,221,485,150,white,"bold Georgia");
+      text("S C H A F F H A U S E N",500,351,586,43);
     }
   }
 }

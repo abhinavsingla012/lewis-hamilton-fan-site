@@ -8,7 +8,25 @@ const sides = [-1, 1];
 
 // Loft rounded cross sections along the wheelbase. Each row is x, centre height,
 // half-height, half-width and lateral offset from the centreline.
-function shell(rows, projection) {
+function shell(sectionsIn, projection) {
+  // Interpolate the cross sections with cubic Hermite curves. Keep x linear
+  // so the short sections at the intakes never fold back on themselves.
+  const rows = [];
+  sectionsIn.forEach((a,i) => {
+    rows.push(a);
+    const b = sectionsIn[i+1];
+    if (!b) return;
+    const prev = sectionsIn[i-1] || a, next = sectionsIn[i+2] || b;
+    const dx = b[0]-a[0];
+    for (let segment=1;segment<5;segment++) {
+      const t = segment/5;
+      rows.push(a.map((v,j) => {
+        const m = dx*(b[j]-prev[j])/(b[0]-prev[0]);
+        const n = dx*(next[j]-a[j])/(next[0]-a[0]);
+        return v+(b[j]-v)*t*t*(3-2*t)+t*(1-t)*((1-t)*m-t*n);
+      }));
+    }
+  });
   const points = [], faces = [];
   const n = 40;
   const round = v => Math.sign(v) * Math.abs(v) ** .68;
@@ -83,8 +101,24 @@ export function buildCar(car) {
     new T.MeshStandardMaterial({ color, metalness, roughness });
   const body = paint(base, ferrari ? .35 : .74, .2);
   const accent = paint(trim, .26);
-  const carbon = paint("#191b21", .48, .38);
-  const rubber = paint("#18181b", .04, .78);
+  const carbon = paint("#101116", .22, .47);
+  carbon.side = T.DoubleSide;
+  carbon.envMapIntensity = .42;
+  const rubber = paint("#202125", .025, .71);
+  // Circumferential wear bands and a fine, deterministic rubber grain.
+  const grain = new Uint8Array(256*256);
+  let seed = 44;
+  for (let i=0;i<grain.length;i++) {
+    seed = Math.imul(seed,1664525)+1013904223;
+    grain[i] = 155 + 31*(seed/2147483648) + 8*Math.sin(Math.floor(i/256)*.84);
+  }
+  const tread = new T.DataTexture(grain,256,256,T.RedFormat);
+  tread.wrapS = T.RepeatWrapping;
+  tread.repeat.x = 5;
+  tread.magFilter = T.LinearFilter;
+  tread.needsUpdate = true;
+  rubber.bumpMap = tread;
+  rubber.bumpScale = .00045;
   const black = paint("#06070a", .1, .55);
   const alloy = paint("#9da5ad", .8);
   const gold = paint("#d29949", .7);
@@ -109,19 +143,41 @@ export function buildCar(car) {
     panels[part] = livery(car,part,early ? .68 : ferrari ? .2 : .39);
   }
   function plate(part,s,x,y,z,w,h) {
-    const plane = new T.PlaneGeometry(w,h);
-    const uv = plane.attributes.uv;
-    for (let i=0;i<uv.count;i++) {
-      uv.setXY(i,s>0 ? uv.getX(i) : 1-uv.getX(i),(uv.getY(i)+(s>0 ? 1 : 0))/2);
+    const outline = new T.Shape();
+    if (part === "front") {
+      outline.moveTo(0,.06);
+      outline.quadraticCurveTo(.02,.66,.22,.83);
+      outline.bezierCurveTo(.45,1,.76,.8,.99,1);
+      outline.lineTo(.95,.3);
+      outline.lineTo(.72,.08);
+    } else {
+      outline.moveTo(0,.24);
+      outline.lineTo(.04,.79);
+      outline.quadraticCurveTo(.05,.99,.22,.99);
+      outline.lineTo(1,1);
+      outline.lineTo(.91,.36);
+      outline.lineTo(early ? .82 : .73,.04);
+      outline.lineTo(.21,0);
     }
-    add(plane,panels[part],x,y,z*s).rotation.y = s>0 ? 0 : pi;
+    outline.closePath();
+    const skin = new T.ShapeGeometry(outline);
+    const uv = skin.attributes.uv;
+    for (let i=0;i<uv.count;i++) {
+      uv.setY(i,(uv.getY(i)+(s>0 ? 1 : 0))/2);
+    }
+    const panel = new T.ExtrudeGeometry(outline,{depth:.012,bevelEnabled:false});
+    panel.scale(w,h,1);
+    skin.scale(w,h,1);
+    if (s<0) skin.setIndex(Array.from(skin.index.array).reverse());
+    add(panel,early ? body : carbon,x-w/2,y-h/2,z*s-.006);
+    add(skin,panels[part],x-w/2,y-h/2,(z+.0065)*s);
   }
   const tyreColor = {2014:"#1682ec",2018:"#fcdf24",2019:"#ff2636",2020:"#ffdb32",2025:"#f7f6e9"}[car.year];
   const scarlet = paint("#aa0015",.35);
   const turquoise = paint("#00b5af",.24);
   // Floor, monocoque, tapered nose and airbox.
   const tip = -axle - .76;
-  const floor = paint("#090a0e",.09,.79);
+  const floor = paint("#08090b",.03,.93);
   floor.envMapIntensity = .25;
   add(shell([[-.93,.085,.025,.23],[-.48,.085,.025,track*.73],
     [-.27,.085,.025,track*.93],[axle-.37,.085,.025,track*.83],
@@ -137,22 +193,30 @@ export function buildCar(car) {
     [crown,.636,.306,.208],[crown+.14,.591,.278,.176],
     [axle-.35,.515,.242,.148],[axle-.15,.444,.164,.098],[axle+.02,.359,.084,.081],
   ],[.04,axle+.02,.25,.965]),panels.cover);
-  box(black,.05,.806,0,.054,.162,.224,.027);
+  const intake = add(new T.TorusGeometry(.102,.016,10,48),body,.041,.785,0);
+  intake.rotation.y = -pi/2;
+  intake.scale.x = early ? .95 : 1.35;
+  const throat = add(new T.CircleGeometry(.099,48),black,.038,.785,0);
+  throat.scale.x = intake.scale.x;
+  throat.rotation.y = -pi/2;
+  box(carbon,.03,.785,0,.015,.18,.012);
   box(carbon,.21,.989,0,.052,.075,.05);
   box(ferrari || car.year === 2007 ? paint("#faff11") : early ? accent : carbon,.205,1.041,0,.08,.051,.31,.024);
   if (early) pipe(accent,.009,[.14,.966,0],[.45,.946,0],[.69,.854,0],[axle-.35,.683,0]);
-  box(body,-.232,.524,0,.664,.157,.545,.074);
-  box(black,-.25,.576,0,.56,.09,.416,.045);
-  const helmet = add(new T.SphereGeometry(.155,32,20),paint(car.year === 2020 ? "#7137be" : early || ferrari ? "#ffce05" : "#efeff1"),-.14,.672,0);
-  helmet.scale.y = 1.1;
-  const helmetTrim = paint(early ? "#d82017" : ferrari ? "#c91314" : "#e4e4ed",.5);
-  for (const angle of [.87,1.8,2.05]) {
-    const band = add(new T.SphereGeometry(.156,40,6,0,2*pi,angle,.083),helmetTrim,-.14,.672,0);
-    band.scale.y = 1.1;
+  // An unoccupied cockpit displays the steering wheel and head restraints.
+  const cockpit = add(new T.SphereGeometry(1,48,20),black,-.244,.546,0);
+  cockpit.scale.set(.335,.077,.227);
+  box(carbon,-.042,.625,0,.11,.168,.31,.048).rotation.z = -.21;
+  const harness = paint("#9c1d19",.1,.59);
+  for(const s of sides) {
+    pipe(body,.033,[-.58,.566,.19*s],[-.38,.594,.232*s],[-.05,.61,.214*s],[.117,.67,.16*s]);
+    box(black,-.13,.617,.176*s,.235,.077,.077,.035);
+    box(carbon,-.441,.637,.107*s,.036,.103,.036,.017);
+    box(harness,-.122,.623,.077*s,.14,.012,.038).rotation.z = .24;
   }
-  const visor = add(new T.SphereGeometry(.16,32,16,0,2*pi,1.16,.56),carbon,-.15,.675,0);
-  visor.scale.x = 1.04;
-  visor.material = paint("#101a29",.86,.1);
+  box(carbon,-.445,.636,0,.041,.085,.21,.016);
+  box(black,-.421,.649,0,.009,.052,.095);
+  for (let j=0;j<8;j++) box(j<5 ? turquoise : scarlet,-.419,.679,(j-3.5)*.012,.005,.006,.008);
   for(const x of [-.93,-.865]) pipe(black,.004,[x,.6,0],[x+.02,.72,0]);
   if (car.year >= 2018) {
     const halo = ferrari ? body : carbon;
@@ -162,6 +226,13 @@ export function buildCar(car) {
 
   // Wheel faces are shared by all four tyres.
   const sidewall = graphic(ctx => {
+    for (const r of [144,155,166,173,218,235]) {
+      ctx.strokeStyle = "#9493984a";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0,0,r,0,2*pi);
+      ctx.stroke();
+    }
     ctx.strokeStyle = early ? "#ececec" : tyreColor;
     ctx.fillStyle = ctx.strokeStyle;
     ctx.lineWidth = 9;
@@ -190,16 +261,27 @@ export function buildCar(car) {
     const disc = (r,d,mat,offset) => {
       add(new T.CylinderGeometry(r,r,d,48),mat,x,radius,face+s*offset).rotation.x = pi/2;
     };
-    disc(rim,.09,carbon,-.052);
-    disc(rim*.78,.022,early ? black : alloy,-.034);
+    // Open barrel and inset rotor, with the caliper behind the spokes.
+    const barrel = add(new T.CylinderGeometry(rim,rim,width,48,1,true),carbon,x,radius,z);
+    barrel.rotation.x = pi/2;
+    disc(rim,.025,black,-.106);
+    box(scarlet,x+(x<0 ? .108 : -.108),radius,face-s*.054,.044,.129,.045,.018);
+    disc(rim*.78,.019,alloy,-.075);
     disc(.058,.046,carbon,-.006);
-    disc(.029,.05,gold,.006);
-    for(let i=0;i<10;i++) {
-      const a = i*pi/5;
-      box(carbon,x+Math.cos(a)*rim*.56,radius+Math.sin(a)*rim*.56,face-s*.006,
-        rim*.85,.022,.024).rotation.z = a;
+    disc(.034,.04,alloy,.002);
+    disc(.024,.04,gold,.007);
+    disc(.013,.009,black,.026);
+    for(let i=0;i<16;i++) {
+      const a = i*pi/8;
+      box(early || car.year === 2018 ? alloy : carbon,x+Math.cos(a)*rim*.56,radius+Math.sin(a)*rim*.56,face-s*.006,
+        rim*.85,.011,.025,.003).rotation.z = a+.08;
     }
-    if (ferrari || car.year === 2008) disc(rim*.98,.012,ferrari ? scarlet : carbon,.01);
+    if (ferrari || car.year === 2008) {
+      disc(rim*.98,.012,ferrari ? scarlet : carbon,.01);
+      for (const factor of [.62,.76,.91]) {
+        add(new T.TorusGeometry(rim*factor,.002,6,48),black,x,radius,face+s*.016);
+      }
+    }
     add(new T.TorusGeometry(rim,.008,8,48),early ? alloy : ferrari ? black : turquoise,x,radius,face);
     add(new T.PlaneGeometry(radius*2,radius*2),sidewall,x,radius,face+s*.002).rotation.y = s > 0 ? 0 : pi;
     if (ferrari) {
@@ -227,11 +309,14 @@ export function buildCar(car) {
         pipe(carbon,.015,[x+offset,h,.12*s],[x,h-.045,track*s]);
       }
     }
+    // Upper and lower wishbones are joined by a diagonal pushrod.
+    pipe(carbon,.017,[-axle+.224,.441,.139*s],[-axle-.036,.197,(track-.142)*s]);
+    pipe(alloy,.007,[-axle+.058,.36,.15*s],[-axle+.062,.314,(track-.14)*s]);
     const pod = ferrari ? .53 : early ? .455 : .5;
     add(shell([
-      [-.39,.427,.096,.184,pod*s],[-.305,.415,.155,.225,pod*s],
+      [-.39,.427,.096,.184,pod*s],[-.305,.415,.151,.218,pod*s],
       [-.06,.355,.231,.237,pod*s],[.27,.34,.219,.224,(pod-.014)*s],
-      [.65,.317,.187,.203,.44*s],[.94,.274,.144,.166,.357*s],[axle-.25,.202,.086,.086,.239*s],
+      [.65,ferrari ? .285 : .317,.179,.191,.426*s],[.94,.253,.133,.141,.348*s],[axle-.25,.202,.086,.086,.239*s],
     ],[-.39,axle-.25,.12,.59,s]),panels.pod);
     // Brake ducts, floor fences and the vanes ahead of the sidepod inlet.
     for (const x of [-axle,axle]) box(carbon,x-.04,.318,(track-.19)*s,.184,.238,.092,.026);
@@ -242,24 +327,29 @@ export function buildCar(car) {
       box(carbon,-.41,.28,.621*s,.121,.316,.016).rotation.z = -.27;
       box(early ? body : turquoise,-.46,.423,.624*s,.107,.019,.023);
     }
-    box(black,-.396,.432,pod*s,.04,.135,.323,.02);
+    box(black,-.394,.432,pod*s,.025,.137,.312,.038);
+    for(let k=0;k<6;k++) box(carbon,-.411,.432,(pod-.111+k*.043)*s,.008,.117,.005);
+    if(ferrari) for(let k=0;k<8;k++) {
+      box(black,.304+k*.035,.534-k*.009,.352*s,.013,.009,.15).rotation.y = -.16*s;
+    }
     pipe(carbon,.014,[-.54,.505,.246*s],[-.49,.622,.52*s]);
     box(body,-.49,.632,.549*s,.093,.067,.164,.03);
     box(carbon,.375,.112,track*.856*s,1.51,.042,.024);
     box(carbon,.325,.092,track*.825*s,1.43,.017,.102);
     box(carbon,tip+.119,nose*.56,.072*s,.12,nose-.05,.025);
-    box(early ? body : carbon,tip+.144,.168,wing*s,.52,.198,.028);
-    plate("front",s,tip+.144,.168,wing+.0145,.515,.193);
+    plate("front",s,tip+.14,.157,wing,.548,.225);
     for (const edge of [.64,.78]) {
       box(carbon,tip+.159,.159,wing*edge*s,.29,.139,.012).rotation.z = .21;
     }
     box(early ? body : carbon,tip+.068,.106,wing*s,.47,.03,.074);
-    box(carbon,axle+.16,.553,.098*s,.087,.578,.034).rotation.z = -.16;
+    box(carbon,axle+.16,.533,.098*s,.069,.542,.034).rotation.z = -.16;
     for(let i=0;i<3;i++) {
       box(carbon,axle+.05+i*.082,.502,.507*s,.024,.182,.014).rotation.z = -.25;
     }
-    box(early ? body : carbon,axle+.225,.79,.51*s,.56,.44,.026,.012);
-    plate("endplate",s,axle+.225,.79,.524,.554,.434);
+    plate("endplate",s,axle+.225,.79,.507,.576,.462);
+    for(let k=0;k<3;k++) {
+      box(carbon,axle+.028,.705-k*.022,.516*s,.064,.008,.008).rotation.z = .26;
+    }
   }
   // The MP4-23 carried a raised bridge over the front wing.
   if (car.year === 2008) {
@@ -278,9 +368,19 @@ export function buildCar(car) {
         -(tip-.108+t*.332+edge*edge*.099)];
     });
     const material = i === 0 || ferrari || (!early && i !== blades-1) ? carbon : accent;
-    add(shell(rows),material).rotation.y = -pi/2;
+    const foil = shell(rows);
+    const p = foil.attributes.position;
+    for (let j=0;j<p.count;j++) {
+      const u = Math.abs(p.getX(j)/wing);
+      const chord = -p.getZ(j)-(tip-.108+t*.332+u*u*.099);
+      p.setY(j,p.getY(j)+chord*(.17+.24*t));
+    }
+    foil.computeVertexNormals();
+    add(foil,material).rotation.y = -pi/2;
   }
-  box(early ? accent : carbon,axle+.194,.84,0,.39,.045,1.01).rotation.z = .24;
+  const rearBlade = [-1,-.86,-.56,0,.56,.86,1].map(u =>
+    [.51*u,.804+.047*u*u,.024,.194,-axle-.194]);
+  add(shell(rearBlade),early ? accent : carbon).rotation.y = -pi/2;
   box(early ? accent : carbon,axle+.393,.956,0,.203,.035,1.01).rotation.z = .52;
   const flap = add(new T.PlaneGeometry(1,.195),panels.rear,axle+.383,.973,0);
   panels.rear.roughness = .59;

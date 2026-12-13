@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { studioFloor, studioLight } from "./studioLighting";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { buildCar } from "./buildCar";
 
@@ -13,6 +13,7 @@ function dispose(root) {
   });
   materials.forEach(material => {
     material.map?.dispose();
+    material.bumpMap?.dispose();
     material.dispose();
   });
 }
@@ -25,15 +26,13 @@ function studio(canvas, onFailure) {
   renderer.toneMappingExposure = .82;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new T.Scene();
-  const room = new RoomEnvironment();
-  const pmrem = new T.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(room, .035);
+  const environment = studioLight(renderer);
   scene.environment = environment.texture;
-  scene.environmentIntensity = .84;
-  room.dispose();
-  pmrem.dispose();
+  scene.environmentIntensity = .96;
+  const floor = studioFloor();
+  scene.add(floor);
 
-  const key = new T.DirectionalLight(0xfff7ed,1.75);
+  const key = new T.DirectionalLight(0xfff7ed,1.55);
   key.position.set(-3,6,4);
   key.castShadow = true;
   key.shadow.mapSize.set(1024,1024);
@@ -43,7 +42,7 @@ function studio(canvas, onFailure) {
   key.shadow.bias = -.00025;
   // The car is stationary. Orbiting only changes the camera.
   key.shadow.autoUpdate = false;
-  const rim = new T.DirectionalLight(0xd9ebff,2.1);
+  const rim = new T.DirectionalLight(0xd9ebff,2.9);
   rim.position.set(2,3,-5);
   scene.add(key,rim);
   const camera = new T.PerspectiveCamera(28,1,.1,60);
@@ -53,28 +52,34 @@ function studio(canvas, onFailure) {
   controls.maxPolarAngle = Math.PI/2-.045;
   controls.rotateSpeed = .65;
   controls.target.set(-.12,.45,0);
-  // Frame the full chassis at the reference distance, even in overhead views.
-  // Zoom changes the actual camera distance independently of this framing.
-  const bounds = new T.Box3(new T.Vector3(-2.76,0,-1.07),new T.Vector3(2.36,1.08,1.07));
-  const corners = Array.from({length: 8}, (_,i) =>
-    new T.Vector3(i & 1 ? bounds.max.x : bounds.min.x, i & 2 ? bounds.max.y : bounds.min.y, i & 4 ? bounds.max.z : bounds.min.z));
+  // Fit the projected outline of the car, ignoring the floor and soft
+  // shadows. Measure at the home distance so user zoom stays independent.
+  const homeDistance = 10;
+  const samples = [];
   const local = new T.Vector3();
   const draw = () => {
+    if (!samples.length) return;
     camera.updateMatrixWorld();
     const distance = controls.getDistance();
-    let tangent = 0;
-    for (const point of corners) {
+    let left=Infinity, right=-Infinity, top=-Infinity, bottom=Infinity;
+    for (const point of samples) {
       local.copy(point).applyMatrix4(camera.matrixWorldInverse);
-      const extent = Math.max(Math.abs(local.x)/camera.aspect,Math.abs(local.y));
-      tangent = Math.max(tangent, extent/(8-distance-local.z));
+      const depth = homeDistance-distance-local.z;
+      const x = local.x/depth, y = local.y/depth;
+      left=Math.min(left,x);
+      right=Math.max(right,x);
+      bottom=Math.min(bottom,y);
+      top=Math.max(top,y);
     }
-    camera.fov = 2*Math.atan(tangent*1.028)*180/Math.PI;
-    camera.updateProjectionMatrix();
+    const halfHeight = Math.max((right-left)/camera.aspect,top-bottom)*.529;
+    camera.fov = 2*Math.atan(halfHeight)*180/Math.PI;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    camera.setViewOffset(w,h,(left+right)*h/(4*halfHeight),-(top+bottom)*h/(4*halfHeight),w,h);
     renderer.render(scene,camera);
   };
   const home = () => {
     camera.zoom = 1;
-    camera.position.copy(controls.target).add(new T.Vector3(-.49,.26,1).normalize().multiplyScalar(8));
+    camera.position.copy(controls.target).add(new T.Vector3(-.61,.315,1).normalize().multiplyScalar(homeDistance));
     camera.updateProjectionMatrix();
     controls.update();
     draw();
@@ -93,7 +98,7 @@ function studio(canvas, onFailure) {
     controls.update();
   };
   controls.minDistance = 3.6;
-  controls.maxDistance = 11;
+  controls.maxDistance = 14;
   controls.addEventListener("change",draw);
   canvas.addEventListener("webglcontextlost",onFailure);
   const observer = new ResizeObserver(resize);
@@ -106,6 +111,17 @@ function studio(canvas, onFailure) {
       if (model) { scene.remove(model); dispose(model); }
       model = buildCar(car);
       scene.add(model);
+      model.updateMatrixWorld();
+      samples.length = 0;
+      model.traverse(mesh => {
+        if (!mesh.isMesh || mesh.material.transparent) return;
+        mesh.geometry.computeBoundingBox();
+        const {min,max} = mesh.geometry.boundingBox;
+        for(let i=0;i<8;i++) {
+          samples.push(new T.Vector3(i&1 ? max.x : min.x, i&2 ? max.y : min.y,
+            i&4 ? max.z : min.z).applyMatrix4(mesh.matrixWorld));
+        }
+      });
       key.shadow.needsUpdate = true;
       resize();
     },
@@ -115,6 +131,8 @@ function studio(canvas, onFailure) {
       controls.removeEventListener("change",draw);
       controls.dispose();
       if (model) dispose(model);
+      floor.geometry.dispose();
+      floor.dispose();
       key.shadow.dispose();
       environment.dispose();
       renderer.dispose();

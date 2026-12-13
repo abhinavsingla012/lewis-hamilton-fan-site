@@ -61,17 +61,16 @@ export const CareerCars = ({ seasons = [], isActive }) => {
     <div className="cars-display" data-chapter-scroll="true">
       <header className="cars-heading">
         <div aria-live="polite" aria-atomic="true">
-          <p data-testid="cars-active-era">{active.team} <span>/</span> {active.year}</p>
+          <p data-testid="cars-active-era">{active.team} <span>/</span> {active.year} <span>/</span> <span className="cars-count" data-testid="cars-active-counter">{twoDigits(activeIndex + 1)} of {twoDigits(cars.length)}</span></p>
           <h2 data-testid="cars-active-model">{model}{variant.length > 0 && <small> {variant.join(" ")}</small>}</h2>
         </div>
         <div className="cars-pager">
-          <span data-testid="cars-active-counter">{twoDigits(activeIndex + 1)} / {twoDigits(cars.length)}</span>
           <button type="button" onClick={() => step(-1)} disabled={!activeIndex} aria-label="Previous car" data-testid="cars-previous-button"><ChevronLeft /></button>
           <button type="button" onClick={() => step(1)} disabled={activeIndex === cars.length - 1} aria-label="Next car" data-testid="cars-next-button"><ChevronRight /></button>
         </div>
       </header>
 
-      <figure className={!showModel && active.widePhoto ? "cars-photo cars-photo-wide" : "cars-photo"} onTouchStart={event => {
+      <figure className="cars-photo" onTouchStart={event => {
         touch.current = !showModel && event.touches.length === 1 ? event.touches[0] : null;
       }} onTouchEnd={swipe} onTouchCancel={() => { touch.current = null; }}>
         {showModel ? <Suspense fallback={<div className="car-studio">Loading model…</div>}>
@@ -79,7 +78,6 @@ export const CareerCars = ({ seasons = [], isActive }) => {
         </Suspense> : <img key={active.id} src={active.image} alt={`Hamilton driving the ${active.year} ${active.team} ${active.model}`}
           style={{ objectPosition: active.imagePosition }} draggable="false" data-testid="cars-active-image" />}
         <figcaption>
-          <span data-testid="cars-active-outcome">{active.position === 1 && <Trophy size={14} aria-hidden="true" />}{active.outcome}</span>
           {showModel ? <span className="car-hint">DRAG TO ROTATE</span> : <a href={active.source} target="_blank" rel="noreferrer" data-testid="cars-active-photo-credit">
             {active.credit} · {active.license} <ArrowUpRight size={13} aria-hidden="true" />
           </a>}
@@ -89,12 +87,18 @@ export const CareerCars = ({ seasons = [], isActive }) => {
         </figcaption>
       </figure>
 
-      <div className="cars-details">
+      <aside className="cars-results">
+        <h3>Season results <span>{active.races} races</span></h3>
         <dl data-testid="cars-active-data">
           {stats.map(([id, label, value]) => <div key={id} data-testid={`cars-active-${id}`}>
-            <dt>{label}</dt><dd>{value}</dd>
+            <dt>{label}</dt><dd>{value}
+              {typeof value === "number" && <meter min="0" max={active.races} value={value} aria-label={`${label} out of ${active.races} races`} />}
+            </dd>
           </div>)}
         </dl>
+        <span data-testid="cars-active-outcome">{active.position === 1 && <Trophy size={14} aria-hidden="true" />}{active.outcome}</span>
+      </aside>
+      <div className="cars-details">
         <div className="cars-modes" role="group" aria-label="Car details">
           <button type="button" aria-pressed={!technical} onClick={() => setTechnical(false)}>Season</button>
           <button type="button" aria-pressed={technical} onClick={() => setTechnical(true)}>Engineering</button>
