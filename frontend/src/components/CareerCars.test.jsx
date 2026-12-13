@@ -1,0 +1,47 @@
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { CareerCars } from "./CareerCars";
+import { ARCHIVE } from "../data/career";
+
+let host, root;
+const render = isActive => act(() => {
+  root.render(<CareerCars isActive={isActive} seasons={ARCHIVE.seasons} />);
+});
+const get = id => host.querySelector(`[data-testid="cars-${id}"]`);
+const key = value => act(() => {
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: value }));
+});
+
+beforeEach(() => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  host = document.createElement("div");
+  root = createRoot(host);
+  render(true);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  delete global.IS_REACT_ACT_ENVIRONMENT;
+});
+
+test("year selection keeps the photo, engineering details and results in sync", () => {
+  act(() => host.querySelector('[aria-pressed="false"]').click());
+  act(() => get("select-2020-button").click());
+  expect(get("active-power-unit").textContent).toContain("M11");
+  expect(get("active-image").alt).toContain("W11");
+  expect(get("active-win-rate").textContent).toContain("69%");
+  act(() => get("next-button").click());
+  expect(get("active-power-unit").textContent).toContain("Ferrari");
+  expect(get("active-win-rate").textContent).toContain("0%");
+  expect(get("next-button").disabled).toBe(true);
+});
+
+test("keys stay within the collection and only work in the open chapter", () => {
+  key("ArrowLeft");
+  expect(get("previous-button").disabled).toBe(true);
+  key("ArrowRight");
+  expect(get("select-2008-button").getAttribute("aria-current")).toBe("step");
+  render(false);
+  key("ArrowRight");
+  expect(get("active-model").textContent).toBe("MP4-23");
+});
