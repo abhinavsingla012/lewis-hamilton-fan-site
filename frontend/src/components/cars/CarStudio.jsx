@@ -19,6 +19,8 @@ function dispose(root) {
 
 function studio(canvas, onFailure) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .82;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -33,6 +35,14 @@ function studio(canvas, onFailure) {
 
   const key = new T.DirectionalLight(0xfff7ed,1.75);
   key.position.set(-3,6,4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024,1024);
+  Object.assign(key.shadow.camera, {left:-3, right:3, bottom:-2.5, top:2.5, near:3, far:13});
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.normalBias = .008;
+  key.shadow.bias = -.00025;
+  // The car is stationary. Orbiting only changes the camera.
+  key.shadow.autoUpdate = false;
   const rim = new T.DirectionalLight(0xd9ebff,2.1);
   rim.position.set(2,3,-5);
   scene.add(key,rim);
@@ -58,13 +68,13 @@ function studio(canvas, onFailure) {
       const extent = Math.max(Math.abs(local.x)/camera.aspect,Math.abs(local.y));
       tangent = Math.max(tangent, extent/(8-distance-local.z));
     }
-    camera.fov = 2*Math.atan(tangent*1.055)*180/Math.PI;
+    camera.fov = 2*Math.atan(tangent*1.028)*180/Math.PI;
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);
   };
   const home = () => {
     camera.zoom = 1;
-    camera.position.copy(controls.target).add(new T.Vector3(-.61,.37,1).normalize().multiplyScalar(8));
+    camera.position.copy(controls.target).add(new T.Vector3(-.49,.26,1).normalize().multiplyScalar(8));
     camera.updateProjectionMatrix();
     controls.update();
     draw();
@@ -96,6 +106,7 @@ function studio(canvas, onFailure) {
       if (model) { scene.remove(model); dispose(model); }
       model = buildCar(car);
       scene.add(model);
+      key.shadow.needsUpdate = true;
       resize();
     },
     destroy() {
@@ -104,6 +115,7 @@ function studio(canvas, onFailure) {
       controls.removeEventListener("change",draw);
       controls.dispose();
       if (model) dispose(model);
+      key.shadow.dispose();
       environment.dispose();
       renderer.dispose();
     },
