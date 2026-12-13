@@ -1,13 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import { careerCars } from "../data/careerCars";
 import { CarSelector } from "./CarSelector";
 
+const CarStudio = lazy(() => import("./cars/CarStudio"));
 const twoDigits = (number) => String(number).padStart(2, "0");
 
 export const CareerCars = ({ seasons = [], isActive }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [technical, setTechnical] = useState(false);
+  const [available, setAvailable] = useState(() => !!window.WebGL2RenderingContext);
+  const [photo, setPhoto] = useState(false);
+  const onFailure = useCallback(() => setAvailable(false), []);
+  const showModel = isActive && available && !photo;
   const touch = useRef(null);
   const cars = useMemo(() => careerCars.map(car => ({
     ...car, ...seasons.find(season => season.year === car.year),
@@ -66,16 +71,21 @@ export const CareerCars = ({ seasons = [], isActive }) => {
         </div>
       </header>
 
-      <figure className={active.widePhoto ? "cars-photo cars-photo-wide" : "cars-photo"} onTouchStart={event => {
-        touch.current = event.touches.length === 1 ? event.touches[0] : null;
+      <figure className={!showModel && active.widePhoto ? "cars-photo cars-photo-wide" : "cars-photo"} onTouchStart={event => {
+        touch.current = !showModel && event.touches.length === 1 ? event.touches[0] : null;
       }} onTouchEnd={swipe} onTouchCancel={() => { touch.current = null; }}>
-        <img key={active.id} src={active.image} alt={`Hamilton driving the ${active.year} ${active.team} ${active.model}`}
-          style={{ objectPosition: active.imagePosition }} draggable="false" data-testid="cars-active-image" />
+        {showModel ? <Suspense fallback={<div className="car-studio">Loading model…</div>}>
+          <CarStudio car={active} onFailure={onFailure} />
+        </Suspense> : <img key={active.id} src={active.image} alt={`Hamilton driving the ${active.year} ${active.team} ${active.model}`}
+          style={{ objectPosition: active.imagePosition }} draggable="false" data-testid="cars-active-image" />}
         <figcaption>
           <span data-testid="cars-active-outcome">{active.position === 1 && <Trophy size={14} aria-hidden="true" />}{active.outcome}</span>
-          <a href={active.source} target="_blank" rel="noreferrer" data-testid="cars-active-photo-credit">
+          {showModel ? <span className="car-hint">DRAG TO ROTATE</span> : <a href={active.source} target="_blank" rel="noreferrer" data-testid="cars-active-photo-credit">
             {active.credit} · {active.license} <ArrowUpRight size={13} aria-hidden="true" />
-          </a>
+          </a>}
+          {available && <button type="button" className="car-view" onClick={() => setPhoto(value => !value)}>
+            {photo ? "3D model" : "Race photo"}
+          </button>}
         </figcaption>
       </figure>
 
