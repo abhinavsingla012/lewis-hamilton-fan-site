@@ -279,5 +279,10 @@ export function livery(car,part,metalness=.32) {
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 8;
-  return new T.MeshStandardMaterial({ map, metalness, roughness: car.year<2010 ? .145 : .32 });
+  const painted = ["cover","pod","nose"].includes(part);
+  return new T.MeshPhysicalMaterial({
+    map, metalness, vertexColors: painted, roughness: car.year < 2010 ? .155 : .34,
+    clearcoat: painted ? (car.year === 2025 ? .22 : .55) : .05,
+    clearcoatRoughness: car.year < 2010 ? .1 : .22,
+  });
 }

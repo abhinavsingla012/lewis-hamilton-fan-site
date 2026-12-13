@@ -10,3 +10,5 @@ Each image is shared under the license shown. CC BY-SA images are redistributed 
 - 2019 W10 EQ Power+: Michał Obrochta, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Lewis_Hamilton_during_Hungarian_Formula_1_GP.jpg
 - 2020 W11 EQ Performance: Eustace Bagge (derivative by Danyele), CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Lewis_Hamilton_2020_Tuscan_Grand_Prix_-_race_day_(cropped).jpg
 - 2025 Ferrari SF-25: Lukas Raich, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:FIA_F1_Austria_2025_Nr._44_Hamilton.jpg
+
+The interactive showroom uses [Studio Small 09](https://polyhaven.com/a/studio_small_09) from Poly Haven (CC0), a 1K Radiance HDR environment used for reflections.
