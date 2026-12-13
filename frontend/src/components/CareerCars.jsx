@@ -1,58 +1,106 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { Gauge, Trophy, Zap } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import { careerCars } from "../data/careerCars";
 import { CarSelector } from "./CarSelector";
 
-export const CareerCars = ({ seasons = [] }) => {
-  const sectionRef = useRef(null);
-  const reduceMotion = useReducedMotion();
+const twoDigits = (number) => String(number).padStart(2, "0");
+
+export const CareerCars = ({ seasons = [], isActive }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const cars = useMemo(() => careerCars.map((car) => ({ ...car, ...(seasons.find((season) => season.year === car.year) || {}) })), [seasons]);
+  const [technical, setTechnical] = useState(false);
+  const touch = useRef(null);
+  const cars = useMemo(() => careerCars.map(car => ({
+    ...car, ...seasons.find(season => season.year === car.year),
+  })), [seasons]);
   const active = cars[activeIndex];
-  const winRate = active.races ? Math.round((active.wins / active.races) * 100) : 0;
-  const moveTo = (index) => setActiveIndex(Math.max(0, Math.min(cars.length - 1, index)));
+  const [model, ...variant] = active.model.split(" ");
+  const winRate = active.races ? Math.round(active.wins / active.races * 100) : 0;
+  const stats = [
+    ["wins", "Wins", active.wins],
+    ["podiums", "Podiums", active.podiums],
+    ["poles", "Poles", active.poles],
+    ["win-rate", "Win rate", `${winRate}%`],
+    ["championship-position", "Standing", `P${active.position}`],
+  ];
+
+  const step = (delta) => setActiveIndex(index =>
+    Math.max(0, Math.min(careerCars.length - 1, index + delta))
+  );
 
   useEffect(() => {
-    [activeIndex - 1, activeIndex + 1].forEach((index) => {
-      if (!cars[index]) return;
-      const image = new Image();
-      image.src = cars[index].image;
-    });
-  }, [activeIndex, cars]);
-
-  useEffect(() => {
+    if (!isActive) return;
     const handleKey = (event) => {
-      const viewport = sectionRef.current?.closest(".circuit-viewport");
-      if (viewport?.dataset.active !== "cars" || viewport?.dataset.traveling === "true") return;
-      if (event.key === "ArrowRight") { event.preventDefault(); setActiveIndex((current) => Math.min(cars.length - 1, current + 1)); }
-      if (event.key === "ArrowLeft") { event.preventDefault(); setActiveIndex((current) => Math.max(0, current - 1)); }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.target.closest?.("input, textarea, select, [contenteditable], .menu-panel, [role=dialog]")) return;
+      event.preventDefault();
+      step(event.key === "ArrowRight" ? 1 : -1);
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [cars.length]);
+  }, [isActive]);
 
-  return <section ref={sectionRef} className="cars-section cars-v2" style={{ "--car-era-color": active.teamColor }} data-testid="career-cars-section">
-    <motion.div key={`backdrop-${active.id}`} className="cars-v2-backdrop" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? .01 : .5 }} aria-hidden="true"><img src={active.image} alt="" style={{ objectPosition: active.imagePosition }} /></motion.div>
-    <div className="cars-v2-scrim" aria-hidden="true" /><div className="cars-v2-grid" aria-hidden="true" />
-    <motion.img key={`car-${active.id}`} className="cars-v2-car" src={active.image} alt={`${active.year} ${active.team} ${active.model}`} style={{ objectPosition: active.imagePosition }} initial={reduceMotion ? false : { opacity: 0, x: 22, scale: 1.025 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: reduceMotion ? .01 : .55, ease: [0.22, 1, 0.36, 1] }} decoding="async" draggable="false" data-testid="cars-active-image" />
-    <span className="cars-v2-model-ghost" aria-hidden="true">{active.model}</span>
+  const swipe = (event) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY) * 1.5)) {
+      step(dx < 0 ? 1 : -1);
+    }
+  };
 
-    <motion.header key={`identity-${active.id}`} className="cars-v2-identity" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? .01 : .35 }}>
-      <p data-testid="cars-active-era"><i />{active.team} · {active.year}</p><h2 data-testid="cars-active-model">{active.model}</h2><strong data-testid="cars-active-chapter">{active.chapter}</strong>
-      <p className="cars-v2-significance" data-testid="cars-active-significance">{active.significance}</p><span className="cars-v2-moment" data-testid="cars-active-moment">{active.moment}</span>
-    </motion.header>
+  return <section className="cars-section" style={{ "--livery": active.teamColor }}
+    aria-label="Career-defining cars" data-testid="career-cars-section">
+    <div className="cars-display" data-chapter-scroll="true">
+      <header className="cars-heading">
+        <div aria-live="polite" aria-atomic="true">
+          <p data-testid="cars-active-era">{active.team} <span>/</span> {active.year}</p>
+          <h2 data-testid="cars-active-model">{model}{variant.length > 0 && <small> {variant.join(" ")}</small>}</h2>
+        </div>
+        <div className="cars-pager">
+          <span data-testid="cars-active-counter">{twoDigits(activeIndex + 1)} / {twoDigits(cars.length)}</span>
+          <button type="button" onClick={() => step(-1)} disabled={!activeIndex} aria-label="Previous car" data-testid="cars-previous-button"><ChevronLeft /></button>
+          <button type="button" onClick={() => step(1)} disabled={activeIndex === cars.length - 1} aria-label="Next car" data-testid="cars-next-button"><ChevronRight /></button>
+        </div>
+      </header>
 
-    <motion.aside key={`metric-${active.id}`} className="cars-v2-dominance" initial={reduceMotion ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reduceMotion ? .01 : .38 }}>
-      <p>HAMILTON / SEASON OUTPUT</p><div><strong data-testid="cars-active-hero-value">{active.heroValue || String(active.wins).padStart(2, "0")}</strong><span data-testid="cars-active-hero-label">{active.heroLabel || "WINS"}</span></div><b data-testid="cars-active-outcome"><Trophy />{active.outcome}</b>
-    </motion.aside>
+      <figure className={active.widePhoto ? "cars-photo cars-photo-wide" : "cars-photo"} onTouchStart={event => {
+        touch.current = event.touches.length === 1 ? event.touches[0] : null;
+      }} onTouchEnd={swipe} onTouchCancel={() => { touch.current = null; }}>
+        <img key={active.id} src={active.image} alt={`Hamilton driving the ${active.year} ${active.team} ${active.model}`}
+          style={{ objectPosition: active.imagePosition }} draggable="false" data-testid="cars-active-image" />
+        <figcaption>
+          <span data-testid="cars-active-outcome">{active.position === 1 && <Trophy size={14} aria-hidden="true" />}{active.outcome}</span>
+          <a href={active.source} target="_blank" rel="noreferrer" data-testid="cars-active-photo-credit">
+            {active.credit} · {active.license} <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+        </figcaption>
+      </figure>
 
-    <div className="cars-v2-data" data-testid="cars-active-data">
-      <div className="cars-v2-stats"><div data-testid="cars-active-podiums"><strong>{active.podiums}</strong><span>PODIUMS</span></div><div data-testid="cars-active-poles"><strong>{active.poles}</strong><span>POLES</span></div><div data-testid="cars-active-win-rate"><strong>{winRate}%</strong><span>WIN RATE</span></div><div data-testid="cars-active-championship-position"><strong>P{active.position}</strong><span>STANDING</span></div></div>
-      <div className="cars-v2-technical"><div><Zap aria-hidden="true"/><span>POWER UNIT</span><strong data-testid="cars-active-power-unit">{active.powerUnit}</strong></div><div><Gauge aria-hidden="true"/><span>ENGINEERING IDENTITY</span><strong data-testid="cars-active-engineering">{active.engineering}</strong></div></div>
-      <a href={active.source} target="_blank" rel="noreferrer" data-testid="cars-active-photo-credit">PHOTO / {active.credit} · {active.license}</a>
+      <div className="cars-details">
+        <dl data-testid="cars-active-data">
+          {stats.map(([id, label, value]) => <div key={id} data-testid={`cars-active-${id}`}>
+            <dt>{label}</dt><dd>{value}</dd>
+          </div>)}
+        </dl>
+        <div className="cars-modes" role="group" aria-label="Car details">
+          <button type="button" aria-pressed={!technical} onClick={() => setTechnical(false)}>Season</button>
+          <button type="button" aria-pressed={technical} onClick={() => setTechnical(true)}>Engineering</button>
+        </div>
+        <div className="cars-copy">
+          {technical ? <>
+            <h3 data-testid="cars-active-power-unit">{active.powerUnit}</h3>
+            <p data-testid="cars-active-engineering">{active.engineering}</p>
+          </> : <>
+            <h3 data-testid="cars-active-chapter">{active.chapter}</h3>
+            <p data-testid="cars-active-significance">{active.significance}</p>
+            <span data-testid="cars-active-moment">{active.moment}</span>
+          </>}
+        </div>
+      </div>
     </div>
-
-    <CarSelector cars={cars} activeIndex={activeIndex} onChange={moveTo} />
+    <CarSelector cars={cars} activeIndex={activeIndex} onChange={setActiveIndex} />
   </section>;
 };
