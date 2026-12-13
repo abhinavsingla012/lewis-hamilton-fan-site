@@ -57,3 +57,15 @@ test("each archive car has a distinct studio configuration and a photo fallback"
     expect(get("active-photo-credit").getAttribute("href")).toBe(car.source);
   }
 });
+
+test("the performance meters use the selected season's starts as their scale", () => {
+  for (const year of [2007, 2020, 2025]) {
+    act(() => get(`select-${year}-button`).click());
+    const season = ARCHIVE.seasons.find(entry => entry.year === year);
+    for (const key of ["wins", "podiums", "poles"]) {
+      const meter = get(`active-${key}`).querySelector("meter");
+      expect(meter.max).toBe(season.races);
+      expect(meter.value).toBe(season[key]);
+    }
+  }
+});
