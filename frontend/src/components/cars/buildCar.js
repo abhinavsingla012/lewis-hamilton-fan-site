@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { livery } from "./livery";
+import { bodyProfile } from "./bodyProfiles";
 import { models } from "./models";
 
 const pi = Math.PI;
@@ -53,13 +54,14 @@ function shell(sectionsIn, projection) {
   const surface = geometry.toNonIndexed();
   geometry.dispose();
   const pos = surface.attributes.position;
-  const uv = [];
+  const uv = [], occlusion = [];
   const [start,end,bottom,top,side] = projection;
   const sections = new Map(rows.map(([x,y,h]) => [Math.fround(x),{y,h}]));
   for (let i=0; i<pos.count; i+=3) {
-    const flank = side === "nose" && Math.abs(
-      surface.attributes.normal.getZ(i)+surface.attributes.normal.getZ(i+1)+surface.attributes.normal.getZ(i+2)
-    ) > 2.07;
+    // Split on a fixed longitude so both triangles of a quad always
+    // sample the same part of the paint atlas, even on a taper.
+    const band = faces[i] % (n/2);
+    const flank = side === "nose" && band >= 5 && band < 15;
     const far = side && side !== "nose" ? side < 0 : pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2)<0;
     for (let j=i; j<i+3; j++) {
       const x = (pos.getX(j)-start)/(end-start);
@@ -69,6 +71,9 @@ function shell(sectionsIn, projection) {
       const y = side === "nose" ? 0 : side
         ? .5 + (pos.getY(j)-section.y)/(2*section.h)
         : (pos.getY(j)-bottom)/(Math.min(top,section.y+section.h)-bottom);
+      const depth = T.MathUtils.clamp((pos.getY(j)-section.y)/section.h,-1,1);
+      const light = .56+.44*T.MathUtils.smoothstep(depth,-1,.22);
+      occlusion.push(light,light,light);
       if (flank) {
         const u = T.MathUtils.clamp((pos.getX(j)-start)/(-.37-start),.002,.998);
         uv.push(.5+u*.5, (far ? 0 : .5)+T.MathUtils.clamp(pos.getY(j)/.64,.002,.998)*.5);
@@ -76,6 +81,7 @@ function shell(sectionsIn, projection) {
       else uv.push(x,((far ? 0 : 1)+T.MathUtils.clamp(y,.002,.998))/2);
     }
   }
+  surface.setAttribute("color",new T.Float32BufferAttribute(occlusion,3));
   surface.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   return surface;
 }
@@ -182,17 +188,21 @@ export function buildCar(car) {
   add(shell([[-.93,.085,.025,.23],[-.48,.085,.025,track*.73],
     [-.27,.085,.025,track*.93],[axle-.37,.085,.025,track*.83],
     [axle+.16,.085,.025,.49]]),floor);
-  add(shell([
-    [tip,nose,.042,.073],[tip+.1,nose+.02,.067,.105],
-    [-axle,.385,.085,.145],[-1.12,.455,.118,.205],[-.78,.46,.16,.27],
-    [-.5,.365,.23,.305],[.18,.36,.24,.31],[.96,.27,.175,.24],[axle+.1,.22,.12,.14],
-  ],[tip,-.68,0,1,"nose"]),panels.nose);
-  const crown = early ? .52 : car.year === 2014 ? .37 : ferrari ? .63 : .78;
-  add(shell([
-    [.041,.663,.211,.146],[.105,.681,.282,.18],[.26,.662,.299,.215],
-    [crown,.636,.306,.208],[crown+.14,.591,.278,.176],
-    [axle-.35,.515,.242,.148],[axle-.15,.444,.164,.098],[axle+.02,.359,.084,.081],
-  ],[.04,axle+.02,.25,.965]),panels.cover);
+  const shape = bodyProfile(car.id,models[car.id]);
+  add(shell(shape.nose,[tip,-.68,0,1,"nose"]),panels.nose);
+  add(shell(shape.cover,[.04,axle+.043,.25,.965]),panels.cover);
+  if (car.year >= 2018) {
+    // A narrow fin continues the engine cover above the exhaust.
+    const fin = new T.Shape();
+    fin.moveTo(.22,.944);
+    fin.lineTo(car.year === 2018 ? .72 : 1.036,car.year === 2018 ? .85 : .934);
+    fin.lineTo(axle-.112,.558);
+    fin.lineTo(axle-.15,.428);
+    fin.lineTo(.24,.654);
+    fin.closePath();
+    const blade = new T.ExtrudeGeometry(fin,{depth:.009,bevelEnabled:false});
+    add(blade,ferrari ? body : carbon,0,0,-.0045);
+  }
   const intake = add(new T.TorusGeometry(.102,.016,10,48),body,.041,.785,0);
   intake.rotation.y = -pi/2;
   intake.scale.x = early ? .95 : 1.35;
@@ -202,7 +212,7 @@ export function buildCar(car) {
   box(carbon,.03,.785,0,.015,.18,.012);
   box(carbon,.21,.989,0,.052,.075,.05);
   box(ferrari || car.year === 2007 ? paint("#faff11") : early ? accent : carbon,.205,1.041,0,.08,.051,.31,.024);
-  if (early) pipe(accent,.009,[.14,.966,0],[.45,.946,0],[.69,.854,0],[axle-.35,.683,0]);
+  if (early) pipe(accent,.009,...shape.cover.slice(1,-2).map(([x,y,h])=>[x,y+h,0]));
   // An unoccupied cockpit displays the steering wheel and head restraints.
   const cockpit = add(new T.SphereGeometry(1,48,20),black,-.244,.546,0);
   cockpit.scale.set(.335,.077,.227);
@@ -254,9 +264,16 @@ export function buildCar(car) {
   function wheel(x,s,width) {
     const z = track*s, face = z+s*width/2;
     const rim = ferrari ? .225 : .17;
-    const profile = [[rim,-width/2],[radius-.038,-width/2],[radius-.012,-width/2+.009],
-      [radius,-width/2+.035],[radius,width/2-.035],[radius-.012,width/2-.009],
-      [radius-.038,width/2],[rim,width/2],[rim,-width/2]];
+    const half = width/2;
+    const shoulder = [[rim,half],[radius-.058,half+.001],[radius-.032,half-.003],
+      [radius-.017,half-.008],[radius-.006,half-.018],[radius-.001,half-.028],[radius,half-.038]];
+    const profile = shoulder.map(([r,y])=>[r,-y]);
+    const grooves = early ? [-.09,-.03,.03,.09] : car.year === 2014 ? Array.from({length:9},(_,i)=>(i-4)*.027) : [];
+    for(const y of grooves) {
+      if (Math.abs(y) > half-.045) continue;
+      profile.push([radius,y-.006],[radius-.008,y-.003],[radius-.008,y+.003],[radius,y+.006]);
+    }
+    profile.push(...shoulder.reverse(),[rim,-half]);
     add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64),rubber,x,radius,z).rotation.x = pi/2;
     const disc = (r,d,mat,offset) => {
       add(new T.CylinderGeometry(r,r,d,48),mat,x,radius,face+s*offset).rotation.x = pi/2;
@@ -283,7 +300,7 @@ export function buildCar(car) {
       }
     }
     add(new T.TorusGeometry(rim,.008,8,48),early ? alloy : ferrari ? black : turquoise,x,radius,face);
-    add(new T.PlaneGeometry(radius*2,radius*2),sidewall,x,radius,face+s*.002).rotation.y = s > 0 ? 0 : pi;
+    add(new T.PlaneGeometry(radius*2,radius*2),sidewall,x,radius,face+s*.003).rotation.y = s > 0 ? 0 : pi;
     if (ferrari) {
       disc(.096,.016,black,.022);
       disc(.034,.021,gold,.028);
@@ -293,12 +310,7 @@ export function buildCar(car) {
       add(new T.CircleGeometry(.005,6),alloy,x+Math.sin(a)*rim*.86,
         radius+Math.cos(a)*rim*.86,face+s*.017).rotation.y = s>0 ? 0 : pi;
     }
-    if (car.year === 2014) for (let i=-4;i<=4;i++) {
-      add(new T.TorusGeometry(radius,.004,5,64),black,x,radius,z+i*.028);
-    }
-    if (early) for(const offset of [-.09,-.03,.03,.09]) {
-      add(new T.TorusGeometry(radius,.005,6,64),black,x,radius,z+offset);
-    }
+
   }
 
   for (const s of sides) {
@@ -312,12 +324,17 @@ export function buildCar(car) {
     // Upper and lower wishbones are joined by a diagonal pushrod.
     pipe(carbon,.017,[-axle+.224,.441,.139*s],[-axle-.036,.197,(track-.142)*s]);
     pipe(alloy,.007,[-axle+.058,.36,.15*s],[-axle+.062,.314,(track-.14)*s]);
-    const pod = ferrari ? .53 : early ? .455 : .5;
-    add(shell([
-      [-.39,.427,.096,.184,pod*s],[-.305,.415,.151,.218,pod*s],
-      [-.06,.355,.231,.237,pod*s],[.27,.34,.219,.224,(pod-.014)*s],
-      [.65,ferrari ? .285 : .317,.179,.191,.426*s],[.94,.253,.133,.141,.348*s],[axle-.25,.202,.086,.086,.239*s],
-    ],[-.39,axle-.25,.12,.59,s]),panels.pod);
+    const podRows = shape.pod(s);
+    add(shell(podRows,[-.39,axle-.25,.12,.59,s]),panels.pod);
+    const [,inletY,inletH,inletW,inletZ] = podRows[0];
+    const pod = Math.abs(inletZ);
+    // Close the undercut into the centre tub and form a continuous shoulder.
+    const shoulder = podRows.map(([x,y,h,w,z]) =>
+      [x+.01, y-.015, h*.84, Math.abs(z)*.5, z*.55]);
+    add(shell(shoulder),body);
+    add(shell([[-.32,.19,.085,.133,.281*s],[-.08,.196,.124,.187,.307*s],
+      [.35,.181,.106,.179,.298*s],[.89,.169,.075,.134,.241*s],
+      [axle-.36,.129,.047,.075,.2*s]]),floor);
     // Brake ducts, floor fences and the vanes ahead of the sidepod inlet.
     for (const x of [-axle,axle]) box(carbon,x-.04,.318,(track-.19)*s,.184,.238,.092,.026);
     for(let i=0; i<(early ? 2 : ferrari ? 4 : 6); i++) {
@@ -327,13 +344,29 @@ export function buildCar(car) {
       box(carbon,-.41,.28,.621*s,.121,.316,.016).rotation.z = -.27;
       box(early ? body : turquoise,-.46,.423,.624*s,.107,.019,.023);
     }
-    box(black,-.394,.432,pod*s,.025,.137,.312,.038);
-    for(let k=0;k<6;k++) box(carbon,-.411,.432,(pod-.111+k*.043)*s,.008,.117,.005);
-    if(ferrari) for(let k=0;k<8;k++) {
-      box(black,.304+k*.035,.534-k*.009,.352*s,.013,.009,.15).rotation.y = -.16*s;
+    const duct = add(new T.SphereGeometry(1,32,16),black,-.395,inletY,inletZ);
+    duct.scale.set(.018,inletH*.83,inletW*.95);
+    pipe(carbon,.009,[-.393,inletY,inletZ-inletW*.94],[-.402,inletY+inletH*.76,inletZ-inletW*.63],
+      [-.409,inletY+inletH*.88,inletZ],[-.402,inletY+inletH*.76,inletZ+inletW*.63],[-.393,inletY,inletZ+inletW*.94]);
+    if (early) {
+      const vane = [[-.31,.54,.014,.11,.52],[-.02,.604,.016,.148,.563],[.32,.595,.013,.158,.56],[.55,.522,.011,.112,.503]];
+      add(shell(vane.map(([x,y,h,w,z])=>[x,y,h,w,z*s])),body);
+      pipe(carbon,.012,[.35,.49,.56*s],[.37,.579,.569*s]);
+      pipe(accent,.014,[-.312,.54,.611*s],[-.02,.603,.706*s],[.32,.597,.714*s],[.55,.521,.61*s]);
+    } else if (!ferrari) {
+      for(let i=0;i<4;i++) {
+        const x = -.62+i*.066;
+        pipe(carbon,.009,[x,.105,.424*s],[x+.019,.18,.508*s],[x+.064,.226,.687*s]);
+      }
+      pipe(turquoise,.012,[-.43,inletY+.088,pod*s],[-.45,inletY+.105,.716*s],[-.438,.366,.75*s],[-.34,.203,.74*s]);
     }
-    pipe(carbon,.014,[-.54,.505,.246*s],[-.49,.622,.52*s]);
+    if(ferrari) for(let k=0;k<8;k++) {
+      box(black,.304+k*.035,.531-k*.01,.413*s,.014,.013,.132).rotation.y = -.16*s;
+    }
+    pipe(carbon,.012,[-.54,.505,.246*s],[-.49,.622,.52*s]);
+    if (car.year >= 2018) pipe(carbon,.008,[-.448,.516,.385*s],[-.46,.61,.588*s]);
     box(body,-.49,.632,.549*s,.093,.067,.164,.03);
+    box(alloy,-.443,.632,.549*s,.006,.04,.127,.003);
     box(carbon,.375,.112,track*.856*s,1.51,.042,.024);
     box(carbon,.325,.092,track*.825*s,1.43,.017,.102);
     box(carbon,tip+.119,nose*.56,.072*s,.12,nose-.05,.025);

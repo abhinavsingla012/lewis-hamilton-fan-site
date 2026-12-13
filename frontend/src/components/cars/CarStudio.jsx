@@ -3,18 +3,25 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { studioFloor, studioLight } from "./studioLighting";
 import { Minus, Plus, RotateCcw } from "lucide-react";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { chassisUrl, loadChassis } from "./chassis";
 import { buildCar } from "./buildCar";
 
 function dispose(root) {
   const materials = new Set();
   root.traverse(node => {
     node.geometry?.dispose();
-    if (node.material) materials.add(node.material);
+    if (Array.isArray(node.material)) node.material.forEach(m => materials.add(m));
+    else if (node.material) materials.add(node.material);
   });
+  const textures = new Set();
   materials.forEach(material => {
-    material.map?.dispose();
-    material.bumpMap?.dispose();
+    Object.values(material).forEach(value => { if (value?.isTexture) textures.add(value); });
     material.dispose();
+  });
+  textures.forEach(texture => {
+    texture.dispose();
+    texture.image?.close?.();
   });
 }
 
@@ -26,7 +33,7 @@ function studio(canvas, onFailure) {
   renderer.toneMappingExposure = .82;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new T.Scene();
-  const environment = studioLight(renderer);
+  let environment = studioLight(renderer);
   scene.environment = environment.texture;
   scene.environmentIntensity = .96;
   const floor = studioFloor();
@@ -104,28 +111,61 @@ function studio(canvas, onFailure) {
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   home();
-  let model;
+  let model, pending;
+  let closed = false;
+  // Keep the softbox rig usable while the measured studio panorama loads.
+  new HDRLoader().load("/images/cars/studio_small_09_1k.hdr", texture => {
+    if (!closed) {
+      const generator = new T.PMREMGenerator(renderer);
+      const measured = generator.fromEquirectangular(texture);
+      generator.dispose();
+      environment.dispose();
+      environment = measured;
+      scene.environment = measured.texture;
+      scene.environmentIntensity = .67;
+      scene.environmentRotation.y = 1.27;
+      draw();
+    }
+    texture.dispose();
+  }, undefined, () => { /* The softbox rig remains active. */ });
+
+  function install(next) {
+    if (model) { scene.remove(model); dispose(model); }
+    model = next;
+    scene.add(model);
+    model.updateMatrixWorld();
+    samples.length = 0;
+    model.traverse(mesh => {
+      if (!mesh.isMesh || mesh.material.transparent && !mesh.material.depthWrite) return;
+      mesh.geometry.computeBoundingBox();
+      const {min,max} = mesh.geometry.boundingBox;
+      for(let i=0;i<8;i++) {
+        samples.push(new T.Vector3(i&1 ? max.x : min.x, i&2 ? max.y : min.y,
+          i&4 ? max.z : min.z).applyMatrix4(mesh.matrixWorld));
+      }
+    });
+    key.shadow.needsUpdate = true;
+    resize();
+  }
   return {
     home, zoom, controls,
     select(car) {
-      if (model) { scene.remove(model); dispose(model); }
-      model = buildCar(car);
-      scene.add(model);
-      model.updateMatrixWorld();
-      samples.length = 0;
-      model.traverse(mesh => {
-        if (!mesh.isMesh || mesh.material.transparent) return;
-        mesh.geometry.computeBoundingBox();
-        const {min,max} = mesh.geometry.boundingBox;
-        for(let i=0;i<8;i++) {
-          samples.push(new T.Vector3(i&1 ? max.x : min.x, i&2 ? max.y : min.y,
-            i&4 ? max.z : min.z).applyMatrix4(mesh.matrixWorld));
-        }
+      pending?.abort();
+      install(buildCar(car));
+      const url = chassisUrl(car.id);
+      if (!url) return;
+      pending = new AbortController();
+      const { signal } = pending;
+      loadChassis(car.id,url,signal).then(next => {
+        if (signal.aborted) dispose(next);
+        else install(next);
+      }).catch(error => {
+        if (!signal.aborted) console.warn("Using local chassis",car.id,error);
       });
-      key.shadow.needsUpdate = true;
-      resize();
     },
     destroy() {
+      closed = true;
+      pending?.abort();
       canvas.removeEventListener("webglcontextlost",onFailure);
       observer.disconnect();
       controls.removeEventListener("change",draw);
