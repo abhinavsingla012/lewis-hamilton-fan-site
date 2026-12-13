@@ -211,3 +211,50 @@
 @media (prefers-reduced-motion: reduce) {
   .cars-strip img { transition: none; }
 }
+
+.car-studio {
+  position: relative;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--livery) 16%, #34363d), transparent 72%);
+}
+.car-studio canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.car-studio canvas:active { cursor: grabbing; }
+.car-tools {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #101115ab;
+}
+.car-tools button, .cars-photo .car-view {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 22px;
+}
+.cars-photo .car-view {
+  border: 1px solid #ffffff55;
+  padding-inline: 14px;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.car-tools button:hover, .cars-photo .car-view:hover { color: black; background: white; }
+.car-hint { color: var(--muted); }
+@media (max-width: 850px) {
+  .car-studio { height: min(56vw, 36svh); }
+  .cars-photo .car-view { padding-inline: 9px; }
+  .car-tools button { min-width: 34px; min-height: 34px; }
+}
+@media (max-width: 380px) {
+  .cars-photo .car-hint { display: none; }
+}

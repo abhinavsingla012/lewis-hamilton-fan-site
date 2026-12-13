@@ -45,3 +45,15 @@ test("keys stay within the collection and only work in the open chapter", () => 
   key("ArrowRight");
   expect(get("active-model").textContent).toBe("MP4-23");
 });
+
+test("each archive car has a distinct studio configuration and a photo fallback", () => {
+  const { models } = require("./cars/models");
+  const { careerCars } = require("../data/careerCars");
+  expect(Object.keys(models).sort()).toEqual(careerCars.map(car => car.id).sort());
+  expect(new Set(Object.values(models).map(model => JSON.stringify(model))).size).toBe(careerCars.length);
+  for (const car of careerCars) {
+    act(() => get(`select-${car.year}-button`).click());
+    expect(get("active-image").getAttribute("src")).toBe(car.image);
+    expect(get("active-photo-credit").getAttribute("href")).toBe(car.source);
+  }
+});
