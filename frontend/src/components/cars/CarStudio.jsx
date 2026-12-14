@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { studioFloor, studioLight } from "./studioLighting";
+import { prepareVisibility, studioFloor, studioLight } from "./studioLighting";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { chassisUrl, loadChassis } from "./chassis";
@@ -130,7 +130,9 @@ function studio(canvas, onFailure) {
   }, undefined, () => { /* The softbox rig remains active. */ });
 
   function install(next) {
-    if (model) { scene.remove(model); dispose(model); }
+    // Keep shared shader programs alive until the next chassis has rendered.
+    const previous = model;
+    if (previous) scene.remove(previous);
     model = next;
     scene.add(model);
     model.updateMatrixWorld();
@@ -146,16 +148,25 @@ function studio(canvas, onFailure) {
     });
     key.shadow.needsUpdate = true;
     resize();
+    if (previous) dispose(previous);
   }
   return {
     home, zoom, controls,
     select(car) {
       pending?.abort();
-      install(buildCar(car));
+      const localCar = buildCar(car);
+      const applyVisibility = prepareVisibility(localCar);
       const url = chassisUrl(car.id);
-      if (!url) return;
       pending = new AbortController();
       const { signal } = pending;
+      fetch(`/images/cars/lighting/${car.id}.bin`,{signal})
+        .then(response => response.ok ? response.arrayBuffer() : null)
+        .then(buffer => {
+          if (buffer && !signal.aborted && model === localCar &&
+              applyVisibility(new Uint8Array(buffer))) draw();
+        }).catch(() => { /* The procedural shadows remain available offline. */ });
+      install(localCar);
+      if (!url) return;
       loadChassis(car.id,url,signal).then(next => {
         if (signal.aborted) dispose(next);
         else install(next);

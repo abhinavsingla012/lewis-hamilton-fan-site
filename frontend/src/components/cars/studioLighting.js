@@ -74,3 +74,59 @@ export function studioFloor() {
   floor.renderOrder = -2;
   return floor;
 }
+
+// scripts/bakeCars.mjs writes one visibility byte per opaque vertex, then
+// the floor in local plane coordinates. Leave the soft shadows in place
+// if an older cached file no longer matches this chassis.
+export function prepareVisibility(root) {
+  const parts = root.children.filter(part => !part.material.transparent);
+  const w = 384, h = 192;
+  const count = parts.reduce((n,part) => n+part.geometry.attributes.position.count,0);
+
+
+  // A linear ramp on a second UV channel lets Three's physical materials
+  // interpolate visibility without affecting paint, decals or direct light.
+  const ramp = new T.DataTexture(new Uint8Array([0,255]),2,1,T.RedFormat);
+  ramp.channel = 1;
+  ramp.magFilter = ramp.minFilter = T.LinearFilter;
+  ramp.needsUpdate = true;
+  // Start fully lit so loading the bake never triggers a new shader compile.
+  const channels = parts.map(({geometry,material}) => {
+    const uv = new T.BufferAttribute(new Float32Array(2*geometry.attributes.position.count).fill(.75),2);
+    geometry.setAttribute("uv1",uv);
+    material.aoMap = ramp;
+    return uv;
+  });
+  return bytes => {
+    if (bytes.length !== count+w*h) return false;
+    let offset = 0;
+    for (const uv of channels) {
+      for (let i=0;i<uv.count;i++) uv.setX(i,.25+.5*bytes[offset++]/255);
+      uv.needsUpdate = true;
+    }
+    addContactShadow(root,bytes.subarray(count),w,h);
+    return true;
+  };
+}
+
+function addContactShadow(root,bytes,w,h) {
+  const pixels = new Uint8Array(w*h*4);
+  for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++) {
+    const i=y*w+x;
+    const fade=T.MathUtils.smoothstep(Math.min(x,w-1-x,y,h-1-y),0,25);
+    let light=0;
+    for(let j=i-w;j<=i+w;j+=w)
+      light+=bytes[j-1]+2*bytes[j]+bytes[j+1];
+    pixels[i*4+3]=Math.round(247*fade*(1-(light/(12*255))**2));
+  }
+  const map = new T.DataTexture(pixels,w,h);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  const contact = new T.Mesh(new T.PlaneGeometry(6.4,3.2),
+    new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
+  contact.rotation.x = -Math.PI/2;
+  contact.position.y = -.004;
+  contact.renderOrder = -1;
+  for (const part of root.children) if (part.name === "fallback-shadow") part.visible=false;
+  root.add(contact);
+}

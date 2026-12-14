@@ -1,5 +1,5 @@
 import * as T from "three";
-import { models } from "./models";
+import { models } from "./models.js";
 import { siHp, siShell, siFerrari, siVodafone, siSap, siPuma, siEpson, siBlackberry, siMclaren } from "simple-icons";
 
 const white = "#fff", dark = "#070912", aqua = "#00cbbb", red = "#fc2409";
@@ -238,6 +238,18 @@ function paintPanel(ctx,car,part,reverse) {
     if (ferrari) for (const x of [205,500,795]) icon(siHp,x,250,209,414,"#0081cf");
     else text(mclaren ? "vodafone" : "PETRONAS",500,253,924,302);
   }
+  if (part === "flap") {
+    fill(mclaren ? red : dark);
+    if (ferrari) path("M0 0H390L312 500H0ZM1000 0H610L688 500H1000Z",base);
+    for (const x of [225,775]) {
+      if (mclaren) {
+        icon(siVodafone,x-123,250,47,265,white);
+        text("vodafone",x+31,250,231,202);
+      } else {
+        text("UniCredit",x,250,212,198);
+      }
+    }
+  }
   if (part === "front") {
     fill(mclaren ? silver : dark);
     if (mclaren) text("MM",500,260,463,175,dark,"bold Georgia");
@@ -253,7 +265,7 @@ function paintPanel(ctx,car,part,reverse) {
 export function livery(car,part,metalness=.32) {
   const canvas = document.createElement("canvas");
   const both = ["cover","pod","endplate","front"].includes(part);
-  const size = ["cover","pod","nose"].includes(part) ? 1024 : 512;
+  const size = ["cover","pod","nose","flap"].includes(part) ? 1024 : 512;
   canvas.width = part === "nose" ? 2*size : size;
   canvas.height = both || part === "nose" ? size : size/2;
   const ctx = canvas.getContext("2d");
