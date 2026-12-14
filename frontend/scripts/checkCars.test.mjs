@@ -5,6 +5,7 @@ import { buildCar } from "../src/components/cars/buildCar.js";
 import { powertrain } from "../src/components/cars/powertrain.js";
 import { prepareVisibility } from "../src/components/cars/studioLighting.js";
 import { careerCars } from "../src/data/careerCars.js";
+import { studioAspect } from "../src/components/cars/studioCamera.js";
 
 for (const car of careerCars) test(car.model, () => {
   const model = buildCar(car, {panel:()=>({}),decal:()=>({transparent:true})});
@@ -25,5 +26,15 @@ for (const car of careerCars) test(car.model, () => {
     }
     mesh.geometry.computeBoundingBox();
     assert.ok(!mesh.geometry.boundingBox.isEmpty());
+  }
+});
+
+test("Cycles portraits match the live camera aspect", () => {
+  for (const {id} of careerCars) {
+    const image = readFileSync(new URL(`../public/images/cars/studio/${id}.webp`,import.meta.url));
+    assert.equal(image.toString("ascii",8,16),"WEBPVP8 ",id);
+    assert.equal(image.readUInt32LE(4)+8,image.length,id);
+    assert.equal(image.readUInt16LE(26),1824,id);
+    assert.equal(image.readUInt16LE(26)/image.readUInt16LE(28),studioAspect,id);
   }
 });

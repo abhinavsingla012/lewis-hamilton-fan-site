@@ -207,6 +207,9 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     [-.32,.057,.019,track*.934],[axle-.48,.057,.019,track*.932],
     [axle-.292,.063,.022,.498],[axle+.16,.086,.026,.49]]),floor);
   add(shell(shape.nose,[tip,-.68,0,1,"nose"]),panels.nose);
+  // Lower tub flows into the leading splitter beneath the driver.
+  add(shell([[-1.042,.269,.052,.109],[-.872,.234,.111,.136],
+    [-.642,.181,.122,.201],[-.443,.163,.119,.248],[.065,.154,.107,.248]]),carbon);
   const coverStart = root.children.length;
   add(shell([[.294,.304,.164,.217],[.553,.313,.186,.268],
     [1.016,.284,.163,.204],[axle-.115,.256,.11,.139],[axle+.243,.25,.081,.093]]),carbon);
@@ -229,7 +232,7 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   removableSince(coverStart);
   // Curved roll-hoop inlet with a recessed throat and separated air channels.
   const inlet = new T.Shape();
-  const width = modern ? .161 : early ? .084 : .109;
+  const width = modern ? .158 : early ? .088 : .107;
   function port(path,w,h) {
     path.moveTo(0,h);
     path.bezierCurveTo(w*.96,h,w*1.18,h*.55,w*.79,-h*.54);
@@ -244,6 +247,9 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   add(roll,car.year===2020 ? scarlet : body,.083,.791,0).rotation.y=-pi/2;
   add(new T.ShapeGeometry(hole),black,.041,.791,0).rotation.y=-pi/2;
   if(modern) for(const s of sides) box(carbon,.01,.791,.061*s,.062,.185,.009).rotation.x=-.18*s;
+  // Fair the roll hoop into the spine, with a carbon camera bracket.
+  add(shell([[-.008,.893,.014,.038],[.047,.894,.033,.086],
+    [.104,.897,.046,.104],[.197,.894,.058,.104],[.34,.862,.052,.09]]),body).name="bodywork";
   box(carbon,.14,.951,0,.054,.088,.057);
   box(ferrari || car.year === 2007 ? paint("#faff11") : early ? accent : carbon,.139,1.004,0,.081,.047,.301,.023);
   if (early) pipe(accent,.009,...shape.cover.slice(1,-2).map(([x,y,h])=>[x,y+h,0])).name="bodywork";
@@ -269,7 +275,7 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     ctx.arc(0,0,ferrari ? 168 : 133,0,2*pi,true);
     ctx.fillStyle=side;
     ctx.fill();
-    const ink = early ? "#e7e5dd" : tyreColor;
+    const ink = early ? "#d6d5d1" : tyreColor;
     ctx.strokeStyle = ink;
     ctx.lineWidth = ferrari ? 6 : 7;
     if (!early) {
@@ -291,12 +297,19 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     for (let i=0;i<27;i++) ctx.fillRect(-27+i*2,147,i%3===0 ? 1.7 : 1,8);
     ctx.restore();
     ctx.fillStyle = ink;
-    ctx.font = "italic 900 41px Arial";
+    ctx.font = "italic bold 36px sans-serif";
     ctx.textAlign = "center";
     for (const word of early ? ["BRIDGESTONE","POTENZA"] : ["PIRELLI",narrow ? "CINTURATO" : "P ZERO"]) {
       ctx.save();
+      if(word==="PIRELLI") {
+        ctx.beginPath();
+        ctx.arc(0,0,217,-pi/2-.602,-pi/2+.58);
+        ctx.strokeStyle=ink;
+        ctx.lineWidth=5;
+        ctx.stroke();
+      }
       const width = ctx.measureText(word).width;
-      const arc = word==="BRIDGESTONE" ? 1.66 : word==="CINTURATO" ? 1.51 : 1.24;
+      const arc = word==="BRIDGESTONE" ? 1.68 : word==="CINTURATO" ? 1.51 : 1.22;
       ctx.rotate(-arc/2);
       for(const c of word) {
         const step=arc*ctx.measureText(c).width/width;
@@ -412,19 +425,34 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
         const outerY = upper ? (raised ? .51 : .389) : .207;
         const swept = !front && car.year===2020 && !upper;
         const anchor = swept ? .072+offset*.56 : offset;
-        const arm = pipe(carbon,.018,[x+anchor,innerY,.115*s],[x,outerY,pickup*s]);
-        const points = arm.geometry.attributes.position;
-        for(let i=0;i<points.count;i++) {
-          const y = i<9 ? innerY : outerY;
-          points.setY(i,y+(points.getY(i)-y)*.51);
-        }
-        arm.geometry.computeVertexNormals();
+        // Sweep a tapered aerofoil along the suspension arm. The chord
+        // lies fore/aft even when the two mounting points differ in height.
+        const stations=[.08,.16,.31,.62,.89,1].map(t=>[
+          (.063+(pickup-.063)*t)*s,innerY+t*(outerY-innerY),
+          .0115-.003*t, (front ? .048 : .041)-.017*t,-x-anchor*(1-t)
+        ]);
+        add(shell(s>0 ? stations : stations.reverse()),carbon).rotation.y=-pi/2;
+        const clevis=add(new T.SphereGeometry(1,16,8),carbon,x+anchor*.84,innerY,.154*s);
+        clevis.scale.set(.068,.023,.044);
       }
       const pull = front ? ferrari : !early;
-      pipe(carbon,.016,[x+(front ? .27 : -.223),pull ? .18 : .46,.146*s],
+      pipe(carbon,.018,[x+(front ? .27 : -.223),pull ? .212 : .452,.084*s],
         [x-.027,pull ? .431 : .184,pickup*s]);
       pipe(alloy,.009,[x+.13,.353,.13*s],[x-.04,.312,pickup*s]);
       box(carbon,x-.019,.322,pickup*s,.176,.231,.09,.032);
+      const duct = add(new T.SphereGeometry(1,24,12),carbon,x-.108,.324,pickup*s);
+      duct.scale.set(.078,.107,.067);
+      const aperture=add(new T.SphereGeometry(1,24,12),black,x-.158,.321,pickup*s);
+      aperture.scale.set(.035,.081,.052);
+      pipe(black,.006,[x+.04,.364,.12*s],[x-.027,.34,.442*s],[x-.065,.312,pickup*s]);
+    }
+    // Vertical turning vanes straddle the keel, ahead of the radiator.
+    if(!ferrari) for(let j=0;j<(modern ? 4 : 2);j++) {
+      const x=-.866+j*.086;
+      const z=.222+j*.05;
+      const vane=add(shell([[x,.205,.092,.005,s*z],[x+.036,.214,.132,.006,s*(z+.009)],
+        [x+.132,.176,.115,.005,s*(z+.058)],[x+.184,.105,.047,.004,s*(z+.094)]]),carbon);
+      vane.name="turning-vane";
     }
     const sideStart = root.children.length;
     const podRows = shape.pod(s);
@@ -454,6 +482,11 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     const duct = add(new T.SphereGeometry(1,32,16),black,mouth-.012,inletY,inletZ);
     duct.scale.set(.029,inletH*.88,inletW*.96);
     const lip = ferrari ? body : carbon;
+    pipe(lip,.009,[mouth-.012,inletY,inletZ-inletW*.95],
+      [mouth-.018,inletY-inletH*.71,inletZ-inletW*.68],
+      [mouth-.019,inletY-inletH*.91,inletZ],
+      [mouth-.018,inletY-inletH*.71,inletZ+inletW*.68],
+      [mouth-.012,inletY,inletZ+inletW*.95]);
     pipe(lip,.011,[mouth-.01,inletY,inletZ-inletW*.95],[mouth-.034,inletY+inletH*.77,inletZ-inletW*.69],
       [mouth-.049,inletY+inletH*.91,inletZ],[mouth-.034,inletY+inletH*.77,inletZ+inletW*.69],[mouth-.01,inletY,inletZ+inletW*.95]);
     if(ferrari || car.year===2020) {
@@ -461,6 +494,10 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
         [mouth+.03,inletY-inletH,.016,inletW,inletZ]]),body);
     }
     if (early) {
+      // Front pod splitter and the rising turnover at the outer corner.
+      add(shell([[-.57,.091,.012,.079,.556*s],[-.4,.101,.015,.131,.56*s],
+        [-.245,.13,.014,.102,.584*s],[-.105,.191,.012,.066,.58*s]]),body);
+      pipe(accent,.007,[-.57,.091,.634*s],[-.4,.101,.692*s],[-.245,.13,.683*s],[-.105,.191,.646*s]);
       const chimney = [[.186,.535,.077,.06,.48*s],[.266,.596,.103,.069,.473*s],[.384,.638,.084,.064,.441*s]];
       add(shell(chimney),body);
       const opening = add(new T.SphereGeometry(1,24,12),black,.386,.644,.441*s);
@@ -511,15 +548,23 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       add(shell([[tip,.134,.065,.019,.123*s],[tip+.113,.164,.073,.023,.119*s],
         [tip+.255,.211,.041,.022,.106*s]]),body);
     } else if(ferrari) {
-      add(shell([[tip,.119,.021,.009,.039*s],[tip+.073,.139,.049,.012,.052*s],
-        [tip+.17,.182,.041,.011,.067*s]]),body);
+      add(shell([[tip,.111,.021,.009,.039*s],[tip+.073,.128,.046,.012,.052*s],
+        [tip+.17,.154,.058,.011,.067*s]]),body);
     } else {
-      box(carbon,tip+.119,nose*.56,.072*s,.12,nose-.05,.025);
+      add(shell([[tip+.018,nose*.6,nose*.31,.007,.052*s],
+        [tip+.062,nose*.56,nose*.4,.013,.061*s],
+        [tip+.163,nose*.61,nose*.46,.011,.071*s],
+        [tip+.218,nose*.75,nose*.34,.006,.076*s]]),carbon);
     }
     if(modern) {
       add(shell([[tip+.148,.139,.01,.068,.051*s],[tip+.572,.185,.012,.142,.143*s],
         [-1.318,.214,.009,.135,.174*s],[-1.09,.277,.007,.085,.227*s]]),carbon);
     }
+    // Curved footplate curls up into the wing tip. The underside continues
+    // the mainplane instead of leaving a gap at the outer fence.
+    const returnRows = [.79,.9,.96,.985,1].map(u=>[
+      u*wing*s,.068+.04*((u-.79)/.21)**4,.007,.113,-(tip+.009+.067*u*u)]);
+    add(shell(s>0 ? returnRows : returnRows.reverse()),carbon).rotation.y=-pi/2;
     plate("front",s,tip+.14,.157,wing,.548,.225);
     if(ferrari) {
       const fence = new T.Shape();
@@ -563,11 +608,12 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const splitWing = narrow || modern;
   const flapPaint = early || ferrari || car.year>=2019 ? panel(car,"flap",.22) : null;
   const sweep = ferrari ? .182 : modern ? .137 : .079;
-  const wingX = (u,t) => tip-.108+t*.332+sweep*u*u;
+  const wingX = (u,t) => tip-.108+t*(early ? .294 : .332)+sweep*u*u;
   const wingY = (u,t) => {
     const rise=Math.sin(Math.abs(u)*pi*.83);
-    const crown=ferrari ? .062*(1-Math.abs(u)) : 0;
-    return .072+crown+t*.09+rise*(.024+.071*t);
+    const crown=ferrari ? .047*(1-Math.abs(u)) : 0;
+    const mount = ferrari ? 1-T.MathUtils.smoothstep(Math.abs(u),.05,.235) : 0;
+    return .061+crown+t*(.099-.075*mount)+rise*(.019+.065*t)-mount*.024;
   };
   for(let i=0;i<blades;i++) {
     const t=i/(blades-1);
@@ -577,7 +623,7 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
         : [-1,-.87,-.55,-.3,-.14,0,.14,.3,.55,.87,1];
       const rows=span.map(u=>{
         const point=split && Math.abs(u)<.28;
-        return [u*wing,wingY(u,t),point ? .004 : .008,point ? .036 : i===0 ? .094 : .069,-wingX(u,t)];
+        return [u*wing,wingY(u,t),point ? .004 : .008,point ? .036 : i===0 ? .1 : early ? .083 : .069,-wingX(u,t)];
       });
       const foil=shell(rows);
       const p=foil.attributes.position, uv=[];

@@ -7,6 +7,7 @@ import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { chassisUrl, loadChassis } from "./chassis";
 import { powertrain } from "./powertrain";
 import { buildCar } from "./buildCar";
+import { carAngle, homeDistance, frameCar, studioAspect } from "./studioCamera";
 
 function dispose(root) {
   const materials = new Set();
@@ -26,7 +27,7 @@ function dispose(root) {
   });
 }
 
-function studio(canvas, onFailure) {
+function studio(canvas, onFailure, onHomeChange) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -62,38 +63,39 @@ function studio(canvas, onFailure) {
   controls.target.set(-.12,.45,0);
   // Fit the projected outline of the car, ignoring the floor and soft
   // shadows. Measure at the home distance so user zoom stays independent.
-  const homeDistance = 13;
+  const homeEye = new T.Vector3(...carAngle).setLength(homeDistance).add(controls.target);
+  let atHome = true;
   let mode = "Car";
   const samples = [];
   const local = new T.Vector3();
   const draw = () => {
     if (!samples.length) return;
     camera.updateMatrixWorld();
-    const distance = controls.getDistance();
-    let left=Infinity, right=-Infinity, top=-Infinity, bottom=Infinity;
-    for (const point of samples) {
-      local.copy(point).applyMatrix4(camera.matrixWorldInverse);
-      const depth = homeDistance-distance-local.z;
-      const x = local.x/depth, y = local.y/depth;
-      left=Math.min(left,x);
-      right=Math.max(right,x);
-      bottom=Math.min(bottom,y);
-      top=Math.max(top,y);
+    const resting = mode === "Car" && camera.position.distanceToSquared(homeEye) < 1e-10;
+    if (resting !== atHome) {
+      atHome = resting;
+      onHomeChange(resting);
     }
-    const detail = mode === "Cockpit" ? .58 : 1.24;
-    const halfHeight = mode === "Car" ? Math.max((right-left)/camera.aspect,top-bottom)*.517
-      : detail/homeDistance*Math.max(.69,1/camera.aspect);
-    camera.fov = 2*Math.atan(halfHeight)*180/Math.PI;
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (mode !== "Car") camera.clearViewOffset();
-    else camera.setViewOffset(w,h,(left+right)*h/(4*halfHeight),-(top+bottom)*h/(4*halfHeight),w,h);
+    if (!w || !h) return;
+    if (mode === "Car") {
+      const aspect = Math.min(studioAspect, camera.aspect);
+      const frame = frameCar(samples,camera.matrixWorldInverse,controls.getDistance(),aspect,local);
+      const width = h*aspect;
+      camera.fov = 2*Math.atan(frame.half)*180/Math.PI;
+      camera.setViewOffset(w,h,frame.shiftX*width,-frame.shiftY*width,w,h);
+    } else {
+      const detail = mode === "Cockpit" ? .58 : 1.24;
+      camera.fov = 2*Math.atan(detail/homeDistance*Math.max(.69,1/camera.aspect))*180/Math.PI;
+      camera.clearViewOffset();
+    }
     renderer.render(scene,camera);
   };
   const home = () => {
     camera.zoom = 1;
     const cockpit = mode === "Cockpit", engine = mode === "Engine";
     controls.target.set(cockpit ? -.266 : engine ? .682 : -.12,cockpit ? .558 : .45,0);
-    const angle = cockpit ? [.67,1.63,.29] : engine ? [.34,1.21,1] : [-.57,.151,1];
+    const angle = cockpit ? [.67,1.63,.29] : engine ? [.34,1.21,1] : carAngle;
     camera.position.copy(controls.target).add(new T.Vector3(...angle).normalize().multiplyScalar(homeDistance));
     camera.updateProjectionMatrix();
     controls.update();
@@ -210,6 +212,10 @@ function studio(canvas, onFailure) {
 
 export default function CarStudio({ car, onFailure, onPhoto }) {
   const [mode,setMode] = useState("Car");
+  const [atHome,setAtHome] = useState(true);
+  const [loaded,setLoaded] = useState(null);
+  const portrait = chassisUrl(car.id) ? null : `/images/cars/studio/${car.id}.webp`;
+  const showPortrait = portrait && loaded === car.id && mode === "Car" && atHome;
   const canvas = useRef(null);
   const view = useRef(null);
   useEffect(() => () => {
@@ -221,7 +227,7 @@ export default function CarStudio({ car, onFailure, onPhoto }) {
     // development StrictMode replays the initial effect.
     const frame = requestAnimationFrame(() => {
       try {
-        view.current ??= studio(canvas.current,onFailure);
+        view.current ??= studio(canvas.current,onFailure,setAtHome);
         view.current.select(car,mode);
       } catch (error) {
         console.warn("Unable to render chassis",car.id,error);
@@ -247,9 +253,13 @@ export default function CarStudio({ car, onFailure, onPhoto }) {
     controls.update();
   }
   return <>
-    <div className="car-studio" data-spatial-interactive="true">
+    <div className={showPortrait ? "car-studio is-portrait" : "car-studio"}
+      style={showPortrait ? { "--portrait": `url("${portrait}")` } : undefined} data-spatial-interactive="true">
       <canvas ref={canvas} tabIndex={0} onKeyDown={navigate}
         aria-label={`${mode} view. 3D study of the ${car.year} ${car.team} ${car.model}. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset.`} />
+      {portrait && <img key={car.id} className="studio-portrait" alt="" draggable={false}
+        src={portrait} onLoad={() => setLoaded(car.id)}
+        onError={() => setLoaded(null)} />}
       {mode === "Engine" && <span className="engine-label">{car.powerUnit} · Illustrated layout</span>}
     </div>
     <figcaption className="studio-actions">
