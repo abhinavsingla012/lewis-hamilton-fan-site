@@ -20,8 +20,9 @@ export function carbonFibre() {
   weave.magFilter = T.LinearFilter;
   weave.anisotropy = 4;
   weave.needsUpdate = true;
-  return new T.MeshStandardMaterial({
-    map: weave, roughness: .43, metalness: .16, side: T.DoubleSide, envMapIntensity: .52,
+  return new T.MeshPhysicalMaterial({
+    map: weave, roughness: .65, metalness: .08, side: T.DoubleSide,
+    specularIntensity: .34, envMapIntensity: .36,
   });
 }
 
@@ -56,7 +57,7 @@ export function racingRubber(wet) {
       const dust = noise()*19 + abrasion*(streak + 4*Math.sin(x*.08+y*5));
       // Alternating drainage blocks on the blue-banded Suzuka wet tyre.
       const channel = (x+Math.abs(y-128)*.69+(y<128 ? 9 : 0))%16;
-      const value = wet && channel<3 && abrasion>.4 ? 9 : 36+dust;
+      const value = wet && channel<3 && abrasion>.4 ? 9 : 40+dust*1.32;
       image.set([value,value+1,value+3,255],4*(y*512+x));
     }
   }
@@ -69,6 +70,6 @@ export function racingRubber(wet) {
   tread.colorSpace = T.SRGBColorSpace;
   tread.anisotropy = 4;
   tread.needsUpdate = true;
-  return new T.MeshStandardMaterial({map:tread, bumpMap:tread, bumpScale:.007,
-    roughness:.66, metalness:0, envMapIntensity:.76});
+  return new T.MeshStandardMaterial({map:tread, bumpMap:tread, bumpScale:.012,
+    roughness:.78, metalness:0, envMapIntensity:.58});
 }

@@ -2,7 +2,7 @@ import * as T from "three";
 import { models } from "./models.js";
 import { siHp, siShell, siFerrari, siVodafone, siSap, siPuma, siEpson, siBlackberry, siMclaren } from "simple-icons";
 
-const white = "#fff", dark = "#070912", aqua = "#00cbbb", red = "#fc2409";
+const white = "#fff", dark = "#070912", aqua = "#00cbbb", red = "#ff2105";
 
 // Draw in a 1000 x 500 design space. The second side has reversed panel
 // coordinates but the type and brand marks must still read left to right.
@@ -79,21 +79,31 @@ function paintPanel(ctx,car,part,reverse) {
   const {year} = car;
   const mclaren = year < 2010, ferrari = year === 2025, black = year === 2020;
   const {text,icon,path,oval,star,drop} = artwork(ctx,reverse);
-  const silver = mclaren ? "#a9b1ba" : year === 2014 ? "#adb9bb" : "#939da6";
-  const base = mclaren ? silver : ferrari ? "#ba001d" : black ? "#101219" : silver;
+  const silver = mclaren ? "#bbc2c8" : year === 2014 ? "#adb9bb" : "#939da6";
+  const base = mclaren ? silver : ferrari ? "#c3001a" : black ? "#101219" : silver;
   const number = String(models[car.id].number);
   const ink = black || ferrari ? white : dark;
   const fill = color => { ctx.fillStyle = color; ctx.fillRect(0,0,1000,500); };
   fill(base);
 
+  if (part === "sill") {
+    fill("#14171d");
+    text("ambipar",141,117,101,52);
+    text("VGW",127,292,92,83);
+    text("PLAY",201,292,54,64,"#dbbe64");
+    for(const [i,label] of ["VISTAJET","SKF","NGK","MAHLE","brembo"].entries())
+      text(label,474+i*91,223,76,94);
+    oval(928,247,61,193,"#848991");
+    text("FIA",928,247,47,92,dark);
+  }
   if (part === "pod") {
     if (year === 2018 || year === 2014) fill("#42505a");
     if (mclaren) {
       const panel = "M57 75Q95 42 244 103C540 235 824 194 1050 145L1040 370C665 287 374 479 167 393Q16 354 57 75Z";
       path(panel,dark,26);
       path(panel,red);
-      icon(siVodafone,194,233,149,260,white);
-      text("vodafone",438,298,332,77);
+      icon(siVodafone,186,233,142,238,white);
+      text("vodafone",463,268,386,92);
     } else if (ferrari) {
       path("M0 350 Q400 460 1000 289 V500H0Z",dark);
       oval(169,216,137,203,"#ffda00");
@@ -101,7 +111,7 @@ function paintPanel(ctx,car,part,reverse) {
       text("CEVA",368,192,173,55);
       text("LOGISTICS",368,237,153,21);
       text("PERONI",365,301,143,36);
-      text("Ray-Ban",632,245,282,84,white,"italic Georgia");
+      text("Ray-Ban",602,221,282,119,white,"italic Georgia");
       icon(siPuma,56,118,68,107,white);
     } else {
       const stripe = year === 2014 ? "M0 269 Q361 397 1020 224"
@@ -124,19 +134,25 @@ function paintPanel(ctx,car,part,reverse) {
       path("M-10 0H1020V65Q405 11 -10 38Z",red);
       if (year === 2008) path("M0 333Q205 235 578 449L772 500H0Z","#414950");
       path("M0 355 Q260 254 570 491H302Z",red);
-      text("Santander",181,86,187,31,dark);
-      text("Mobil 1",315,169,325,79,dark);
+      text("Santander",193,68,185,26,dark);
+      text("Mobil",251,148,222,63,dark);
+      text("1",403,148,42,63,dark);
       star(142,257,52,65,dark);
       text("Mercedes-Benz",321,258,287,36,dark,"normal Georgia");
       text("BOSS",88,324,90,22,dark);
     } else if (ferrari) {
-      path("M122 0H538L610 271H479L394 204H232Z",white);
+      path("M122 0H538L665 338H489L394 249H232Z",white);
+      path("M325 231L544 176L585 293L366 322Z","#24262c");
+      for(let i=0;i<12;i++) {
+        const x=333+i*18;
+        path(`M${x} ${234-4.4*i}l33 ${82+2*i}`,"#46484c",4);
+      }
       oval(363,146,143,182,white);
       icon(siHp,363,146,138,181,"#0081cf");
       text("ZCG",82,108,98,32);
       text("IBM",135,238,114,45);
-      text("44",747,164,132,98);
-      text("UniCredit",756,266,218,44);
+      text("44",747,135,121,85);
+      text("UniCredit",754,233,213,59);
     } else {
       if (year >= 2019) {
         const fade = ctx.createLinearGradient(98,125,750,250);
@@ -271,12 +287,38 @@ function paintPanel(ctx,car,part,reverse) {
       text("S C H A F F H A U S E N",500,351,586,43);
     }
   }
+  // Shut lines and flush quarter-turn fasteners follow the panel atlas.
+  // The thin highlight sits on the illuminated side of the gap.
+  function joint(d, bolts) {
+    ctx.save();
+    ctx.translate(1.3,1.4);
+    path(d,"rgba(255,255,255,.29)",1.7);
+    ctx.restore();
+    path(d,"rgba(6,9,13,.6)",1.65);
+    for(const [x,y] of bolts) {
+      oval(x,y,5,6,"#121419");
+      oval(x,y,3.4,4.2,"#a8adb1");
+      path(`M${x-1.3} ${y+1}l2.6 -2`,"#16191c",1);
+    }
+  }
+  if (part==="cover") {
+    joint("M42 0Q37 118 43 166L76 271L76 485",[[50,78],[56,178],[83,281]]);
+    joint("M540 0Q554 62 572 128L621 308",[[553,37],[582,134],[607,228]]);
+  }
+  if (part==="pod") {
+    joint("M30 0Q18 198 45 313L78 500",[[34,97],[35,251],[62,366]]);
+    joint("M0 402Q352 471 1000 352",[[122,418],[357,423],[623,405]]);
+  }
+  if (part==="nose") joint("M0 160H1000",[[411,165],[589,165]]);
+  if (part==="front" || part==="endplate")
+    joint("M78 378L911 378",[[149,367],[825,367]]);
+
 }
 
 // Normalised UVs address the near and far halves of the same texture atlas.
 export function livery(car,part,metalness=.32) {
   const canvas = document.createElement("canvas");
-  const both = ["cover","pod","endplate","front"].includes(part);
+  const both = ["cover","pod","endplate","front","sill"].includes(part);
   const size = ["cover","pod","nose","flap"].includes(part) ? 1024 : 512;
   canvas.width = part === "nose" ? 2*size : size;
   canvas.height = both || part === "nose" ? size : size/2;
@@ -303,10 +345,29 @@ export function livery(car,part,metalness=.32) {
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 8;
-  const painted = ["cover","pod","nose"].includes(part);
-  return new T.MeshPhysicalMaterial({
-    map, metalness, vertexColors: painted, roughness: car.year < 2010 ? .155 : .34,
-    clearcoat: painted ? (car.year === 2025 ? .22 : .55) : .05,
-    clearcoatRoughness: car.year < 2010 ? .1 : .22,
+  const painted = ["cover","pod","nose","sill"].includes(part);
+  const chrome = car.year < 2010;
+  const satin = car.year === 2025 || car.year === 2020;
+  const material = new T.MeshPhysicalMaterial({
+    map, vertexColors: painted, metalness: satin ? .065 : chrome ? (painted ? .81 : .52) : metalness,
+    roughness: satin ? .52 : chrome ? .241 : .34,
+    clearcoat: painted ? (satin ? .065 : .23) : .035,
+    clearcoatRoughness: satin ? .4 : .2,
   });
+  // The same atlas carries the metallic substrate and the opaque vinyl.
+  // Sample the original linear albedo before the vertex cavity tint. This
+  // keeps white lettering, black ink and saturated graphics non-metallic.
+  material.dithering = true;
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        float hi = max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b);
+        float lo = min(min(diffuseColor.r,diffuseColor.g),diffuseColor.b);
+        float silver = smoothstep(.07,.24,lo)*(1.-smoothstep(.63,.85,hi))*
+          (1.-smoothstep(.12,.245,hi-lo));`)
+      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+        metalnessFactor *= silver;
+        roughnessFactor = mix(max(.415,roughnessFactor),roughnessFactor,silver);`);
+  };
+  return material;
 }

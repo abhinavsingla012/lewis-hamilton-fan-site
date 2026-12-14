@@ -19,8 +19,8 @@
   gap: 2.5svh;
   padding: 96px 2.3vw 3svh;
   background:
-    radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--livery) 12%, #343940), transparent 54%),
-    linear-gradient(#08090b 12%, #181c22 52%, #0a0b0e 75%, #060708);
+    radial-gradient(ellipse 45% 27% at 50% 48%, #707780 0%, #3c4249 41%, transparent 90%),
+    linear-gradient(#060708 10%, #14171b 40%, #1e2227 54%, #0e1013 71%, #060708 92%);
   color: #faf9f5;
   font: var(--mono);
 }
