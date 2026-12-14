@@ -21,3 +21,21 @@ The [Mercedes control descriptions](https://www.mercedesamgf1.com/news/explained
 ## Updating the models
 
 Run `node scripts/bakeCars.mjs` from the frontend directory after geometry changes. Append chassis IDs to regenerate only those cars. The visibility bytes must follow the order of opaque mesh vertices. Run `node --test scripts/checkCars.test.mjs` to check the meshes, bodywork separation and lighting files. Engine mode uses dynamic lighting because the exterior bake includes panels that have been removed.
+
+### Studio views
+
+The opening and reset views use a Cycles render of the same exterior mesh. Orbit, zoom and detail views use WebGL. Imported GLB files bypass the portrait. Rebuild portraits after changes to geometry, paint, decals, framing or studio lighting. The generated images are served directly, so the frontend build does not require Blender.
+
+From `frontend`, with Node 22+ and Blender 4.3.2 on PATH, run
+
+```bash
+tools=$(mktemp -d)
+npm install --prefix "$tools" --no-audit --no-fund @napi-rs/canvas@0.1.80
+NODE_PATH="$tools/node_modules" node scripts/studio/export.mjs "$tools/scenes"
+for id in mp4-22 mp4-23 w05 w09 w10 w11 sf-25; do
+  blender -b --factory-startup --python-exit-code 1 -P scripts/studio/render.py -- \
+    "$tools/scenes/$id" "public/images/cars/studio/$id.webp" 1824 24 || exit 1
+done
+```
+
+The exporter also accepts chassis IDs after the output directory. Use the same IDs in the render loop. Canvas text uses installed system fonts, so check lettering before replacing images from a different machine.

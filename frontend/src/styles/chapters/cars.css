@@ -19,7 +19,7 @@
   gap: 2.5svh;
   padding: 96px 2.3vw 3svh;
   background:
-    radial-gradient(ellipse 45% 27% at 50% 48%, #707780 0%, #3c4249 41%, transparent 90%),
+    radial-gradient(ellipse 45% 27% at 50% 48%, #35383d 0%, #222529 41%, transparent 90%),
     linear-gradient(#060708 10%, #14171b 40%, #1e2227 54%, #0e1013 71%, #060708 92%);
   color: #faf9f5;
   font: var(--mono);
@@ -242,6 +242,7 @@
 }
 
 .car-studio {
+  container-type: size;
   position: relative;
   min-height: 0;
 }
@@ -253,6 +254,36 @@
   cursor: grab;
   touch-action: none;
 }
+/* Extend the studio light past the film edge without cropping the wings. */
+.cars-section:has(.car-studio) { background: #060708; }
+.is-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 240cqh);
+  aspect-ratio: 2.4;
+  background: var(--portrait) center / cover;
+  filter: blur(4cqw) saturate(.3);
+  pointer-events: none;
+}
+.cars-photo .studio-portrait {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 240cqh);
+  height: auto;
+  pointer-events: none;
+  animation: none;
+  opacity: 0;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent),
+    linear-gradient(to bottom, transparent, black 10%, black 86%, transparent),
+    radial-gradient(ellipse 48% 40% at 100% 100%, transparent, black 96%);
+  mask-composite: intersect;
+}
+.is-portrait .studio-portrait { opacity: 1; }
+.is-portrait canvas { opacity: 0; }
+.is-portrait:has(canvas:focus-visible) { outline: 2px solid white; }
 .car-studio canvas:active { cursor: grabbing; }
 .cars-photo .studio-actions { gap: clamp(5px, 1vw, 16px); flex-wrap: wrap; }
 .cars-photo :is(.car-tools,.car-views) {

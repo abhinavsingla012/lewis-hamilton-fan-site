@@ -135,10 +135,10 @@ function paintPanel(ctx,car,part,reverse) {
       if (year === 2008) path("M0 333Q205 235 578 449L772 500H0Z","#414950");
       path("M0 355 Q260 254 570 491H302Z",red);
       text("Santander",193,68,185,26,dark);
-      text("Mobil",251,148,222,63,dark);
-      text("1",403,148,42,63,dark);
-      star(142,257,52,65,dark);
-      text("Mercedes-Benz",321,258,287,36,dark,"normal Georgia");
+      text("Mobil",242,137,216,59,dark);
+      text("1",384,137,42,59,dark);
+      star(125,218,45,56,dark);
+      text("Mercedes-Benz",289,221,263,30,dark,"normal Georgia");
       text("BOSS",88,324,90,22,dark);
     } else if (ferrari) {
       path("M122 0H538L665 338H489L394 249H232Z",white);
