@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { prepareVisibility, studioFloor, studioLight } from "./studioLighting";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { chassisUrl, loadChassis } from "./chassis";
+import { powertrain } from "./powertrain";
 import { buildCar } from "./buildCar";
 
 function dispose(root) {
@@ -62,6 +63,7 @@ function studio(canvas, onFailure) {
   // Fit the projected outline of the car, ignoring the floor and soft
   // shadows. Measure at the home distance so user zoom stays independent.
   const homeDistance = 10;
+  let mode = "Car";
   const samples = [];
   const local = new T.Vector3();
   const draw = () => {
@@ -78,15 +80,21 @@ function studio(canvas, onFailure) {
       bottom=Math.min(bottom,y);
       top=Math.max(top,y);
     }
-    const halfHeight = Math.max((right-left)/camera.aspect,top-bottom)*.529;
+    const detail = mode === "Cockpit" ? .58 : 1.24;
+    const halfHeight = mode === "Car" ? Math.max((right-left)/camera.aspect,top-bottom)*.529
+      : detail/homeDistance*Math.max(.69,1/camera.aspect);
     camera.fov = 2*Math.atan(halfHeight)*180/Math.PI;
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    camera.setViewOffset(w,h,(left+right)*h/(4*halfHeight),-(top+bottom)*h/(4*halfHeight),w,h);
+    if (mode !== "Car") camera.clearViewOffset();
+    else camera.setViewOffset(w,h,(left+right)*h/(4*halfHeight),-(top+bottom)*h/(4*halfHeight),w,h);
     renderer.render(scene,camera);
   };
   const home = () => {
     camera.zoom = 1;
-    camera.position.copy(controls.target).add(new T.Vector3(-.61,.315,1).normalize().multiplyScalar(homeDistance));
+    const cockpit = mode === "Cockpit", engine = mode === "Engine";
+    controls.target.set(cockpit ? -.266 : engine ? .682 : -.12,cockpit ? .558 : .45,0);
+    const angle = cockpit ? [.67,1.63,.29] : engine ? [.34,1.21,1] : [-.61,.315,1];
+    camera.position.copy(controls.target).add(new T.Vector3(...angle).normalize().multiplyScalar(homeDistance));
     camera.updateProjectionMatrix();
     controls.update();
     draw();
@@ -138,7 +146,7 @@ function studio(canvas, onFailure) {
     model.updateMatrixWorld();
     samples.length = 0;
     model.traverse(mesh => {
-      if (!mesh.isMesh || mesh.material.transparent && !mesh.material.depthWrite) return;
+      if (!mesh.visible || !mesh.isMesh || mesh.material.transparent && !mesh.material.depthWrite) return;
       mesh.geometry.computeBoundingBox();
       const {min,max} = mesh.geometry.boundingBox;
       for(let i=0;i<8;i++) {
@@ -152,9 +160,22 @@ function studio(canvas, onFailure) {
   }
   return {
     home, zoom, controls,
-    select(car) {
+    select(car, nextMode) {
+      if (nextMode !== mode) {
+        mode = nextMode;
+        samples.length = 0;
+        home();
+      }
       pending?.abort();
       const localCar = buildCar(car);
+      if (mode === "Engine") {
+        // The exterior bake includes shadows from the removable panels.
+        // Keep real-time shadows in this view instead.
+        for (const part of localCar.children) if (part.name === "bodywork") part.visible=false;
+        localCar.add(powertrain(car));
+        install(localCar);
+        return;
+      }
       const applyVisibility = prepareVisibility(localCar);
       const url = chassisUrl(car.id);
       pending = new AbortController();
@@ -191,20 +212,30 @@ function studio(canvas, onFailure) {
   };
 }
 
-export default function CarStudio({ car, onFailure }) {
+export default function CarStudio({ car, onFailure, onPhoto }) {
+  const [mode,setMode] = useState("Car");
   const canvas = useRef(null);
   const view = useRef(null);
+  useEffect(() => () => {
+    view.current?.destroy();
+    view.current = null;
+  }, []);
   useEffect(() => {
-    try {
-      view.current = studio(canvas.current,onFailure);
-    } catch {
-      onFailure();
-      return;
-    }
-    return () => { view.current.destroy(); view.current = null; };
-  }, [onFailure]);
-  useEffect(() => { view.current?.select(car); }, [car]);
+    // Coalesce rapid selections and avoid creating two contexts when
+    // development StrictMode replays the initial effect.
+    const frame = requestAnimationFrame(() => {
+      try {
+        view.current ??= studio(canvas.current,onFailure);
+        view.current.select(car,mode);
+      } catch (error) {
+        console.warn("Unable to render chassis",car.id,error);
+        onFailure();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [car,mode,onFailure]);
   function navigate(event) {
+    if (!view.current) return;
     const { controls, home, zoom } = view.current;
     switch(event.key) {
       case "ArrowLeft": controls.rotateLeft(.2); break;
@@ -219,13 +250,23 @@ export default function CarStudio({ car, onFailure }) {
     event.preventDefault();
     controls.update();
   }
-  return <div className="car-studio" data-spatial-interactive="true">
-    <canvas ref={canvas} tabIndex={0} onKeyDown={navigate}
-      aria-label={`3D study of the ${car.year} ${car.team} ${car.model}. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset.`} />
-    <div className="car-tools">
-      <button type="button" aria-label="Zoom out" onClick={() => view.current.zoom(1.25)}><Minus size={16}/></button>
-      <button type="button" aria-label="Zoom in" onClick={() => view.current.zoom(.8)}><Plus size={16}/></button>
-      <button type="button" aria-label="Reset view" onClick={() => view.current.home()}><RotateCcw size={15}/></button>
+  return <>
+    <div className="car-studio" data-spatial-interactive="true">
+      <canvas ref={canvas} tabIndex={0} onKeyDown={navigate}
+        aria-label={`${mode} view. 3D study of the ${car.year} ${car.team} ${car.model}. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset.`} />
+      {mode === "Engine" && <span className="engine-label">{car.powerUnit} · Illustrated layout</span>}
     </div>
-  </div>;
+    <figcaption className="studio-actions">
+      <div className="car-tools">
+        <button type="button" aria-label="Zoom out" onClick={() => view.current?.zoom(1.25)}><Minus size={16}/></button>
+        <button type="button" aria-label="Zoom in" onClick={() => view.current?.zoom(.8)}><Plus size={16}/></button>
+        <button type="button" aria-label="Reset view" onClick={() => view.current?.home()}><RotateCcw size={15}/></button>
+      </div>
+      <div className="car-views" role="group" aria-label="Inspect model">
+        {["Car","Cockpit","Engine"].map(name =>
+          <button key={name} type="button" aria-pressed={mode===name} onClick={() => setMode(name)}>{name}</button>)}
+      </div>
+      <button type="button" className="car-view" onClick={onPhoto}>Race photo</button>
+    </figcaption>
+  </>;
 }

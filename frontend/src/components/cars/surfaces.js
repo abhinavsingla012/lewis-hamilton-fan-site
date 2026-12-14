@@ -40,7 +40,7 @@ export function mapFibre(geometry) {
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
 }
 
-export function racingRubber() {
+export function racingRubber(wet) {
   // A tyre has a satin shoulder and a scrubbed contact band. Use the same
   // abrasion pattern for albedo and bump at different strengths.
   const image = new Uint8Array(512*256*4);
@@ -54,7 +54,9 @@ export function racingRubber() {
     for(let x=0;x<512;x++) {
       const abrasion = 1-T.MathUtils.smoothstep(Math.abs(y-128),68,105);
       const dust = noise()*19 + abrasion*(streak + 4*Math.sin(x*.08+y*5));
-      const value = 36+dust;
+      // Alternating drainage blocks on the blue-banded Suzuka wet tyre.
+      const channel = (x+Math.abs(y-128)*.69+(y<128 ? 9 : 0))%16;
+      const value = wet && channel<3 && abrasion>.4 ? 9 : 36+dust;
       image.set([value,value+1,value+3,255],4*(y*512+x));
     }
   }

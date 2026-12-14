@@ -1,3 +1,4 @@
+import { cockpit, seatWell } from "./cockpit.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { livery } from "./livery.js";
@@ -35,7 +36,9 @@ function shell(sectionsIn, projection) {
   rows.forEach(([x, y, h, w, z = 0], i) => {
     for (let j = 0; j < n; j++) {
       const angle = j * 2 * pi / n;
-      points.push(x, y + h * round(Math.cos(angle)), z + w * round(Math.sin(angle)));
+      const py = y+h*round(Math.cos(angle)), pz = z+w*round(Math.sin(angle));
+      const inset = projection?.[4] === "nose" ? seatWell(x,py,pz) : 0;
+      points.push(x,py-inset*.24,pz);
       const a = i * n + j, b = i * n + (j + 1) % n;
       if (i) faces.push(a-n, b-n, a, a, b-n, b);
       if (j > 0 && j < n-1) {
@@ -73,7 +76,8 @@ function shell(sectionsIn, projection) {
         ? .5 + (pos.getY(j)-section.y)/(2*section.h)
         : (pos.getY(j)-bottom)/(Math.min(top,section.y+section.h)-bottom);
       const depth = T.MathUtils.clamp((pos.getY(j)-section.y)/section.h,-1,1);
-      const light = .56+.44*T.MathUtils.smoothstep(depth,-1,.22);
+      const lining = side === "nose" ? seatWell(pos.getX(j),.55,pos.getZ(j)) : 0;
+      const light = (.56+.44*T.MathUtils.smoothstep(depth,-1,.22))*(1-.99*lining);
       occlusion.push(light,light,light);
       if (flank) {
         const u = T.MathUtils.clamp((pos.getX(j)-start)/(-.37-start),.002,.998);
@@ -102,14 +106,19 @@ function graphic(draw) {
 export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const { base, trim, axle, track, wing, nose, blades } = models[car.id];
   const early = car.year < 2010, ferrari = car.year === 2025;
-  const radius = ferrari ? .36 : .33;
+  const narrow = car.year === 2014;
+  const radius = ferrari ? .36 : early ? .33 : narrow ? .33 : .335;
+  const frontWidth = early ? .27 : narrow ? .245 : .305;
+  const rearWidth = early ? .325 : narrow ? .325 : .405;
+  const modern = !ferrari && car.year >= 2018;
+  const rearTrack = early ? .734 : narrow ? .737 : .7975;
   const root = new T.Group();
   const paint = (color, metalness = .42, roughness = .29) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
   const body = paint(base, ferrari ? .35 : .74, .2);
   const accent = paint(trim, .26);
   const carbon = carbonFibre();
-  const rubber = racingRubber();
+  const rubber = racingRubber(narrow);
   const black = paint("#06070a", .1, .55);
   const alloy = paint("#9da5ad", .8);
   const gold = paint("#d29949", .7);
@@ -136,7 +145,19 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   }
   function plate(part,s,x,y,z,w,h) {
     const outline = new T.Shape();
-    if (part === "front") {
+    if (part === "front" && ferrari) {
+      outline.moveTo(0,.145);
+      outline.bezierCurveTo(.066,.72,.37,.99,.95,.94);
+      outline.lineTo(.83,.18);
+      outline.quadraticCurveTo(.4,.025,0,.145);
+    } else if(part==="endplate" && ferrari) {
+      outline.moveTo(.01,.115);
+      outline.bezierCurveTo(.07,.78,.15,1,.396,1);
+      outline.lineTo(.994,.998);
+      outline.lineTo(.936,.631);
+      outline.bezierCurveTo(.686,.614,.733,.08,.506,.04);
+      outline.lineTo(.1,.064);
+    } else if (part === "front") {
       outline.moveTo(0,.06);
       outline.quadraticCurveTo(.02,.66,.22,.83);
       outline.bezierCurveTo(.45,1,.76,.8,.99,1);
@@ -176,6 +197,9 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     [axle+.16,.085,.025,.49]]),floor);
   const shape = bodyProfile(car.id,models[car.id]);
   add(shell(shape.nose,[tip,-.68,0,1,"nose"]),panels.nose);
+  const coverStart = root.children.length;
+  add(shell([[.294,.304,.164,.217],[.553,.313,.186,.268],
+    [1.016,.284,.163,.204],[axle-.115,.256,.11,.139],[axle+.243,.25,.081,.093]]),carbon);
   add(shell(shape.cover,[.04,axle+.043,.25,.965]),panels.cover);
   if (car.year >= 2018) {
     // A narrow fin continues the engine cover above the exhaust.
@@ -189,36 +213,31 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     const blade = new T.ExtrudeGeometry(fin,{depth:.009,bevelEnabled:false});
     add(blade,ferrari ? body : carbon,0,0,-.0045);
   }
-  const intake = add(new T.TorusGeometry(.102,.016,10,48),body,.041,.785,0);
-  intake.rotation.y = -pi/2;
-  intake.scale.x = early ? .95 : 1.35;
-  const throat = add(new T.CircleGeometry(.099,48),black,.038,.785,0);
-  throat.scale.x = intake.scale.x;
-  throat.rotation.y = -pi/2;
-  box(carbon,.03,.785,0,.015,.18,.012);
-  box(carbon,.21,.989,0,.052,.075,.05);
-  box(ferrari || car.year === 2007 ? paint("#faff11") : early ? accent : carbon,.205,1.041,0,.08,.051,.31,.024);
-  if (early) pipe(accent,.009,...shape.cover.slice(1,-2).map(([x,y,h])=>[x,y+h,0]));
-  // An unoccupied cockpit displays the steering wheel and head restraints.
-  const cockpit = add(new T.SphereGeometry(1,48,20),black,-.244,.546,0);
-  cockpit.scale.set(.335,.077,.227);
-  box(carbon,-.042,.625,0,.11,.168,.31,.048).rotation.z = -.21;
-  const harness = paint("#9c1d19",.1,.59);
-  for(const s of sides) {
-    pipe(body,.033,[-.58,.566,.19*s],[-.38,.594,.232*s],[-.05,.61,.214*s],[.117,.67,.16*s]);
-    box(black,-.13,.617,.176*s,.235,.077,.077,.035);
-    box(carbon,-.441,.637,.107*s,.036,.103,.036,.017);
-    box(harness,-.122,.623,.077*s,.14,.012,.038).rotation.z = .24;
+  function removableSince(index) {
+    for(const part of root.children.slice(index)) part.name = "bodywork";
   }
-  box(carbon,-.445,.636,0,.041,.085,.21,.016);
-  box(black,-.421,.649,0,.009,.052,.095);
-  for (let j=0;j<8;j++) box(j<5 ? turquoise : scarlet,-.419,.679,(j-3.5)*.012,.005,.006,.008);
-  for(const x of [-.93,-.865]) pipe(black,.004,[x,.6,0],[x+.02,.72,0]);
-  if (car.year >= 2018) {
-    const halo = ferrari ? body : carbon;
-    pipe(halo,.025,[.08,.615,-.24],[-.32,.765,-.25],[-.56,.79,0],[-.32,.765,.25],[.08,.615,.24]);
-    pipe(halo,.021,[-.56,.79,0],[-.6,.48,0]);
+  removableSince(coverStart);
+  // Curved roll-hoop inlet with a recessed throat and separated air channels.
+  const inlet = new T.Shape();
+  const width = modern ? .161 : early ? .084 : .109;
+  function port(path,w,h) {
+    path.moveTo(0,h);
+    path.bezierCurveTo(w*.96,h,w*1.18,h*.55,w*.79,-h*.54);
+    path.bezierCurveTo(w*.64,-h*1.07,-w*.64,-h*1.07,-w*.79,-h*.54);
+    path.bezierCurveTo(-w*1.18,h*.55,-w*.96,h,0,h);
   }
+  port(inlet,width,.119);
+  const hole = new T.Shape();
+  port(hole,width-.014,.103);
+  inlet.holes.push(hole);
+  const roll = new T.ExtrudeGeometry(inlet,{depth:.105,bevelThickness:.004,bevelSize:.003,bevelSegments:3});
+  add(roll,car.year===2020 ? scarlet : body,.083,.791,0).rotation.y=-pi/2;
+  add(new T.ShapeGeometry(hole),black,.041,.791,0).rotation.y=-pi/2;
+  if(modern) for(const s of sides) box(carbon,.01,.791,.061*s,.062,.185,.009).rotation.x=-.18*s;
+  box(carbon,.14,.951,0,.054,.088,.057);
+  box(ferrari || car.year === 2007 ? paint("#faff11") : early ? accent : carbon,.139,1.004,0,.081,.047,.301,.023);
+  if (early) pipe(accent,.009,...shape.cover.slice(1,-2).map(([x,y,h])=>[x,y+h,0])).name="bodywork";
+  cockpit(car.year,{decal,box,pipe,add,paint,body,carbon,black,alloy,scarlet,turquoise});
 
   // Wheel faces are shared by all four tyres.
   const sidewall = decal(ctx => {
@@ -240,13 +259,13 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     ctx.fillStyle = "#bababa";
     ctx.save();
     ctx.font = "bold 9px monospace";
-    ctx.fillText(early ? "RACING" : "P ZERO",-19,-153);
+    ctx.fillText(early ? "RACING" : narrow ? "WET" : "P ZERO",-19,-153);
     for (let i=0;i<27;i++) ctx.fillRect(-27+i*2,147,i%3===0 ? 1.7 : 1,8);
     ctx.restore();
     ctx.fillStyle = ctx.strokeStyle;
     ctx.font = "italic 900 35px Arial";
     ctx.textAlign = "center";
-    for (const word of early ? ["BRIDGESTONE","POTENZA"] : ["PIRELLI","P ZERO"]) {
+    for (const word of early ? ["BRIDGESTONE","POTENZA"] : ["PIRELLI",narrow ? "CINTURATO" : "P ZERO"]) {
       ctx.save();
       ctx.rotate(-(word.length-1)*.069);
       for (const c of word) { ctx.fillText(c,0,-184); ctx.rotate(.138); }
@@ -255,13 +274,13 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     }
   });
   function wheel(x,s,width) {
-    const z = track*s, face = z+s*width/2;
-    const rim = ferrari ? .225 : .17;
+    const z = (x<0 ? track : rearTrack)*s, face = z+s*width/2;
+    const rim = ferrari ? .2286 : .1651;
     const half = width/2;
     const shoulder = [[rim,half],[radius-.058,half+.001],[radius-.032,half-.003],
       [radius-.017,half-.008],[radius-.006,half-.018],[radius-.001,half-.028],[radius,half-.038]];
     const profile = shoulder.map(([r,y])=>[r,-y]);
-    const grooves = early ? [-.09,-.03,.03,.09] : car.year === 2014 ? Array.from({length:9},(_,i)=>(i-4)*.027) : [];
+    const grooves = early ? [-.09,-.03,.03,.09] : narrow ? [-.067,-.024,.024,.067] : [];
     for(const y of grooves) {
       if (Math.abs(y) > half-.045) continue;
       profile.push([radius,y-.006],[radius-.008,y-.003],[radius-.008,y+.003],[radius,y+.006]);
@@ -300,7 +319,12 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       box(early || car.year === 2018 ? alloy : carbon,x+Math.cos(a)*rim*.56,radius+Math.sin(a)*rim*.56,face-s*.006,
         rim*.85,early ? .016 : .011,.025,.003).rotation.z = a+(i%2 ? -.076 : .076);
     }
-    if (ferrari || car.year === 2008) {
+    if (car.year === 2008 && x < 0) {
+      // Cut-out brake cooling port in the stationary front fairing.
+      const shield = new T.RingGeometry(.045,rim-.005,64,1,.42,pi*1.68);
+      add(shield,carbon,x,radius,face+s*.012).rotation.y=s>0 ? 0 : pi;
+      disc(.053,.013,carbon,.013);
+    } else if (ferrari || car.year === 2008) {
       disc(rim*.98,.012,ferrari ? scarlet : carbon,.01);
       for (const factor of [.62,.76,.91]) {
         add(new T.TorusGeometry(rim*factor,.002,6,48),black,x,radius,face+s*.016);
@@ -323,40 +347,48 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   }
 
   for (const s of sides) {
-    wheel(-axle,s,early ? .27 : .305);
-    wheel(axle,s,early ? .33 : .395);
+    wheel(-axle,s,frontWidth);
+    wheel(axle,s,rearWidth);
     for(const x of [-axle,axle]) {
       const front = x<0;
-      for(const upper of [false,true]) for(const offset of [-.32,.43]) {
-        const innerY = upper ? .424 : front ? .315 : .206;
-        const outerY = upper ? .371 : .216;
-        const arm = pipe(carbon,.015,[x+offset,innerY,.121*s],[x,outerY,(track-.115)*s]);
-        // Flatten each tube about its own centreline into a wishbone blade.
+      const pickup=(front ? track-frontWidth/2 : rearTrack-rearWidth/2)-.019;
+      const raised=modern && (front || car.year===2018);
+      if (raised) pipe(carbon,.026,[x,.33,pickup*s],[x-.021,.509,pickup*s]);
+      for(const upper of [false,true]) for(const offset of [-.32,.397]) {
+        const innerY = upper ? (raised ? .51 : .438) : front ? .294 : .206;
+        const outerY = upper ? (raised ? .51 : .389) : .207;
+        const swept = !front && car.year===2020 && !upper;
+        const anchor = swept ? .072+offset*.56 : offset;
+        const arm = pipe(carbon,.018,[x+anchor,innerY,.115*s],[x,outerY,pickup*s]);
         const points = arm.geometry.attributes.position;
         for(let i=0;i<points.count;i++) {
           const y = i<9 ? innerY : outerY;
-          points.setY(i,y+(points.getY(i)-y)*.62);
+          points.setY(i,y+(points.getY(i)-y)*.51);
         }
         arm.geometry.computeVertexNormals();
       }
-      pipe(carbon,.012,[x+.13,.353,.13*s],[x-.04,.312,(track-.13)*s]);
+      const pull = front ? ferrari : !early;
+      pipe(carbon,.016,[x+(front ? .27 : -.223),pull ? .18 : .46,.146*s],
+        [x-.027,pull ? .431 : .184,pickup*s]);
+      pipe(alloy,.009,[x+.13,.353,.13*s],[x-.04,.312,pickup*s]);
+      box(carbon,x-.019,.322,pickup*s,.176,.231,.09,.032);
     }
-    // Upper and lower wishbones are joined by a diagonal pushrod.
-    pipe(carbon,.017,[-axle+.224,.441,.139*s],[-axle-.036,.197,(track-.142)*s]);
-    pipe(alloy,.007,[-axle+.058,.36,.15*s],[-axle+.062,.314,(track-.14)*s]);
+    const sideStart = root.children.length;
     const podRows = shape.pod(s);
-    add(shell(podRows,[-.39,axle-.25,.12,.59,s]),panels.pod);
-    const [,inletY,inletH,inletW,inletZ] = podRows[0];
+    add(shell(podRows,[podRows[0][0],axle-.25,.12,.59,s]),panels.pod);
+    const [mouth,inletY,inletH,inletW,inletZ] = podRows[0];
     const pod = Math.abs(inletZ);
     // Close the undercut into the centre tub and form a continuous shoulder.
-    const shoulder = podRows.map(([x,y,h,w,z]) =>
-      [x+.01, y-.015, h*.84, Math.abs(z)*.5, z*.55]);
+    const shoulder = podRows.map(([x,y,h,w,z]) => {
+      const inner = x<0 ? .226 : .026;
+      return [x+.01,y-.015,h*.84,(Math.abs(z)-inner)*.5,(z+s*inner)*.5];
+    });
     add(shell(shoulder),body);
     add(shell([[-.32,.19,.085,.133,.281*s],[-.08,.196,.124,.187,.307*s],
       [.35,.181,.106,.179,.298*s],[.89,.169,.075,.134,.241*s],
       [axle-.36,.129,.047,.075,.2*s]]),floor);
     // Brake ducts, floor fences and the vanes ahead of the sidepod inlet.
-    for (const x of [-axle,axle]) box(carbon,x-.04,.318,(track-.19)*s,.184,.238,.092,.026);
+    removableSince(sideStart);
     for(let i=0; i<(early ? 2 : ferrari ? 4 : 6); i++) {
       box(carbon,-.41+i*.041,.143,(.609+i*.021)*s,.178,.112,.012).rotation.y = -.31*s;
     }
@@ -364,11 +396,22 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       box(carbon,-.41,.28,.621*s,.121,.316,.016).rotation.z = -.27;
       box(early ? body : turquoise,-.46,.423,.624*s,.107,.019,.023);
     }
-    const duct = add(new T.SphereGeometry(1,32,16),black,-.395,inletY,inletZ);
-    duct.scale.set(.018,inletH*.83,inletW*.95);
-    pipe(carbon,.009,[-.393,inletY,inletZ-inletW*.94],[-.402,inletY+inletH*.76,inletZ-inletW*.63],
-      [-.409,inletY+inletH*.88,inletZ],[-.402,inletY+inletH*.76,inletZ+inletW*.63],[-.393,inletY,inletZ+inletW*.94]);
+    const ventsStart = root.children.length;
+    const duct = add(new T.SphereGeometry(1,32,16),black,mouth-.012,inletY,inletZ);
+    duct.scale.set(.029,inletH*.88,inletW*.96);
+    const lip = ferrari ? body : carbon;
+    pipe(lip,.011,[mouth-.01,inletY,inletZ-inletW*.95],[mouth-.034,inletY+inletH*.77,inletZ-inletW*.69],
+      [mouth-.049,inletY+inletH*.91,inletZ],[mouth-.034,inletY+inletH*.77,inletZ+inletW*.69],[mouth-.01,inletY,inletZ+inletW*.95]);
+    if(ferrari || car.year===2020) {
+      add(shell([[mouth-.084,inletY-inletH,.009,inletW*.85,inletZ],
+        [mouth+.03,inletY-inletH,.016,inletW,inletZ]]),body);
+    }
     if (early) {
+      const chimney = [[.186,.535,.077,.06,.48*s],[.266,.596,.103,.069,.473*s],[.384,.638,.084,.064,.441*s]];
+      add(shell(chimney),body);
+      const opening = add(new T.SphereGeometry(1,24,12),black,.386,.644,.441*s);
+      opening.scale.set(.009,.072,.052);
+      for(let i=0;i<6;i++) box(black,.435+i*.043,.528-i*.018,.356*s,.019,.013,.144).rotation.z=-.29;
       const vane = [[-.31,.54,.014,.11,.52],[-.02,.604,.016,.148,.563],[.32,.595,.013,.158,.56],[.55,.522,.011,.112,.503]];
       add(shell(vane.map(([x,y,h,w,z])=>[x,y,h,w,z*s])),body);
       pipe(carbon,.012,[.35,.49,.56*s],[.37,.579,.569*s]);
@@ -383,15 +426,25 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     if(ferrari) for(let k=0;k<8;k++) {
       box(black,.304+k*.035,.531-k*.01,.413*s,.014,.013,.132).rotation.y = -.16*s;
     }
+    removableSince(ventsStart);
     pipe(carbon,.012,[-.54,.505,.246*s],[-.49,.622,.52*s]);
     if (car.year >= 2018) pipe(carbon,.008,[-.448,.516,.385*s],[-.46,.61,.588*s]);
-    box(body,-.49,.632,.549*s,.093,.067,.164,.03);
+    box(modern ? turquoise : body,-.49,.632,.549*s,.093,.067,.164,.03);
     box(alloy,-.443,.632,.549*s,.006,.04,.127,.003);
     box(carbon,.375,.112,track*.856*s,1.51,.042,.024);
     box(carbon,.325,.092,track*.825*s,1.43,.017,.102);
-    box(carbon,tip+.119,nose*.56,.072*s,.12,nose-.05,.025);
+    if(narrow) {
+      add(shell([[tip,.134,.065,.019,.123*s],[tip+.113,.164,.073,.023,.119*s],
+        [tip+.255,.211,.041,.022,.106*s]]),body);
+    } else if(!ferrari) {
+      box(carbon,tip+.119,nose*.56,.072*s,.12,nose-.05,.025);
+    }
+    if(modern) {
+      add(shell([[tip+.148,.139,.01,.068,.051*s],[tip+.572,.185,.012,.142,.143*s],
+        [-1.318,.214,.009,.135,.174*s],[-1.09,.277,.007,.085,.227*s]]),carbon);
+    }
     plate("front",s,tip+.14,.157,wing,.548,.225);
-    for (const edge of [.64,.78]) {
+    if(car.year<=2018) for (const edge of [.64,.78]) {
       box(carbon,tip+.159,.159,wing*edge*s,.29,.139,.012).rotation.z = .21;
     }
     box(early ? body : carbon,tip+.097,.081,wing*s,.474,.014,.073);
@@ -401,15 +454,18 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       add(brow,carbon,-axle,radius,(track-.134)*s).rotation.x = -pi/2;
       pipe(carbon,.013,[-axle,.37,(track-.194)*s],[-axle,.643,(track-.181)*s],[-axle,.747,(track-.139)*s]);
     }
-    box(carbon,axle+.16,.533,.098*s,.069,.542,.034).rotation.z = -.16;
-    for(let i=0;i<3;i++) {
+    if(modern) {
+      pipe(carbon,.018,[axle+.18,.313,.111*s],[axle+.152,.492,.085*s],[axle+.162,.568,0]);
+    } else box(carbon,axle+.16,.533,.098*s,.069,.542,.034).rotation.z = -.16;
+    if (!ferrari) for(let i=0;i<3;i++) {
       box(carbon,axle+.05+i*.082,.502,.507*s,.024,.182,.014).rotation.z = -.25;
     }
     plate("endplate",s,axle+.225,.79,.507,.576,.462);
-    for(let k=0;k<3;k++) {
+    if(!ferrari) for(let k=0;k<3;k++) {
       box(carbon,axle+.028,.705-k*.022,.516*s,.064,.008,.008).rotation.z = .26;
     }
   }
+  if (modern) box(carbon,axle+.18,.684,0,.091,.264,.028).rotation.z=-.19;
   // The MP4-23 carried a raised bridge over the front wing.
   if (car.year === 2008) {
     const bridge = [-1,-.82,-.56,-.24,0,.24,.56,.82,1].map(u =>
@@ -417,31 +473,66 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     add(shell(bridge),body).rotation.y = -pi/2;
     for (const s of sides) box(accent,tip+.23,.213,wing*.95*s,.145,.083,.023);
   }
+  const splitWing = narrow || modern;
+  const flapPaint = early || ferrari || car.year>=2019 ? panel(car,"flap",.22) : null;
+  const sweep = ferrari ? .182 : modern ? .137 : .079;
+  const wingX = (u,t) => tip-.108+t*.332+sweep*u*u;
+  const wingY = (u,t) => {
+    const rise=Math.sin(Math.abs(u)*pi*.83);
+    const crown=ferrari ? .062*(1-Math.abs(u)) : 0;
+    return .072+crown+t*.09+rise*(.024+.071*t);
+  };
   for(let i=0;i<blades;i++) {
-    const t = i/(blades-1);
-    // Each flap rises and sweeps back towards the endplates.
-    const rows = [-1,-.87,-.55,-.3,-.14,0,.14,.3,.55,.87,1].map(u => {
-      const edge = Math.abs(u);
-      const rise = Math.sin(edge*pi*.83);
-      return [u*wing, .072+t*.09+rise*(.024+.071*t), .009, .066,
-        -(tip-.108+t*.332+edge*edge*.099)];
-    });
-    const branded = (early || ferrari) && i === blades-1;
-    const material = branded ? panel(car,"flap",.24)
-      : i === 0 || ferrari || (!early && i !== blades-1) ? carbon : accent;
-    const foil = shell(rows);
-    const p = foil.attributes.position;
-    const artwork = [];
-    for (let j=0;j<p.count;j++) {
-      const u = Math.abs(p.getX(j)/wing);
-      const chord = -p.getZ(j)-(tip-.108+t*.332+u*u*.099);
-      p.setY(j,p.getY(j)+chord*(.17+.24*t));
-      // Follow the swept chord so the lettering hugs both wing tips.
-      if (branded) artwork.push(.5+.5*p.getX(j)/wing,.5+chord/.132);
+    const t=i/(blades-1);
+    const split = splitWing && i>0;
+    for(const s of split ? sides : [1]) {
+      const span = split ? [.247+t*.014,.308,.412,.563,.76,.888,.97,1].map(u=>u*s).sort((a,b)=>a-b)
+        : [-1,-.87,-.55,-.3,-.14,0,.14,.3,.55,.87,1];
+      const rows=span.map(u=>{
+        const point=split && Math.abs(u)<.28;
+        return [u*wing,wingY(u,t),point ? .004 : .008,point ? .036 : i===0 ? .094 : .069,-wingX(u,t)];
+      });
+      const foil=shell(rows);
+      const p=foil.attributes.position, uv=[];
+      const branded = flapPaint && i===blades-1;
+      for(let j=0;j<p.count;j++) {
+        const u=p.getX(j)/wing;
+        const chord=-p.getZ(j)-wingX(u,t);
+        p.setY(j,p.getY(j)+chord*(.19+.29*t));
+        if(branded) uv.push(.5+.5*u,.5+chord/.138);
+      }
+      if(branded) foil.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      foil.computeVertexNormals();
+      const material=branded ? flapPaint : early && i>0 ? accent
+        : splitWing && i>0 && i===blades-2 ? turquoise : carbon;
+      add(foil,material).rotation.y=-pi/2;
     }
-    if (branded) foil.setAttribute("uv",new T.Float32BufferAttribute(artwork,2));
-    foil.computeVertexNormals();
-    add(foil,material).rotation.y = -pi/2;
+  }
+  for(const s of sides) {
+    if(narrow || car.year===2018) {
+      const elements=car.year===2018 ? 3 : 2;
+      for(let j=0;j<elements;j++) {
+        const flap=[.562,.644,.76,.879,.989].map(u=>
+          [s*wing*u,.183+j*.038+.036*Math.cos((u-.57)*5),.006,.058,-(tip+.026+j*.065+.119*u*u)]);
+        add(shell(s>0 ? flap : flap.reverse()),j===elements-1 ? turquoise : carbon).rotation.y=-pi/2;
+      }
+      for(const r of [.58,.85]) box(carbon,tip+.138,.191,s*r*wing,.148,.136,.009);
+    }
+    if(ferrari) {
+      for(let j=0;j<3;j++) {
+        const t=(j+1)/3;
+        pipe(carbon,.009,[wingX(.83,t),wingY(.83,t),.83*s],
+          [wingX(.94,t),wingY(.94,t)-.008,.94*s],[wingX(.97,t),.175,.982*s]);
+      }
+      // Radiused return from the rear mainplane into each endplate.
+      pipe(carbon,.028,[axle+.181,.805,.361*s],[axle+.18,.828,.46*s],
+        [axle+.18,.885,.494*s],[axle+.18,.974,.497*s]);
+    }
+    for(const u of [.395,.791]) for(let j=1;j<blades;j++) {
+      const t=j/(blades-1), last=(j-1)/(blades-1);
+      pipe(carbon,.004,[wingX(u,last)+.033,wingY(u,last),u*wing*s],
+        [wingX(u,t)-.03,wingY(u,t),u*wing*s]);
+    }
   }
   const rearBlade = [-1,-.86,-.56,0,.56,.86,1].map(u =>
     [.51*u,.804+.047*u*u,.024,.194,-axle-.194]);
@@ -453,15 +544,59 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   flap.rotation.z = .52;
   flap.rotateX(-pi/2);
   flap.rotateZ(-pi/2);
-  add(new T.CylinderGeometry(.067,.067,.31,32,1,true),alloy,axle+.087,.417,0).rotation.z = Math.PI/2;
-  add(new T.CircleGeometry(.064,32),black,axle+.24,.417,0).rotation.y = Math.PI/2;
+  if (early) {
+    for(const s of sides) {
+      const z=(car.year===2007 ? .23 : .192)*s;
+      const fairing = add(shell([[.75,.352,.093,.137,z],[.966,.363,.112,.128,z],
+        [1.13,.396,.09,.093,z],[1.229,.353,.041,.068,z]]),body);
+      fairing.name="bodywork";
+      const outlet = add(new T.CylinderGeometry(.041,.046,.127,32,1,true),alloy,1.134,.45,z);
+      outlet.rotation.z=-.956;
+      const bore=add(new T.CircleGeometry(.04,32),black,1.18,.482,z);
+      bore.rotation.y=pi/2;
+      bore.rotateX(-.616);
+    }
+  } else {
+    add(new T.CylinderGeometry(.064,.064,.31,32,1,true),alloy,axle+.087,.417,0).rotation.z = pi/2;
+    add(new T.CircleGeometry(.063,32),black,axle+.183,.417,0).rotation.y = pi/2;
+    if (modern) for(const s of sides)
+      add(new T.CylinderGeometry(.021,.021,.254,24,1,true),alloy,axle+.082,.354,.071*s).rotation.z=pi/2;
+  }
   if (car.year >= 2014 && !ferrari) {
     box(carbon,axle+.26,1.012,0,.204,.028,.048).rotation.z = .16;
   }
-  box(carbon,axle+.141,.377,0,.225,.034,1.01).rotation.z = .21;
+  if(early || ferrari) box(carbon,axle+.141,.377,0,.225,.034,1.01).rotation.z = .21;
+  if(!early) {
+    box(carbon,axle+.226,.939,0,.306,.046,.057,.018).rotation.z=.205;
+    pipe(alloy,.008,[axle+.312,.965,0],[axle+.429,.992,0]);
+  }
   box(carbon,axle,.156,0,.625,.066,.99).rotation.z = .18;
   for(let i=-3;i<=3;i++) box(carbon,axle+.18,.144,i*.15,.31,.143,.013);
-  box(paint("#ff1111"),axle+.35,.246,0,.034,.093,.095);
+  box(black,axle+.291,.243,0,.176,.112,.116);
+  for(let i=0;i<5;i++) box(scarlet,axle+.383,.207+.018*i,0,.008,.012,.089,.002);
+  // Wing envelope differences are applied to the entire assembly, including
+  // lettering and supports, so they stay registered when the span changes.
+  const rearSpan = narrow ? .75 : car.year===2018 ? .95 : early ? .99 : 1.04;
+  const rearTop = narrow ? .95 : car.year===2018 ? .8 : modern ? .87 : ferrari ? .91 : .985;
+  for(const part of root.children) {
+    if(part.material.transparent) continue;
+    const pos=part.geometry.attributes.position;
+    part.updateMatrix();
+    const inverse=part.matrix.clone().invert();
+    const v=new T.Vector3();
+    let changed=false;
+    for(let i=0;i<pos.count;i++) {
+      v.fromBufferAttribute(pos,i).applyMatrix4(part.matrix);
+      if(v.x<axle-.08 || v.y<=.371 || Math.abs(v.z)>.539) continue;
+      const blend=T.MathUtils.smoothstep(v.y,.371,.595);
+      v.y+=(v.y-.32)*((rearTop-.32)/.704-1)*blend;
+      v.z*=1+(rearSpan/1.014-1)*blend;
+      v.applyMatrix4(inverse);
+      pos.setXYZ(i,v.x,v.y,v.z);
+      changed=true;
+    }
+    if(changed) part.geometry.computeVertexNormals();
+  }
   const shadow = decal(ctx => {
     const gradient = ctx.createRadialGradient(0,0,50,0,0,254);
     gradient.addColorStop(0,"#000");
@@ -472,7 +607,7 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   });
   add(new T.PlaneGeometry(6.3,2.7),shadow,0,-.004,0).rotation.x = -pi/2;
   for (const x of [-axle,axle]) for (const s of sides) {
-    add(new T.PlaneGeometry(.86,.61),shadow,x,0,s*track).rotation.x = -pi/2;
+    add(new T.PlaneGeometry(.86,.61),shadow,x,0,s*(x<0 ? track : rearTrack)).rotation.x = -pi/2;
   }
   for (const part of root.children) if (part.material === shadow) part.name = "fallback-shadow";
   return root;
