@@ -1,8 +1,9 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { livery } from "./livery";
-import { bodyProfile } from "./bodyProfiles";
-import { models } from "./models";
+import { livery } from "./livery.js";
+import { carbonFibre, mapFibre, racingRubber } from "./surfaces.js";
+import { bodyProfile } from "./bodyProfiles.js";
+import { models } from "./models.js";
 
 const pi = Math.PI;
 const sides = [-1, 1];
@@ -98,7 +99,7 @@ function graphic(draw) {
   return new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
 }
 
-export function buildCar(car) {
+export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const { base, trim, axle, track, wing, nose, blades } = models[car.id];
   const early = car.year < 2010, ferrari = car.year === 2025;
   const radius = ferrari ? .36 : .33;
@@ -107,28 +108,13 @@ export function buildCar(car) {
     new T.MeshStandardMaterial({ color, metalness, roughness });
   const body = paint(base, ferrari ? .35 : .74, .2);
   const accent = paint(trim, .26);
-  const carbon = paint("#101116", .22, .47);
-  carbon.side = T.DoubleSide;
-  carbon.envMapIntensity = .42;
-  const rubber = paint("#202125", .025, .71);
-  // Circumferential wear bands and a fine, deterministic rubber grain.
-  const grain = new Uint8Array(256*256);
-  let seed = 44;
-  for (let i=0;i<grain.length;i++) {
-    seed = Math.imul(seed,1664525)+1013904223;
-    grain[i] = 155 + 31*(seed/2147483648) + 8*Math.sin(Math.floor(i/256)*.84);
-  }
-  const tread = new T.DataTexture(grain,256,256,T.RedFormat);
-  tread.wrapS = T.RepeatWrapping;
-  tread.repeat.x = 5;
-  tread.magFilter = T.LinearFilter;
-  tread.needsUpdate = true;
-  rubber.bumpMap = tread;
-  rubber.bumpScale = .00045;
+  const carbon = carbonFibre();
+  const rubber = racingRubber();
   const black = paint("#06070a", .1, .55);
   const alloy = paint("#9da5ad", .8);
   const gold = paint("#d29949", .7);
   const add = (geo, mat, x=0, y=0, z=0) => {
+    if (mat === carbon) mapFibre(geo);
     const mesh = new T.Mesh(geo, mat);
     mesh.position.set(x,y,z);
     if (!mat.transparent && !geo.isPlaneGeometry) {
@@ -146,7 +132,7 @@ export function buildCar(car) {
   };
   const panels = {};
   for (const part of ["pod","cover","nose","endplate","front","rear"]) {
-    panels[part] = livery(car,part,early ? .68 : ferrari ? .2 : .39);
+    panels[part] = panel(car,part,early ? .68 : ferrari ? .2 : .39);
   }
   function plate(part,s,x,y,z,w,h) {
     const outline = new T.Shape();
@@ -235,7 +221,7 @@ export function buildCar(car) {
   }
 
   // Wheel faces are shared by all four tyres.
-  const sidewall = graphic(ctx => {
+  const sidewall = decal(ctx => {
     for (const r of [144,155,166,173,218,235]) {
       ctx.strokeStyle = "#9493984a";
       ctx.lineWidth = 1;
@@ -251,7 +237,14 @@ export function buildCar(car) {
       for (const start of [0,pi]) { ctx.moveTo(227*Math.cos(start-.74),227*Math.sin(start-.74)); ctx.arc(0,0,227,start-.74,start+.74); }
       ctx.stroke();
     }
-    ctx.font = "italic bold 33px Arial";
+    ctx.fillStyle = "#bababa";
+    ctx.save();
+    ctx.font = "bold 9px monospace";
+    ctx.fillText(early ? "RACING" : "P ZERO",-19,-153);
+    for (let i=0;i<27;i++) ctx.fillRect(-27+i*2,147,i%3===0 ? 1.7 : 1,8);
+    ctx.restore();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.font = "italic 900 35px Arial";
     ctx.textAlign = "center";
     for (const word of early ? ["BRIDGESTONE","POTENZA"] : ["PIRELLI","P ZERO"]) {
       ctx.save();
@@ -274,7 +267,19 @@ export function buildCar(car) {
       profile.push([radius,y-.006],[radius-.008,y-.003],[radius-.008,y+.003],[radius,y+.006]);
     }
     profile.push(...shoulder.reverse(),[rim,-half]);
-    add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64),rubber,x,radius,z).rotation.x = pi/2;
+    const tyre = new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),96);
+    const { position, uv } = tyre.attributes;
+    for(let i=0;i<position.count;i++) {
+      // The lathe axis becomes the axle. Flatten the patch carrying the load.
+      const height = radius-position.getZ(i);
+      const load = 1-T.MathUtils.smoothstep(height,0,.065);
+      position.setZ(i,Math.min(radius,position.getZ(i)+.009*load));
+      const lateral = position.getY(i);
+      uv.setY(i,.5+lateral/width);
+      position.setY(i,lateral*(1+.039*load));
+    }
+    tyre.computeVertexNormals();
+    add(tyre,rubber,x,radius,z).rotation.x = pi/2;
     const disc = (r,d,mat,offset) => {
       add(new T.CylinderGeometry(r,r,d,48),mat,x,radius,face+s*offset).rotation.x = pi/2;
     };
@@ -286,12 +291,14 @@ export function buildCar(car) {
     disc(rim*.78,.019,alloy,-.075);
     disc(.058,.046,carbon,-.006);
     disc(.034,.04,alloy,.002);
-    disc(.024,.04,gold,.007);
+    const hub = add(new T.CylinderGeometry(.025,.025,.04,12),gold,x,radius,face+s*.007);
+    hub.rotation.x = pi/2;
     disc(.013,.009,black,.026);
-    for(let i=0;i<16;i++) {
-      const a = i*pi/8;
+    const spokes = early ? 12 : car.year===2018 ? 20 : 16;
+    for(let i=0;i<spokes;i++) {
+      const a = i*2*pi/spokes;
       box(early || car.year === 2018 ? alloy : carbon,x+Math.cos(a)*rim*.56,radius+Math.sin(a)*rim*.56,face-s*.006,
-        rim*.85,.011,.025,.003).rotation.z = a+.08;
+        rim*.85,early ? .016 : .011,.025,.003).rotation.z = a+(i%2 ? -.076 : .076);
     }
     if (ferrari || car.year === 2008) {
       disc(rim*.98,.012,ferrari ? scarlet : carbon,.01);
@@ -300,7 +307,9 @@ export function buildCar(car) {
       }
     }
     add(new T.TorusGeometry(rim,.008,8,48),early ? alloy : ferrari ? black : turquoise,x,radius,face);
-    add(new T.PlaneGeometry(radius*2,radius*2),sidewall,x,radius,face+s*.003).rotation.y = s > 0 ? 0 : pi;
+    const letters = add(new T.PlaneGeometry(radius*2,radius*2),sidewall,x,radius,face+s*.003);
+    letters.rotation.y = s > 0 ? 0 : pi;
+    letters.rotateZ(x<0 ? -.36*s : .53*s);
     if (ferrari) {
       disc(.096,.016,black,.022);
       disc(.034,.021,gold,.028);
@@ -317,9 +326,20 @@ export function buildCar(car) {
     wheel(-axle,s,early ? .27 : .305);
     wheel(axle,s,early ? .33 : .395);
     for(const x of [-axle,axle]) {
-      for(const h of [.22,.395]) for(const offset of [-.34,.34]) {
-        pipe(carbon,.015,[x+offset,h,.12*s],[x,h-.045,track*s]);
+      const front = x<0;
+      for(const upper of [false,true]) for(const offset of [-.32,.43]) {
+        const innerY = upper ? .424 : front ? .315 : .206;
+        const outerY = upper ? .371 : .216;
+        const arm = pipe(carbon,.015,[x+offset,innerY,.121*s],[x,outerY,(track-.115)*s]);
+        // Flatten each tube about its own centreline into a wishbone blade.
+        const points = arm.geometry.attributes.position;
+        for(let i=0;i<points.count;i++) {
+          const y = i<9 ? innerY : outerY;
+          points.setY(i,y+(points.getY(i)-y)*.62);
+        }
+        arm.geometry.computeVertexNormals();
       }
+      pipe(carbon,.012,[x+.13,.353,.13*s],[x-.04,.312,(track-.13)*s]);
     }
     // Upper and lower wishbones are joined by a diagonal pushrod.
     pipe(carbon,.017,[-axle+.224,.441,.139*s],[-axle-.036,.197,(track-.142)*s]);
@@ -374,7 +394,13 @@ export function buildCar(car) {
     for (const edge of [.64,.78]) {
       box(carbon,tip+.159,.159,wing*edge*s,.29,.139,.012).rotation.z = .21;
     }
-    box(early ? body : carbon,tip+.068,.106,wing*s,.47,.03,.074);
+    box(early ? body : carbon,tip+.097,.081,wing*s,.474,.014,.073);
+    if (ferrari) {
+      // Wheel wake deflectors rise from the inner face of each front wheel.
+      const brow = new T.CylinderGeometry(radius+.049,radius+.049,.065,46,1,true,-.78,1.23);
+      add(brow,carbon,-axle,radius,(track-.134)*s).rotation.x = -pi/2;
+      pipe(carbon,.013,[-axle,.37,(track-.194)*s],[-axle,.643,(track-.181)*s],[-axle,.747,(track-.139)*s]);
+    }
     box(carbon,axle+.16,.533,.098*s,.069,.542,.034).rotation.z = -.16;
     for(let i=0;i<3;i++) {
       box(carbon,axle+.05+i*.082,.502,.507*s,.024,.182,.014).rotation.z = -.25;
@@ -400,14 +426,20 @@ export function buildCar(car) {
       return [u*wing, .072+t*.09+rise*(.024+.071*t), .009, .066,
         -(tip-.108+t*.332+edge*edge*.099)];
     });
-    const material = i === 0 || ferrari || (!early && i !== blades-1) ? carbon : accent;
+    const branded = (early || ferrari) && i === blades-1;
+    const material = branded ? panel(car,"flap",.24)
+      : i === 0 || ferrari || (!early && i !== blades-1) ? carbon : accent;
     const foil = shell(rows);
     const p = foil.attributes.position;
+    const artwork = [];
     for (let j=0;j<p.count;j++) {
       const u = Math.abs(p.getX(j)/wing);
       const chord = -p.getZ(j)-(tip-.108+t*.332+u*u*.099);
       p.setY(j,p.getY(j)+chord*(.17+.24*t));
+      // Follow the swept chord so the lettering hugs both wing tips.
+      if (branded) artwork.push(.5+.5*p.getX(j)/wing,.5+chord/.132);
     }
+    if (branded) foil.setAttribute("uv",new T.Float32BufferAttribute(artwork,2));
     foil.computeVertexNormals();
     add(foil,material).rotation.y = -pi/2;
   }
@@ -430,7 +462,7 @@ export function buildCar(car) {
   box(carbon,axle,.156,0,.625,.066,.99).rotation.z = .18;
   for(let i=-3;i<=3;i++) box(carbon,axle+.18,.144,i*.15,.31,.143,.013);
   box(paint("#ff1111"),axle+.35,.246,0,.034,.093,.095);
-  const shadow = graphic(ctx => {
+  const shadow = decal(ctx => {
     const gradient = ctx.createRadialGradient(0,0,50,0,0,254);
     gradient.addColorStop(0,"#000");
     gradient.addColorStop(.68,"#000b");
@@ -442,5 +474,6 @@ export function buildCar(car) {
   for (const x of [-axle,axle]) for (const s of sides) {
     add(new T.PlaneGeometry(.86,.61),shadow,x,0,s*track).rotation.x = -pi/2;
   }
+  for (const part of root.children) if (part.material === shadow) part.name = "fallback-shadow";
   return root;
 }
