@@ -241,18 +241,30 @@ function paintPanel(ctx,car,part,reverse) {
   if (part === "flap") {
     fill(mclaren ? red : dark);
     if (ferrari) path("M0 0H390L312 500H0ZM1000 0H610L688 500H1000Z",base);
+    if (!mclaren && !ferrari) {
+      fill(black ? "#181a20" : "#868f9a");
+      path("M94 0H115L100 500H78ZM906 0H885L900 500H922Z",aqua);
+      path("M0 0H91L74 500H0ZM1000 0H909L926 500H1000Z",dark);
+    }
     for (const x of [225,775]) {
       if (mclaren) {
         icon(siVodafone,x-123,250,47,265,white);
         text("vodafone",x+31,250,231,202);
-      } else {
+      } else if (ferrari) {
         text("UniCredit",x,250,212,198);
+      } else {
+        text("PETRONAS",x,154,176,112,ink);
+        text("SYNTIUM",x,317,189,135,ink,"italic Arial");
       }
     }
   }
   if (part === "front") {
     fill(mclaren ? silver : dark);
-    if (mclaren) text("MM",500,260,463,175,dark,"bold Georgia");
+    if (mclaren) {
+      oval(494,236,646,155,dark);
+      oval(494,236,621,133,silver);
+      text("Henkel",494,236,486,94,dark);
+    }
     else if (ferrari) text("aws",500,246,526,158);
     else {
       text("IWC",500,221,485,150,white,"bold Georgia");

@@ -74,17 +74,17 @@ export const CareerCars = ({ seasons = [], isActive }) => {
         touch.current = !showModel && event.touches.length === 1 ? event.touches[0] : null;
       }} onTouchEnd={swipe} onTouchCancel={() => { touch.current = null; }}>
         {showModel ? <Suspense fallback={<div className="car-studio">Loading model…</div>}>
-          <CarStudio car={active} onFailure={onFailure} />
+          <CarStudio car={active} onFailure={onFailure} onPhoto={() => setPhoto(true)} />
         </Suspense> : <img key={active.id} src={active.image} alt={`Hamilton driving the ${active.year} ${active.team} ${active.model}`}
           style={{ objectPosition: active.imagePosition }} draggable="false" data-testid="cars-active-image" />}
-        <figcaption>
-          {showModel ? <span className="car-hint">DRAG TO ROTATE</span> : <a href={active.source} target="_blank" rel="noreferrer" data-testid="cars-active-photo-credit">
+        {!showModel && <figcaption>
+          <a href={active.source} target="_blank" rel="noreferrer" data-testid="cars-active-photo-credit">
             {active.credit} · {active.license} <ArrowUpRight size={13} aria-hidden="true" />
-          </a>}
-          {available && <button type="button" className="car-view" onClick={() => setPhoto(value => !value)}>
-            {photo ? "3D model" : "Race photo"}
+          </a>
+          {available && <button type="button" className="car-view" onClick={() => setPhoto(false)}>
+            3D model
           </button>}
-        </figcaption>
+        </figcaption>}
       </figure>
 
       <aside className="cars-results">
