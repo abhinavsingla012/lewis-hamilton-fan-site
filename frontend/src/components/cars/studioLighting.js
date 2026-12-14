@@ -3,18 +3,29 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 // Linear HDR softboxes. Long light sources trace the contours of the clear
 // coat, with dark flags between the lights to give chrome a defined horizon.
-export function studioLight(renderer) {
-  const w = 512, h = 256;
+export function studioLight(renderer,panorama) {
+  const w = panorama?.image.width || 512, h = w/2;
+  const source = panorama?.image.data;
+  const linear = panorama?.type === T.HalfFloatType ? T.DataUtils.fromHalfFloat : Number;
   const pixels = new Float32Array(w*h*4);
   for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
     const u=x/w, v=y/h;
     const strip = (cx,cy,width,height) => Math.exp(-(((u-cx)/width)**8+((v-cy)/height)**4));
-    const light = .025 + .18*Math.max(0,v-.48)
-      + 2.2*strip(.5,.53,.53,.014) + .27*strip(.5,.395,.52,.096)
-      + 7*strip(.23,.69,.184,.035) + 4.2*strip(.72,.645,.19,.02)
-      + 5.5*strip(.48,.63,.015,.12) + 3*strip(.86,.85,.215,.084)
-      + 1.55*strip(.39,.88,.25,.055);
-    pixels.set([light*.94,light,light*1.08,1],4*(y*w+x));
+    // Broad ceiling diffusion, two long strip lights and a low bounce card.
+    // Retain the photographed room at low intensity behind the studio rig.
+    const ceiling = 1.2*strip(.5,.843,.58,.17);
+    const key = 3.55*strip(.77,.696,.196,.066);
+    const edge = 5.4*strip(.23,.639,.195,.036);
+    const bounce = .75*strip(.5,.418,.59,.094);
+    const wall = 1.28*strip(.49,.559,.097,.133);
+    const light = .045+ceiling+key+edge+bounce+wall;
+    const index=4*(y*w+x);
+    const src=4*((h-1-y)*w+x);
+    for(let c=0;c<3;c++) {
+      const room = source ? .33*Math.min(4,linear(source[src+c])) : 0;
+      pixels[index+c] = light+room+(c-1)*(.068*edge+.042*ceiling-.032*key);
+    }
+    pixels[index+3]=1;
   }
   const texture = new T.DataTexture(pixels,w,h,T.RGBAFormat,T.FloatType);
   texture.mapping = T.EquirectangularReflectionMapping;
@@ -28,7 +39,7 @@ export function studioLight(renderer) {
 
 // The rough floor fades into the chapter background beyond the wheelbase.
 export function studioFloor() {
-  const floor = new Reflector(new T.PlaneGeometry(10,10), {
+  const floor = new Reflector(new T.PlaneGeometry(24,24), {
     textureWidth: 512, textureHeight: 256, multisample: 0,
     shader: {
       ...Reflector.ReflectorShader,
@@ -50,19 +61,23 @@ export function studioFloor() {
         varying vec2 screen;
         void main() {
           vec2 edge = abs(screen * gl_FragCoord.w);
-          float fade = 1.-smoothstep(.73,1.,max(edge.x,edge.y));
-          float r = length(floorXY);
+          float fade = 1.-smoothstep(.76,1.,max(edge.x,edge.y));
           vec2 uv = reflection.xy / reflection.w;
+          vec2 p = floorXY;
+          float grain = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
+          float radius = length(p*vec2(.29,.43));
+          // Satin concrete. Break up and diffuse the reflected light in the
+          // direction of the camera, with no hard rim around the display.
           vec3 mirror = vec3(0.);
-          for(int i=-3;i<=3;i++) {
-            mirror += texture2D(tDiffuse, uv + vec2(sin(float(i))*.002,float(i)*.004)).rgb;
+          for(int i=0;i<9;i++) {
+            float angle = 2.39996*float(i)+grain*3.14;
+            vec2 d = vec2(cos(angle)*.004,sin(angle)*.019)*sqrt(float(i));
+            mirror += min(texture2D(tDiffuse,uv+d).rgb,vec3(.85));
           }
-          float line = 1.-smoothstep(.003,.003 + fwidth(r), abs(r-2.67));
-          float ticks = step(.87,cos(atan(floorXY.y,floorXY.x)*120.)) *
-            (1.-smoothstep(.008,.02,abs(r-2.625)));
-          vec3 base = vec3(.018,.021,.027) + vec3(.017)*smoothstep(0.,2.6,r);
-          gl_FragColor = vec4(base + mirror*.009 + vec3(.16)*(line+.45*ticks),
-            fade*.93*(1.-smoothstep(2.69,4.2,r)));
+          vec3 concrete = vec3(.114,.122,.136)*(.97+.08*grain);
+          vec3 base = concrete * (1.-.78*smoothstep(.18,1.53,radius));
+          gl_FragColor = vec4(base + mirror*.0029,
+            fade*(1.-smoothstep(.84,1.76,radius)));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`
@@ -113,17 +128,27 @@ function addContactShadow(root,bytes,w,h) {
   const pixels = new Uint8Array(w*h*4);
   for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++) {
     const i=y*w+x;
-    const fade=T.MathUtils.smoothstep(Math.min(x,w-1-x,y,h-1-y),0,25);
+    const fade=T.MathUtils.smoothstep(Math.min(x,w-1-x,y,h-1-y),0,18);
     let light=0;
     for(let j=i-w;j<=i+w;j+=w)
       light+=bytes[j-1]+2*bytes[j]+bytes[j+1];
-    pixels[i*4+3]=Math.round(247*fade*(1-(light/(12*255))**2));
+    pixels[i*4+3]=Math.round(254*fade*(1-(light/(12*255))**3.25));
   }
   const map = new T.DataTexture(pixels,w,h);
   map.magFilter = map.minFilter = T.LinearFilter;
   map.needsUpdate = true;
   const contact = new T.Mesh(new T.PlaneGeometry(6.4,3.2),
     new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
+  // The contact texture can extend beyond the viewport with a low camera.
+  // Feather it independently so no black rectangle cuts into the backdrop.
+  contact.material.onBeforeCompile = shader => {
+    shader.vertexShader = "varying vec4 clipPosition;\n" + shader.vertexShader.replace(
+      "#include <project_vertex>", "#include <project_vertex>\nclipPosition = gl_Position;");
+    shader.fragmentShader = "varying vec4 clipPosition;\n" + shader.fragmentShader.replace(
+      "#include <map_fragment>", `#include <map_fragment>
+        vec2 edge = abs(clipPosition.xy / clipPosition.w);
+        diffuseColor.a *= 1. - smoothstep(.92,1.,max(edge.x,edge.y));`);
+  };
   contact.rotation.x = -Math.PI/2;
   contact.position.y = -.004;
   contact.renderOrder = -1;

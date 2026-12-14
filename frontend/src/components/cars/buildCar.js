@@ -31,12 +31,21 @@ function shell(sectionsIn, projection) {
     }
   });
   const points = [], faces = [];
-  const n = 40;
-  const round = v => Math.sign(v) * Math.abs(v) ** .68;
+  const n = projection ? 64 : 40;
+  const pod = typeof projection?.[4] === "number";
+  const cover = projection && !projection[4];
+  const exponent = pod ? .43 : cover ? .78 : projection ? .51 : .68;
+  const round = v => Math.sign(v)*Math.abs(v)**exponent;
   rows.forEach(([x, y, h, w, z = 0], i) => {
     for (let j = 0; j < n; j++) {
       const angle = j * 2 * pi / n;
-      const py = y+h*round(Math.cos(angle)), pz = z+w*round(Math.sin(angle));
+      const latitude = round(Math.cos(angle));
+      const py = y+h*latitude;
+      // Tuck the base of the sidepod in below the shoulder and widen the
+      // base of the engine cover where it runs into the cooling channels.
+      const waist = 1-T.MathUtils.smoothstep(latitude,-1,.42);
+      const section = pod ? 1-.39*waist : cover ? .73+.96*waist : 1;
+      const pz = z+w*round(Math.sin(angle))*section;
       const inset = projection?.[4] === "nose" ? seatWell(x,py,pz) : 0;
       points.push(x,py-inset*.24,pz);
       const a = i * n + j, b = i * n + (j + 1) % n;
@@ -65,7 +74,7 @@ function shell(sectionsIn, projection) {
     // Split on a fixed longitude so both triangles of a quad always
     // sample the same part of the paint atlas, even on a taper.
     const band = faces[i] % (n/2);
-    const flank = side === "nose" && band >= 5 && band < 15;
+    const flank = side === "nose" && band >= n/8 && band < 3*n/8;
     const far = side && side !== "nose" ? side < 0 : pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2)<0;
     for (let j=i; j<i+3; j++) {
       const x = (pos.getX(j)-start)/(end-start);
@@ -115,7 +124,7 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const root = new T.Group();
   const paint = (color, metalness = .42, roughness = .29) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
-  const body = paint(base, ferrari ? .35 : .74, .2);
+  const body = paint(base, early ? .92 : modern && car.year!==2020 ? .68 : .09, early ? .19 : ferrari ? .49 : .32);
   const accent = paint(trim, .26);
   const carbon = carbonFibre();
   const rubber = racingRubber(narrow);
@@ -143,6 +152,7 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   for (const part of ["pod","cover","nose","endplate","front","rear"]) {
     panels[part] = panel(car,part,early ? .68 : ferrari ? .2 : .39);
   }
+  if(ferrari) panels.sill=panel(car,"sill",.08);
   function plate(part,s,x,y,z,w,h) {
     const outline = new T.Shape();
     if (part === "front" && ferrari) {
@@ -189,13 +199,13 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const scarlet = paint("#aa0015",.35);
   const turquoise = paint("#00b5af",.24);
   // Floor, monocoque, tapered nose and airbox.
-  const tip = -axle - .76;
-  const floor = paint("#08090b",.03,.93);
-  floor.envMapIntensity = .25;
-  add(shell([[-.93,.085,.025,.23],[-.48,.085,.025,track*.73],
-    [-.27,.085,.025,track*.93],[axle-.37,.085,.025,track*.83],
-    [axle+.16,.085,.025,.49]]),floor);
   const shape = bodyProfile(car.id,models[car.id]);
+  const tip = shape.nose[0][0];
+  const floor = paint("#111316",.84,.85);
+  floor.envMapIntensity = .25;
+  add(shell([[-.976,.057,.019,.143],[-.55,.057,.019,track*.64],
+    [-.32,.057,.019,track*.934],[axle-.48,.057,.019,track*.932],
+    [axle-.292,.063,.022,.498],[axle+.16,.086,.026,.49]]),floor);
   add(shell(shape.nose,[tip,-.68,0,1,"nose"]),panels.nose);
   const coverStart = root.children.length;
   add(shell([[.294,.304,.164,.217],[.553,.313,.186,.268],
@@ -248,13 +258,31 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       ctx.arc(0,0,r,0,2*pi);
       ctx.stroke();
     }
-    ctx.strokeStyle = early ? "#ececec" : tyreColor;
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.lineWidth = 9;
+    // Moulded sidewall with a faint bead, inspection marks and worn ink.
+    const side = ctx.createRadialGradient(0,0,ferrari ? 168 : 135,0,0,238);
+    side.addColorStop(0,"#0304057a");
+    side.addColorStop(.23,"#93918c16");
+    side.addColorStop(.74,"#4947451c");
+    side.addColorStop(1,"#090a0b60");
+    ctx.beginPath();
+    ctx.arc(0,0,235,0,2*pi);
+    ctx.arc(0,0,ferrari ? 168 : 133,0,2*pi,true);
+    ctx.fillStyle=side;
+    ctx.fill();
+    const ink = early ? "#e7e5dd" : tyreColor;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = ferrari ? 6 : 7;
     if (!early) {
-      ctx.beginPath();
-      for (const start of [0,pi]) { ctx.moveTo(227*Math.cos(start-.74),227*Math.sin(start-.74)); ctx.arc(0,0,227,start-.74,start+.74); }
-      ctx.stroke();
+      for(const start of [0,pi]) {
+        ctx.beginPath();
+        ctx.arc(0,0,224,start-.79,start+.79);
+        ctx.stroke();
+      }
+    }
+    for(let i=0;i<88;i++) {
+      ctx.rotate(pi/44);
+      ctx.fillStyle=i%5===0 ? "#b8b5af50" : "#b8b5af24";
+      ctx.fillRect(-.65,171,1.3,i%5===0 ? 6 : 3);
     }
     ctx.fillStyle = "#bababa";
     ctx.save();
@@ -262,13 +290,23 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     ctx.fillText(early ? "RACING" : narrow ? "WET" : "P ZERO",-19,-153);
     for (let i=0;i<27;i++) ctx.fillRect(-27+i*2,147,i%3===0 ? 1.7 : 1,8);
     ctx.restore();
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.font = "italic 900 35px Arial";
+    ctx.fillStyle = ink;
+    ctx.font = "italic 900 41px Arial";
     ctx.textAlign = "center";
     for (const word of early ? ["BRIDGESTONE","POTENZA"] : ["PIRELLI",narrow ? "CINTURATO" : "P ZERO"]) {
       ctx.save();
-      ctx.rotate(-(word.length-1)*.069);
-      for (const c of word) { ctx.fillText(c,0,-184); ctx.rotate(.138); }
+      const width = ctx.measureText(word).width;
+      const arc = word==="BRIDGESTONE" ? 1.66 : word==="CINTURATO" ? 1.51 : 1.24;
+      ctx.rotate(-arc/2);
+      for(const c of word) {
+        const step=arc*ctx.measureText(c).width/width;
+        ctx.rotate(step/2);
+        ctx.save();
+        ctx.scale(.94*arc*202/width,1);
+        ctx.fillText(c,0,-186);
+        ctx.restore();
+        ctx.rotate(step/2);
+      }
       ctx.restore();
       ctx.rotate(pi);
     }
@@ -313,6 +351,9 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     const hub = add(new T.CylinderGeometry(.025,.025,.04,12),gold,x,radius,face+s*.007);
     hub.rotation.x = pi/2;
     disc(.013,.009,black,.026);
+    // Machined lip, rotor vents and hollow centre lock.
+    add(new T.TorusGeometry(rim*.81,.006,8,48),black,x,radius,face-s*.068);
+    add(new T.TorusGeometry(.029,.0035,8,36),alloy,x,radius,face+s*.026);
     const spokes = early ? 12 : car.year===2018 ? 20 : 16;
     for(let i=0;i<spokes;i++) {
       const a = i*2*pi/spokes;
@@ -325,20 +366,32 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       add(shield,carbon,x,radius,face+s*.012).rotation.y=s>0 ? 0 : pi;
       disc(.053,.013,carbon,.013);
     } else if (ferrari || car.year === 2008) {
-      disc(rim*.98,.012,ferrari ? scarlet : carbon,.01);
-      for (const factor of [.62,.76,.91]) {
+      disc(rim*.98,.012,carbon,.01);
+      if (ferrari) {
+        // Black outer lip, recessed red face and central lock.
+        disc(rim*.827,.009,scarlet,.016);
+        add(new T.TorusGeometry(.095,.004,8,56),gold,x,radius,face+s*.021);
+        for (const a of [.08,1.42,1.65,3.05,3.23,4.65,4.88,6.16]) {
+          add(new T.CircleGeometry(.011,12),black,x+.166*Math.cos(a),radius+.166*Math.sin(a),
+            face+s*.021).rotation.y=s>0 ? 0 : pi;
+        }
+      } else for (const factor of [.62,.76,.91]) {
         add(new T.TorusGeometry(rim*factor,.002,6,48),black,x,radius,face+s*.016);
       }
     }
-    add(new T.TorusGeometry(rim,.008,8,48),early ? alloy : ferrari ? black : turquoise,x,radius,face);
+    add(new T.TorusGeometry(rim,.005,8,64),early ? alloy : ferrari ? black : turquoise,x,radius,face);
+    add(new T.TorusGeometry(rim+.011,.003,6,64),rubber,x,radius,face);
+    add(new T.TorusGeometry(radius-.035,.0016,6,80),rubber,x,radius,face-s*.003);
     const letters = add(new T.PlaneGeometry(radius*2,radius*2),sidewall,x,radius,face+s*.003);
     letters.rotation.y = s > 0 ? 0 : pi;
     letters.rotateZ(x<0 ? -.36*s : .53*s);
     if (ferrari) {
-      disc(.096,.016,black,.022);
-      disc(.034,.021,gold,.028);
+      disc(.09,.016,black,.025);
+      disc(.033,.019,alloy,.028);
+      disc(.022,.009,gold,.04);
+      disc(.012,.011,black,.042);
     }
-    for (let i=0;i<12;i++) {
+    if(!ferrari) for (let i=0;i<12;i++) {
       const a = i*pi/6;
       add(new T.CircleGeometry(.005,6),alloy,x+Math.sin(a)*rim*.86,
         radius+Math.cos(a)*rim*.86,face+s*.017).rotation.y = s>0 ? 0 : pi;
@@ -384,9 +437,10 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       return [x+.01,y-.015,h*.84,(Math.abs(z)-inner)*.5,(z+s*inner)*.5];
     });
     add(shell(shoulder),body);
-    add(shell([[-.32,.19,.085,.133,.281*s],[-.08,.196,.124,.187,.307*s],
-      [.35,.181,.106,.179,.298*s],[.89,.169,.075,.134,.241*s],
-      [axle-.36,.129,.047,.075,.2*s]]),floor);
+    // Carbon undercut and radiator shroud extend down to the floor.
+    add(shell([[mouth,.207,.12,.116,.293*s],[-.08,.192,.134,.222,.335*s],
+      [.35,.167,.109,.219,.348*s],[.89,.153,.093,.173,.276*s],
+      [axle-.26,.144,.079,.109,.194*s]]),floor);
     // Brake ducts, floor fences and the vanes ahead of the sidepod inlet.
     removableSince(sideStart);
     for(let i=0; i<(early ? 2 : ferrari ? 4 : 6); i++) {
@@ -423,20 +477,43 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       }
       pipe(turquoise,.012,[-.43,inletY+.088,pod*s],[-.45,inletY+.105,.716*s],[-.438,.366,.75*s],[-.34,.203,.74*s]);
     }
-    if(ferrari) for(let k=0;k<8;k++) {
-      box(black,.304+k*.035,.531-k*.01,.413*s,.014,.013,.132).rotation.y = -.16*s;
+    if(ferrari) {
+      // The curved carbon floor edge carries the row of technical partners.
+      const sill = [[-.419,.125,.044,.024,.719],[-.32,.163,.093,.029,.739],
+        [-.071,.144,.079,.034,.748],[.129,.104,.047,.023,.754],
+        [.727,.101,.042,.026,.755],[1.119,.127,.068,.029,.737],[1.26,.103,.041,.016,.697]];
+      add(shell(sill.map(([x,y,h,w,z])=>[x,y,h,w,z*s]),
+        [-.419,1.26,0,1,s]),panels.sill);
+      for(let k=0;k<8;k++) {
+        box(black,.304+k*.035,.531-k*.01,.413*s,.014,.013,.132).rotation.y = -.16*s;
+      }
     }
     removableSince(ventsStart);
     pipe(carbon,.012,[-.54,.505,.246*s],[-.49,.622,.52*s]);
     if (car.year >= 2018) pipe(carbon,.008,[-.448,.516,.385*s],[-.46,.61,.588*s]);
-    box(modern ? turquoise : body,-.49,.632,.549*s,.093,.067,.164,.03);
+    box(modern ? turquoise : body,-.49,.632,.549*s,.094,.053,.167,.019);
     box(alloy,-.443,.632,.549*s,.006,.04,.127,.003);
-    box(carbon,.375,.112,track*.856*s,1.51,.042,.024);
-    box(carbon,.325,.092,track*.825*s,1.43,.017,.102);
+    // Sill and floor edge follow the taper back to the gearbox, closing the
+    // daylight between the underside of the duct and the plank.
+    add(shell([[mouth,.151,.086,.103,.408*s],[-.074,.149,.083,.158,.428*s],
+      [.29,.139,.071,.153,.431*s],[.741,.124,.061,.136,.365*s],
+      [axle-.34,.132,.072,.109,.258*s]]),floor).name="bodywork";
+    const edgeLength = axle-.21;
+    box(carbon,edgeLength/2-.32,.078,track*.918*s,edgeLength,.019,.014);
+    pipe(carbon,.007,[-.337,.116,track*.846*s],[-.224,.094,track*.917*s],
+      [axle-.641,.089,track*.917*s],[axle-.499,.113,track*.91*s]);
+    box(carbon,edgeLength/2-.32,.063,track*.858*s,edgeLength,.016,.116);
+    if(!early) for(let i=0;i<(ferrari ? 3 : 7);i++) {
+      const fin=box(carbon,axle-.507-i*.047,.082,track*.868*s,.012,.02,.115,.003);
+      fin.rotation.y=-.35*s;
+    }
     if(narrow) {
       add(shell([[tip,.134,.065,.019,.123*s],[tip+.113,.164,.073,.023,.119*s],
         [tip+.255,.211,.041,.022,.106*s]]),body);
-    } else if(!ferrari) {
+    } else if(ferrari) {
+      add(shell([[tip,.119,.021,.009,.039*s],[tip+.073,.139,.049,.012,.052*s],
+        [tip+.17,.182,.041,.011,.067*s]]),body);
+    } else {
       box(carbon,tip+.119,nose*.56,.072*s,.12,nose-.05,.025);
     }
     if(modern) {
@@ -444,6 +521,16 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
         [-1.318,.214,.009,.135,.174*s],[-1.09,.277,.007,.085,.227*s]]),carbon);
     }
     plate("front",s,tip+.14,.157,wing,.548,.225);
+    if(ferrari) {
+      const fence = new T.Shape();
+      fence.moveTo(0,0);
+      fence.bezierCurveTo(.087,.215,.235,.189,.419,.211);
+      fence.lineTo(.385,.041);
+      fence.lineTo(.261,0);
+      fence.closePath();
+      const web=new T.ExtrudeGeometry(fence,{depth:.008,bevelEnabled:false});
+      add(web,body,tip-.101,.086,.758*s-.004);
+    }
     if(car.year<=2018) for (const edge of [.64,.78]) {
       box(carbon,tip+.159,.159,wing*edge*s,.29,.139,.012).rotation.z = .21;
     }
@@ -579,7 +666,9 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const rearSpan = narrow ? .75 : car.year===2018 ? .95 : early ? .99 : 1.04;
   const rearTop = narrow ? .95 : car.year===2018 ? .8 : modern ? .87 : ferrari ? .91 : .985;
   for(const part of root.children) {
-    if(part.material.transparent) continue;
+    // Loft UV seams duplicate vertices. Never re-normalise the engine cover
+    // as flat triangles while shaping the rear wing above the gearbox.
+    if(part.material.transparent || part.name==="bodywork") continue;
     const pos=part.geometry.attributes.position;
     part.updateMatrix();
     const inverse=part.matrix.clone().invert();

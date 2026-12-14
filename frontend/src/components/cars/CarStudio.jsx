@@ -30,18 +30,18 @@ function studio(canvas, onFailure) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .82;
+  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMappingExposure = .94;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new T.Scene();
   let environment = studioLight(renderer);
   scene.environment = environment.texture;
-  scene.environmentIntensity = .96;
+  scene.environmentIntensity = .93;
   const floor = studioFloor();
   scene.add(floor);
 
-  const key = new T.DirectionalLight(0xfff7ed,1.55);
-  key.position.set(-3,6,4);
+  const key = new T.DirectionalLight(0xfff6ed,1.63);
+  key.position.set(-4,6,3);
   key.castShadow = true;
   key.shadow.mapSize.set(1024,1024);
   Object.assign(key.shadow.camera, {left:-3, right:3, bottom:-2.5, top:2.5, near:3, far:13});
@@ -50,8 +50,8 @@ function studio(canvas, onFailure) {
   key.shadow.bias = -.00025;
   // The car is stationary. Orbiting only changes the camera.
   key.shadow.autoUpdate = false;
-  const rim = new T.DirectionalLight(0xd9ebff,2.9);
-  rim.position.set(2,3,-5);
+  const rim = new T.DirectionalLight(0xe1edff,1.19);
+  rim.position.set(1,2,-5);
   scene.add(key,rim);
   const camera = new T.PerspectiveCamera(28,1,.1,60);
   const controls = new OrbitControls(camera,canvas);
@@ -62,7 +62,7 @@ function studio(canvas, onFailure) {
   controls.target.set(-.12,.45,0);
   // Fit the projected outline of the car, ignoring the floor and soft
   // shadows. Measure at the home distance so user zoom stays independent.
-  const homeDistance = 10;
+  const homeDistance = 13;
   let mode = "Car";
   const samples = [];
   const local = new T.Vector3();
@@ -81,7 +81,7 @@ function studio(canvas, onFailure) {
       top=Math.max(top,y);
     }
     const detail = mode === "Cockpit" ? .58 : 1.24;
-    const halfHeight = mode === "Car" ? Math.max((right-left)/camera.aspect,top-bottom)*.529
+    const halfHeight = mode === "Car" ? Math.max((right-left)/camera.aspect,top-bottom)*.517
       : detail/homeDistance*Math.max(.69,1/camera.aspect);
     camera.fov = 2*Math.atan(halfHeight)*180/Math.PI;
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -93,7 +93,7 @@ function studio(canvas, onFailure) {
     camera.zoom = 1;
     const cockpit = mode === "Cockpit", engine = mode === "Engine";
     controls.target.set(cockpit ? -.266 : engine ? .682 : -.12,cockpit ? .558 : .45,0);
-    const angle = cockpit ? [.67,1.63,.29] : engine ? [.34,1.21,1] : [-.61,.315,1];
+    const angle = cockpit ? [.67,1.63,.29] : engine ? [.34,1.21,1] : [-.57,.151,1];
     camera.position.copy(controls.target).add(new T.Vector3(...angle).normalize().multiplyScalar(homeDistance));
     camera.updateProjectionMatrix();
     controls.update();
@@ -113,7 +113,7 @@ function studio(canvas, onFailure) {
     controls.update();
   };
   controls.minDistance = 3.6;
-  controls.maxDistance = 14;
+  controls.maxDistance = 18;
   controls.addEventListener("change",draw);
   canvas.addEventListener("webglcontextlost",onFailure);
   const observer = new ResizeObserver(resize);
@@ -124,14 +124,10 @@ function studio(canvas, onFailure) {
   // Keep the softbox rig usable while the measured studio panorama loads.
   new HDRLoader().load("/images/cars/studio_small_09_1k.hdr", texture => {
     if (!closed) {
-      const generator = new T.PMREMGenerator(renderer);
-      const measured = generator.fromEquirectangular(texture);
-      generator.dispose();
+      const measured = studioLight(renderer,texture);
       environment.dispose();
       environment = measured;
       scene.environment = measured.texture;
-      scene.environmentIntensity = .67;
-      scene.environmentRotation.y = 1.27;
       draw();
     }
     texture.dispose();
