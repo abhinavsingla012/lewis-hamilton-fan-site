@@ -5,7 +5,8 @@ export const CarSelector = ({ cars, activeIndex, onChange }) => (
         aria-label={`${car.year} ${car.team} ${car.model}`}
         aria-current={index === activeIndex ? "step" : undefined}
         data-testid={`cars-select-${car.year}-button`}>
-        <img src={car.image} style={{ objectPosition: car.imagePosition }} alt="" draggable="false" />
+        <img src={`/images/cars/studio/${car.id}.webp`} width="1824" height="760"
+          loading="lazy" alt="" draggable="false" />
         <span>{car.year}</span><small>{car.model.split(" ")[0]}</small>
       </button>
     ))}
