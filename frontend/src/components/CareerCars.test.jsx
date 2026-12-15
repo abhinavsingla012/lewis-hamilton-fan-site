@@ -52,7 +52,12 @@ test("each archive car has a distinct studio configuration and a photo fallback"
   expect(Object.keys(models).sort()).toEqual(careerCars.map(car => car.id).sort());
   expect(new Set(Object.values(models).map(model => JSON.stringify(model))).size).toBe(careerCars.length);
   for (const car of careerCars) {
-    act(() => get(`select-${car.year}-button`).click());
+    const button = get(`select-${car.year}-button`);
+    const thumbnail = button.querySelector("img");
+    expect(thumbnail.getAttribute("src")).toBe(`/images/cars/studio/${car.id}.webp`);
+    expect(thumbnail.width / thumbnail.height).toBe(2.4);
+    act(() => button.click());
+    expect(button.getAttribute("aria-current")).toBe("step");
     expect(get("active-image").getAttribute("src")).toBe(car.image);
     expect(get("active-photo-credit").getAttribute("href")).toBe(car.source);
   }

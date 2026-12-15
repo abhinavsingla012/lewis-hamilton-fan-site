@@ -131,6 +131,8 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const black = paint("#06070a", .1, .55);
   const alloy = paint("#9da5ad", .8);
   const gold = paint("#d29949", .7);
+  const graphite = paint("#555860",.78,.34);
+  const magnesium = paint(early ? "#aab0b5" : car.year===2018 ? "#83898c" : "#494d52",.81,.26);
   const add = (geo, mat, x=0, y=0, z=0) => {
     if (mat === carbon) mapFibre(geo);
     const mesh = new T.Mesh(geo, mat);
@@ -331,7 +333,7 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     const shoulder = [[rim,half],[radius-.058,half+.001],[radius-.032,half-.003],
       [radius-.017,half-.008],[radius-.006,half-.018],[radius-.001,half-.028],[radius,half-.038]];
     const profile = shoulder.map(([r,y])=>[r,-y]);
-    const grooves = early ? [-.09,-.03,.03,.09] : narrow ? [-.067,-.024,.024,.067] : [];
+    const grooves = early ? [-.081,-.027,.027,.081] : narrow ? [-.067,-.024,.024,.067] : [];
     for(const y of grooves) {
       if (Math.abs(y) > half-.045) continue;
       profile.push([radius,y-.006],[radius-.008,y-.003],[radius-.008,y+.003],[radius,y+.006]);
@@ -358,7 +360,10 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     barrel.rotation.x = pi/2;
     disc(rim,.025,black,-.106);
     box(scarlet,x+(x<0 ? .108 : -.108),radius,face-s*.054,.044,.129,.045,.018);
-    disc(rim*.78,.019,alloy,-.075);
+    disc(rim*.78,.019,graphite,-.075);
+    for (const scale of [.51,.72]) {
+      add(new T.TorusGeometry(rim*scale,.0015,5,56),alloy,x,radius,face-s*.065);
+    }
     disc(.058,.046,carbon,-.006);
     disc(.034,.04,alloy,.002);
     const hub = add(new T.CylinderGeometry(.025,.025,.04,12),gold,x,radius,face+s*.007);
@@ -370,9 +375,20 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     const spokes = early ? 12 : car.year===2018 ? 20 : 16;
     for(let i=0;i<spokes;i++) {
       const a = i*2*pi/spokes;
-      box(early || car.year === 2018 ? alloy : carbon,x+Math.cos(a)*rim*.56,radius+Math.sin(a)*rim*.56,face-s*.006,
-        rim*.85,early ? .016 : .011,.025,.003).rotation.z = a+(i%2 ? -.076 : .076);
+      // Paired, dished spokes with a broad forging at the hub and a
+      // narrow waist. Each pair flares back into the outer rim.
+      const spread = i%2 ? 1 : -1;
+      const web = early ? .01 : .006;
+      const spoke = shell([
+        [.038,spread*.008,web*1.35,.012,s*.004],
+        [.059,spread*.008,web,.013,s*.002],
+        [rim*.71,spread*.004,web*.62,.009,-s*.011],
+        [rim*.94,-spread*.004,web*.86,.011,-s*.009],
+        [rim,-spread*.006,web*1.4,.013,-s*.006],
+      ]);
+      add(spoke,magnesium,x,radius,face).rotation.z = a;
     }
+    add(new T.TorusGeometry(rim-.006,.005,8,64),magnesium,x,radius,face-s*.004);
     if (car.year === 2008 && x < 0) {
       // Cut-out brake cooling port in the stationary front fairing.
       const shield = new T.RingGeometry(.045,rim-.005,64,1,.42,pi*1.68);
@@ -406,8 +422,8 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
     }
     if(!ferrari) for (let i=0;i<12;i++) {
       const a = i*pi/6;
-      add(new T.CircleGeometry(.005,6),alloy,x+Math.sin(a)*rim*.86,
-        radius+Math.cos(a)*rim*.86,face+s*.017).rotation.y = s>0 ? 0 : pi;
+      add(new T.CircleGeometry(.0035,6),alloy,x+Math.sin(a)*.047,
+        radius+Math.cos(a)*.047,face+s*(car.year===2008 ? .020 : .0175)).rotation.y = s>0 ? 0 : pi;
     }
 
   }
@@ -577,7 +593,13 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       add(web,body,tip-.101,.086,.758*s-.004);
     }
     if(car.year<=2018) for (const edge of [.64,.78]) {
-      box(carbon,tip+.159,.159,wing*edge*s,.29,.139,.012).rotation.z = .21;
+      const fence = shell([
+        [tip+.018,.126,.012,.004,wing*edge*s],
+        [tip+.086,.151,.054,.005,(wing*edge+.005)*s],
+        [tip+.212,.175,.061,.005,(wing*edge+.024)*s],
+        [tip+.302,.202,.046,.004,(wing*edge+.052)*s],
+      ]);
+      add(fence,carbon);
     }
     box(early ? body : carbon,tip+.097,.081,wing*s,.474,.014,.073);
     if (ferrari) {
@@ -631,7 +653,10 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
       for(let j=0;j<p.count;j++) {
         const u=p.getX(j)/wing;
         const chord=-p.getZ(j)-wingX(u,t);
-        p.setY(j,p.getY(j)+chord*(.19+.29*t));
+        // A rounded leading edge blends into a thin, upturned trailing edge.
+        const halfChord = i===0 ? .1 : early ? .083 : .069;
+        const curve = chord/halfChord;
+        p.setY(j,p.getY(j)+chord*(.18+.26*t)+.009*(curve*curve-1));
         if(branded) uv.push(.5+.5*u,.5+chord/.138);
       }
       if(branded) foil.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
@@ -670,7 +695,18 @@ export function buildCar(car, { panel = livery, decal = graphic } = {}) {
   const rearBlade = [-1,-.86,-.56,0,.56,.86,1].map(u =>
     [.51*u,.804+.047*u*u,.024,.194,-axle-.194]);
   add(shell(rearBlade),early ? accent : carbon).rotation.y = -pi/2;
-  box(early ? accent : carbon,axle+.393,.956,0,.203,.035,1.01).rotation.z = .52;
+  // Follow the flap skin with a cambered section and a narrow trailing lip.
+  const upper = [-1,-.89,-.58,0,.58,.89,1].map(u=>
+    [u*.505,.955,.014,.113,-axle-.393]);
+  const upperFoil = shell(upper);
+  const vertices = upperFoil.attributes.position;
+  for(let i=0;i<vertices.count;i++) {
+    const chord = -vertices.getZ(i)-axle-.393;
+    vertices.setY(i,vertices.getY(i)+chord*.57+.006*(chord/.113)**2);
+  }
+  upperFoil.computeVertexNormals();
+  add(upperFoil,early ? accent : carbon).rotation.y=-pi/2;
+  box(carbon,axle+.501,1.025,0,.009,.017,1.011,.003);
   const flap = add(new T.PlaneGeometry(1,.195),panels.rear,axle+.383,.973,0);
   panels.rear.roughness = .59;
   panels.rear.envMapIntensity = .4;

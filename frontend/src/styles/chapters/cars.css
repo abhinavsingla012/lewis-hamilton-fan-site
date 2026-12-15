@@ -16,8 +16,8 @@
   --light: color-mix(in srgb, var(--livery) 78%, white);
   display: grid;
   grid-template-rows: minmax(0,1fr) auto;
-  gap: 2.5svh;
-  padding: 96px 2.3vw 3svh;
+  gap: clamp(12px, 2svh, 26px);
+  padding: 90px 1.6vw 2svh;
   background:
     radial-gradient(ellipse 45% 27% at 50% 48%, #35383d 0%, #222529 41%, transparent 90%),
     linear-gradient(#060708 10%, #14171b 40%, #1e2227 54%, #0e1013 71%, #060708 92%);
@@ -30,7 +30,7 @@
 .cars-display, .cars-strip { position: relative; z-index: 2; }
 .cars-display {
   display: grid;
-  grid-template-columns: 16% minmax(0,1fr) 16%;
+  grid-template-columns: minmax(156px, 12%) minmax(0,1fr) minmax(156px, 12%);
   grid-template-rows: auto minmax(0,1fr);
   grid-template-areas: ". title ." "stats stage info";
   align-items: center;
@@ -42,7 +42,7 @@
   display: grid;
   place-items: center;
   text-align: center;
-  margin: 1svh auto;
+  margin: .6svh auto;
   width: min(92%, 39vw);
 }
 .cars-heading > div { grid-area: 1/1; }
@@ -61,8 +61,9 @@
 .cars-heading p span { color: var(--muted); }
 .cars-heading h2 {
   margin-top: 8px;
-  font: 900 min(4.6vw, 8svh)/1 Unbounded, sans-serif;
-  letter-spacing: -.055em;
+  font: 900 min(4.85vw, 7.6svh)/1 Unbounded, sans-serif;
+  letter-spacing: -.065em;
+  color: var(--paper);
 }
 .cars-heading small { margin-left: .3em; font-size: .33em; letter-spacing: -.035em; }
 .cars-pager {
@@ -86,6 +87,7 @@
 .cars-pager button:enabled:hover { background: white; color: black; }
 .cars-photo {
   grid-area: stage;
+  min-width: 0;
   display: grid;
   grid-template-rows: minmax(0,1fr) auto;
   align-self: stretch;
@@ -112,8 +114,12 @@
 .cars-photo a { color: var(--muted); font-weight: 400; }
 .cars-photo a:hover { color: white; text-decoration: underline; }
 .cars-photo svg { flex: none; }
-.cars-results, .cars-details { margin-bottom: 36px; }
-.cars-results { grid-area: stats; padding-right: 1.3vw; }
+.cars-results, .cars-details {
+  position: relative;
+  margin-bottom: 36px;
+  text-shadow: 0 1px 6px #000;
+}
+.cars-results { grid-area: stats; }
 .cars-results h3, .cars-modes {
   display: flex;
   align-items: center;
@@ -121,7 +127,7 @@
   min-height: 42px;
   border-bottom: 1px solid #ffffff40;
 }
-.cars-results h3 span { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.cars-results h3 span { display: none; color: var(--muted); font-weight: 400; letter-spacing: 0; }
 .cars-results dl > div {
   display: grid;
   align-items: center;
@@ -145,48 +151,82 @@
 .cars-results dl div:last-child { border-block: 1px solid var(--line); }
 .cars-results > span { margin-top: 14px; color: var(--light); }
 .cars-results dt, .cars-modes button { color: var(--muted); }
-.cars-details { grid-area: info; padding-left: 1vw; }
+.cars-details { grid-area: info; }
 .cars-modes button { min-height: 42px; border-bottom: 2px solid transparent; }
 .cars-modes button[aria-pressed="true"] { border-color: var(--livery); color: white; }
 .cars-copy { padding-top: 2.4svh; min-height: 16em; }
-.cars-copy h3 { overflow-wrap: anywhere; font: 700 clamp(14px,1.22vw,24px)/1.35 Unbounded,sans-serif; letter-spacing: -.025em; }
+.cars-copy h3 { overflow-wrap: anywhere; font: 700 clamp(14px,1.07vw,22px)/1.35 Unbounded,sans-serif; letter-spacing: -.025em; }
 .cars-copy p {
   margin: 12px 0 18px;
-  font: 500 clamp(13px,.98vw,20px)/1.55 Manrope,sans-serif;
+  font: 500 clamp(13px,.92vw,19px)/1.48 Manrope,sans-serif;
   color: #d0d1d6;
 }
 .cars-copy span { color: var(--light); }
 .cars-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1vw;
+  justify-self: center;
+  width: min(100%, 72vw, 1060px);
+  gap: clamp(5px, .85vw, 16px);
 }
 .cars-strip button {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: min(5.6svh, 4vw, 58px) auto;
   align-items: center;
-  justify-content: space-between;
-  row-gap: 9px;
-  padding-top: 7px;
+  text-align: left;
+  gap: 5px 2px;
+  padding: 4px 3px 0;
   border-top: 2px solid var(--line);
   color: var(--muted);
 }
 .cars-strip img {
   grid-column: 1 / -1;
+  display: block;
   width: 100%;
-  height: min(6vw, 8svh);
-  object-fit: cover;
-  filter: grayscale(.65) brightness(.67);
-  transition: filter .25s;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(.55) brightness(.78);
+  mask-image: linear-gradient(transparent, black 10% 87%, transparent);
+  transition: filter .2s;
 }
-.cars-strip span { font: 700 clamp(12px, 1vw, 20px)/1 Unbounded, sans-serif; }
-.cars-strip small { font: var(--mono); }
-.cars-strip button[aria-current] { border-color: var(--livery); color: white; }
+.cars-strip span { font: 700 clamp(11px, .88vw, 15px)/1 Unbounded, sans-serif; }
+.cars-strip small { font: var(--mono); font-size: clamp(9px, .7vw, 12px); }
+.cars-strip button[aria-current] {
+  border-color: var(--acid);
+  background: linear-gradient(rgba(var(--accent-rgb), .2), transparent 90%);
+  color: white;
+}
 .cars-strip button:is([aria-current], :hover, :focus-visible) img { filter: none; }
-
+.cars-strip button:hover { color: white; border-color: var(--light); }
+@media (min-width: 851px) {
+  .cars-photo:has(.car-studio) { margin-inline: -1.25vw; }
+  .cars-strip::before, .cars-strip::after {
+    position: absolute;
+    content: "";
+    top: 0;
+    width: 8vw;
+    height: 6px;
+    transform: skewX(-28deg);
+    background: repeating-linear-gradient(90deg, #ffffff40 0 2px, transparent 2px 7px);
+  }
+  .cars-strip::before { right: calc(100% + 1.5vw); }
+  .cars-strip::after { left: calc(100% + 1.5vw); }
+}
+@media (min-width: 1300px) {
+  .cars-results h3 span { display: inline; font-size: .9em; }
+}
+/* Keep the centre team switch clear of the chapter counter. */
+@media (min-width: 851px) and (max-width: 1330px) {
+  body:has(.circuit-viewport[data-active="cars"]) .lc-label { display: none; }
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+  body:has(.circuit-viewport[data-active="cars"]) .lc-sector { display: none; }
+}
 @media (max-width: 1150px) and (min-width: 851px) {
-  .cars-display { grid-template-columns: 19% minmax(0,1fr) 19%; }
-  .cars-results h3 span { display: none; }
+  .cars-display { grid-template-columns: 144px minmax(0,1fr) 144px; }
+  .cars-strip { width: 79vw; }
+  .cars-strip small { font-size: 8px; }
   .cars-modes button { letter-spacing: 0; }
   .cars-heading { width: 44vw; }
 }
@@ -206,19 +246,20 @@
   }
   .cars-section { padding: 161px 12px max(14px, env(safe-area-inset-bottom)); gap: 12px; }
   .cars-display {
+    margin-inline: -12px;
     grid-template-columns: 100%;
     grid-template-rows: repeat(4,max-content);
     grid-template-areas: "title" "stage" "stats" "info";
     align-content: safe center;
     gap: 10px;
   }
-  .cars-heading { width: 100%; margin: 0; }
+  .cars-heading { width: calc(100% - 24px); margin: 0 auto; }
   .cars-heading h2 { font-size: clamp(29px,8.1vw,48px); margin-top: 5px; }
   .cars-heading p { gap: 6px; }
   .cars-photo { contain: none; grid-template-rows: auto auto; }
   .cars-photo img { height: min(51vw, 33svh); }
   .cars-photo figcaption { font-size: 9px; gap: 12px; letter-spacing: 0; }
-  .cars-details, .cars-results { margin: 0; padding: 0 4px; }
+  .cars-details, .cars-results { margin: 0; padding: 0 16px; }
   .cars-results dl { display: flex; justify-content: space-between; padding: 12px 0; border-block: 1px solid var(--line); }
   .cars-results dl > div { display: flex; flex-direction: column-reverse; gap: 6px; padding: 0; }
   .cars-results dl div:last-child { border: none; }
@@ -228,10 +269,25 @@
   .cars-modes { justify-content: center; gap: 24px; }
   .cars-copy { padding-top: 10px; text-align: center; min-height: 122px; }
   .cars-copy p { margin: 5px auto 8px; font-size: 14px; line-height: 1.4; max-width: 56ch; }
-  .cars-strip button { display: flex; flex-direction: column; gap: 7px; }
+  .cars-strip { width: min(100%, 620px); gap: 4px; }
+  .cars-strip button {
+    grid-template-columns: 1fr;
+    grid-template-rows: min(5.5vw, 36px) auto;
+    justify-items: center;
+    min-height: 44px;
+    padding-inline: 0;
+    gap: 3px;
+  }
   .cars-strip small { display: none; }
   .cars-strip span { font-size: clamp(9px,2.5vw,14px); }
-  .cars-strip img { height: 8vw; }
+  .cars-photo:not(:has(.car-studio)) { margin-inline: 12px; }
+}
+@media (max-width: 480px) and (max-height: 775px) {
+  .cars-display { gap: 4px; }
+  .cars-results dl { padding-block: 7px; }
+  .cars-results > span { margin-top: 6px; }
+  .cars-copy { min-height: 0; padding-top: 6px; }
+  .cars-copy p { font-size: 13px; }
 }
 @media (max-width: 380px) {
   .cars-heading small { display: block; margin-left: 0; }
@@ -255,7 +311,12 @@
   touch-action: none;
 }
 /* Extend the studio light past the film edge without cropping the wings. */
-.cars-section:has(.car-studio) { background: #060708; }
+.cars-section:has(.car-studio) {
+  background:
+    radial-gradient(ellipse 46% 16% at 50% 61%, #42454c80, transparent),
+    radial-gradient(ellipse 56% 35% at 50% 44%, rgba(var(--accent-rgb), .10), transparent),
+    linear-gradient(170deg, #060708 35%, #101114 63%, #060708 83%);
+}
 .is-portrait::before {
   content: "";
   position: absolute;
@@ -265,6 +326,7 @@
   aspect-ratio: 2.4;
   background: var(--portrait) center / cover;
   filter: blur(4cqw) saturate(.3);
+  opacity: .7;
   pointer-events: none;
 }
 .cars-photo .studio-portrait {
@@ -276,7 +338,7 @@
   pointer-events: none;
   animation: none;
   opacity: 0;
-  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent),
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent),
     linear-gradient(to bottom, transparent, black 10%, black 86%, transparent),
     radial-gradient(ellipse 48% 40% at 100% 100%, transparent, black 96%);
   mask-composite: intersect;
@@ -312,7 +374,7 @@
   border-radius: 24px;
   text-transform: uppercase;
 }
-.cars-photo .car-views button[aria-pressed="true"] { background: white; color: #111; }
+.cars-photo .car-views button[aria-pressed="true"] { background: var(--acid); color: var(--accent-ink); }
 .car-views button:hover { background: #ffffff21; }
 .car-tools button, .cars-photo .car-view {
   display: grid;
