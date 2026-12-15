@@ -1,8 +1,8 @@
 // Shared with the Cycles export. Horizontal film gate with an off-axis
 // shift so the full car stays centred even at an oblique angle.
-export const carAngle = [-.68,.205,1];
+export const carAngle = [-.68,.245,1];
 export const homeDistance = 10.8;
-export const frameMargin = .53;
+export const frameMargin = .52;
 export const studioAspect = 2.4;
 
 export function frameCar(samples, inverse, distance, aspect, local) {
