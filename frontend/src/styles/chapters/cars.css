@@ -311,7 +311,12 @@
   touch-action: none;
 }
 /* Extend the studio light past the film edge without cropping the wings. */
-.cars-section:has(.car-studio) { background: #060708; }
+.cars-section:has(.car-studio) {
+  background:
+    radial-gradient(ellipse 46% 16% at 50% 61%, #42454c80, transparent),
+    radial-gradient(ellipse 56% 35% at 50% 44%, rgba(var(--accent-rgb), .10), transparent),
+    linear-gradient(170deg, #060708 35%, #101114 63%, #060708 83%);
+}
 .is-portrait::before {
   content: "";
   position: absolute;
@@ -321,6 +326,7 @@
   aspect-ratio: 2.4;
   background: var(--portrait) center / cover;
   filter: blur(4cqw) saturate(.3);
+  opacity: .7;
   pointer-events: none;
 }
 .cars-photo .studio-portrait {
@@ -332,7 +338,7 @@
   pointer-events: none;
   animation: none;
   opacity: 0;
-  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent),
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent),
     linear-gradient(to bottom, transparent, black 10%, black 86%, transparent),
     radial-gradient(ellipse 48% 40% at 100% 100%, transparent, black 96%);
   mask-composite: intersect;
@@ -368,7 +374,7 @@
   border-radius: 24px;
   text-transform: uppercase;
 }
-.cars-photo .car-views button[aria-pressed="true"] { background: white; color: #111; }
+.cars-photo .car-views button[aria-pressed="true"] { background: var(--acid); color: var(--accent-ink); }
 .car-views button:hover { background: #ffffff21; }
 .car-tools button, .cars-photo .car-view {
   display: grid;
